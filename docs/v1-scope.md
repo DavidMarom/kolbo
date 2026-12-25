@@ -1,0 +1,75 @@
+# Kolbo v1 scope
+
+What v1 includes, settled in the design session of 2026-12-25. Terms in **bold** are defined in [GLOSSARY.md](../GLOSSARY.md), and the reasons for the big decisions are in [adr/](adr/).
+
+## Setup and deployment
+
+- One Next.js (App Router, TypeScript) app serves both the storefront and the Admin Panel. Data is in Postgres through Drizzle (ADR-0005).
+- The main path is Docker plus Postgres. A one-click Vercel deploy is documented as another path. Don't assume a persistent disk.
+- The Store Operator sets these env variables: Postgres, Tranzila, Green Invoice, SMTP and `ADMIN_EMAIL`. S3-compatible storage is optional.
+- Images are stored in Postgres and served through a cached route. If S3 env variables are set, they're stored in the bucket instead.
+- Email goes out through generic SMTP.
+
+## Admin Panel access
+
+- The first Merchant is the `ADMIN_EMAIL` address, which gets a sign-in link on first boot.
+- Sign-in is by magic link only, with no passwords.
+- Any Merchant can invite more Merchants. All have equal rights, with no roles.
+
+## Catalog
+
+- A **Product** is a physical item. Its option values (for example Size × Color) produce one **Variant** per combination. A Product with no options has one default Variant.
+- Each Variant has its own price (VAT included), an optional **Compare-at Price**, an optional image and an **Out of Stock** toggle. No quantities are tracked.
+- **Categories** are flat, and a Product can be in several.
+- Slugs for Products, Categories and Pages are in Hebrew. They're generated automatically from the name and the Merchant can edit them. Route prefixes are in English (`/products/חולצה-כחולה`).
+- Storefront search is a case-insensitive substring match on Product names and descriptions.
+
+## Content and design
+
+- **Pages**: static content pages. Ship templates for About, Contact, Terms (תקנון) and an accessibility statement (הצהרת נגישות).
+- **Theme Settings**: logo, colors, fonts.
+- The homepage is an ordered list of **Sections** (hero, featured Products, Categories, text), each with its own settings. The Merchant reorders and configures them.
+- The storefront must meet WCAG 2.0 AA (IS 5568) before release. The Admin Panel gets reasonable effort.
+
+## Checkout
+
+- **Customers** check out as guests only.
+- Required fields: full name, phone, email, and a delivery address unless the Shipping Method is self-pickup. Optional fields: an ID or company number (ת.ז./ח.פ.) for the Tax Document, and an order note.
+- The Merchant defines **Shipping Methods**: a name, a price and an optional total above which it's free. Self-pickup is one of them.
+- Payment goes through Tranzila's hosted payment page, so card data never touches the Store. **Installments** are allowed up to a maximum the Merchant sets (default 1). Bit and wallets appear only if Tranzila's hosted page offers them with no extra code.
+
+## Orders
+
+- An **Order** moves through `pending payment → paid → fulfilled`, or ends in `cancelled`.
+- Only Tranzila's server-to-server notification marks an Order **Paid**. The browser redirect only displays the result.
+- An Order still `pending payment` after 24 hours is cancelled as **Abandoned**. Nothing is refunded and no credit invoice is issued.
+- Cancelling a Paid Order refunds it in full through Tranzila and issues a credit invoice (חשבונית זיכוי). There are no partial refunds.
+- Each Order has a sequential **Order Number** (#1001…). A Customer can check an Order's status with the Order Number plus their phone number.
+
+## Tax Documents
+
+- The Merchant's **Business Type** decides the document type: a tax invoice/receipt for a licensed dealer (עוסק מורשה), or a receipt for an exempt dealer (עוסק פטור).
+- A **Tax Document** is issued through Green Invoice when an Order becomes Paid.
+- If Green Invoice fails, the Order stays Paid and the Tax Document stays `pending`, retried automatically. After N failures the Merchant is alerted in the Admin Panel. The confirmation email goes out without the document link, and a second email carries it once it's issued.
+
+## Notifications
+
+Email only:
+- An order confirmation to the Customer, with the Tax Document link.
+- A new-Order alert to the Merchant.
+
+## Marketing and privacy
+
+- The Merchant can enter a GA4 ID and a Meta Pixel ID. A cookie-consent banner appears only when one of them is set.
+- The Merchant can **Anonymize** a Customer on request. Orders and amounts are kept, since tax law requires records for 7 years. Nothing is deleted automatically.
+
+## Not in v1
+
+Digital products and services, coupon codes, Customer accounts, nested Categories, stock quantities, partial refunds, blog posts, SMS/WhatsApp, Merchant roles, other payment or invoicing providers, shipping-company integrations, i18n or LTR, Hebrew-aware search, a drag-and-drop page builder, and a plugin system.
+
+## Check against provider docs before building on them
+
+These come from the design, not from reading the APIs. Confirm each one before writing the integration:
+
+- Tranzila: how the hosted payment page is embedded (iframe or redirect), the format and authentication of the server-to-server notification, refunds through the API, and the parameters for Installments.
+- Green Invoice: the document type codes for a licensed dealer and an exempt dealer, issuing a credit invoice tied to the original document, how allocation numbers (מספר הקצאה) are handled, and whether a sandbox environment exists.

@@ -1,0 +1,122 @@
+# Kolbo (כלבו)
+
+An open-source, Hebrew-only (RTL) e-commerce platform that people download, deploy themselves and modify, in place of WordPress or Shopify.
+
+## People
+
+**Store Operator**:
+The technical person who deploys a Store, sets its environment configuration and may change its source code.
+_Avoid_: admin, developer, installer
+
+**Merchant**:
+The non-technical person who runs a Store day to day through the Admin Panel. They may be the same person as the Store Operator, but the role is different.
+_Avoid_: store owner, admin, seller, vendor
+
+**Customer**:
+A person who buys from a Store. They check out as a guest and have no account.
+_Avoid_: shopper, buyer, user, client
+
+## Platform
+
+**Kolbo**:
+The open-source platform itself, meaning the code that anyone can download, deploy and modify. It is not a single store.
+_Avoid_: the app, the system
+
+**Store**:
+One deployment of Kolbo: one domain, one catalog, one Admin Panel. A deployment never holds more than one Store.
+_Avoid_: shop, site, tenant, instance
+
+**Business Type**:
+The Merchant's tax status, which is either licensed dealer (עוסק מורשה, charges VAT) or exempt dealer (עוסק פטור, no VAT). It decides which tax document an Order produces. Prices always include VAT.
+_Avoid_: tax mode, VAT setting
+
+**Admin Panel**:
+The private area of a Store where the Merchant customizes its design and manages its products and pages.
+_Avoid_: dashboard, back office, admin page
+
+## Catalog & content
+
+**Product**:
+A physical item the Store sells. It owns one or more Variants.
+_Avoid_: item, SKU, listing
+
+**Variant**:
+One purchasable version of a Product: one combination of its option values (for example, size M in red), with its own price and optional image. A Product with no options has exactly one default Variant. Customers always buy Variants, never Products.
+_Avoid_: SKU, option, model
+
+**Category**:
+A flat, named group of Products for browsing. A Product can be in several Categories, and Categories don't nest.
+_Avoid_: collection, tag, department
+
+**Compare-at Price**:
+An optional earlier price on a Variant, shown crossed out next to its current price to show a sale.
+_Avoid_: sale price, original price, discount
+
+**Out of Stock**:
+A flag the Merchant sets by hand on a Variant so that it can't be bought. Kolbo does not track quantities.
+_Avoid_: inventory, stock level, sold out
+
+**Page**:
+A static content page of a Store, such as About, Contact, Terms of Use (תקנון) or the accessibility statement (הצהרת נגישות). Pages have no blog posts and no commerce.
+_Avoid_: post, article, content
+
+## Design
+
+**Theme Settings**:
+The Store-wide look the Merchant controls: logo, colors, fonts.
+_Avoid_: theme, template, skin
+
+**Section**:
+One configurable block of the homepage (for example, a hero, featured products, categories or text). The Merchant reorders Sections and sets each one up in the Admin Panel.
+_Avoid_: block, widget, component
+
+## Ordering
+
+**Order**:
+A Customer's purchase of one or more Variants with one Shipping Method. It moves through `pending payment → paid → fulfilled`, or ends in `cancelled`.
+_Avoid_: purchase, transaction, sale
+
+**Order Number**:
+The short sequential number of an Order (#1001, #1002…), shown to the Customer and on the Tax Document. A Customer finds their Order with the Order Number plus their phone number.
+_Avoid_: order ID, reference
+
+**Anonymize**:
+Removing a Customer's personal details from their Orders when they ask, while keeping the Orders and their amounts for tax records. Kolbo never deletes Customer data automatically.
+_Avoid_: delete customer, forget, purge
+
+**Paid**:
+The point when the Payment Clearing Provider confirms the charge. The tax invoice/receipt is issued at that moment.
+
+**Fulfilled**:
+The Order has been shipped or picked up by the Customer.
+_Avoid_: shipped, completed, delivered
+
+**Cancelled**:
+The Order is void. If it was Paid, the full amount is refunded and a credit invoice (חשבונית זיכוי) is issued. There are no partial refunds.
+_Avoid_: refunded, voided
+
+**Abandoned**:
+The reason an Order is Cancelled when it stays unpaid in `pending payment` for 24 hours. Nothing was charged, so there's no refund and no credit invoice.
+_Avoid_: expired, timed out
+
+**Tax Document**:
+The legal document the Invoicing Provider issues for a Paid Order: a tax invoice/receipt for a licensed dealer, or a receipt for an exempt dealer. A Tax Document can be `pending` (being retried) without blocking the Order.
+_Avoid_: invoice (when the document type isn't the point), receipt
+
+**Shipping Method**:
+A delivery option that the Merchant defines, with a name, a price and an optional total above which it's free. Self-pickup (איסוף עצמי) is one Shipping Method.
+_Avoid_: shipping rate, delivery option, carrier
+
+## Integrations
+
+**Payment Clearing Provider**:
+The outside company that processes card payments for a Store (חברת סליקה). For now this is always Tranzila.
+_Avoid_: clearance company, payment gateway
+
+**Installments**:
+Splitting a card payment into several monthly charges (תשלומים). The Merchant sets the maximum number allowed.
+_Avoid_: payment plan, split payment
+
+**Invoicing Provider**:
+The outside service that issues the legally required Israeli tax documents (חשבונית מס/קבלה) for a Store. For now this is always Green Invoice (Morning).
+_Avoid_: accounting, billing
