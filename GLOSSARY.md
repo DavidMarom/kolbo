@@ -96,7 +96,7 @@ The Order has been shipped or picked up by the Customer.
 _Avoid_: shipped, completed, delivered
 
 **Cancelled**:
-The Order is void. If it was Paid, the full amount is refunded and a credit invoice (חשבונית זיכוי) is issued. There are no partial refunds.
+The Order is void. If it was Paid, the full amount is refunded and its Tax Document is cancelled: with a credit invoice (חשבונית זיכוי) and a negative receipt (קבלה שלילית) for a licensed dealer, or only a negative receipt for an exempt dealer. There are no partial refunds.
 _Avoid_: refunded, voided
 
 **Abandoned**:

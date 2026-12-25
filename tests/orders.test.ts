@@ -135,16 +135,21 @@ test("a repeated payment notification can't add a second charge", async () => {
     orderId: order.id,
     kind: "charge",
     amount: 12980,
-    providerTransactionId: "t1",
+    providerTerminal: "terminal",
+    providerTransactionId: "1",
   } as const;
   await db.insert(payments).values({ ...charge, status: "succeeded" });
   await expectViolation(
     db.insert(payments).values(charge),
     "payments_provider_transaction_id_unique",
   );
+  await expectViolation(
+    db.insert(payments).values({ ...charge, providerTerminal: null }),
+    "payments_transaction_has_terminal",
+  );
 });
 
-test("a charge is refunded once, and a failed refund can be tried again", async () => {
+test("a charge is reversed once, by a refund or a void, and a failed attempt can be repeated", async () => {
   const order = await addOrder();
   const [charge] = await db
     .insert(payments)
@@ -154,18 +159,21 @@ test("a charge is refunded once, and a failed refund can be tried again", async 
     orderId: order.id,
     kind: "refund",
     amount: 12980,
-    refundedPaymentId: charge!.id,
+    reversedPaymentId: charge!.id,
   } as const;
   await db.insert(payments).values({ ...refund, status: "failed" });
   await db.insert(payments).values(refund);
-  await expectViolation(db.insert(payments).values(refund), "payments_one_refund_per_charge");
   await expectViolation(
-    db.insert(payments).values({ ...refund, refundedPaymentId: null }),
-    "payments_refund_has_charge",
+    db.insert(payments).values({ ...refund, kind: "void" }),
+    "payments_one_reversal_per_charge",
+  );
+  await expectViolation(
+    db.insert(payments).values({ ...refund, reversedPaymentId: null }),
+    "payments_reversal_has_charge",
   );
 });
 
-test("an Order has one Tax Document and at most one credit invoice", async () => {
+test("an Order has one Tax Document, cancelled by one document of each kind", async () => {
   const order = await addOrder();
   const invoice = { orderId: order.id, kind: "tax_invoice_receipt" } as const;
   const [document] = await db.insert(taxDocuments).values(invoice).returning();
@@ -175,12 +183,12 @@ test("an Order has one Tax Document and at most one credit invoice", async () =>
   const credit = {
     orderId: order.id,
     kind: "credit_invoice",
-    creditedDocumentId: document!.id,
+    cancelsDocumentId: document!.id,
   } as const;
-  await db.insert(taxDocuments).values(credit);
+  await db.insert(taxDocuments).values([credit, { ...credit, kind: "negative_receipt" }]);
   await expectViolation(
     db.insert(taxDocuments).values(credit),
-    "tax_documents_one_credit_per_document",
+    "tax_documents_one_cancellation_per_kind",
   );
   await expectViolation(
     db.update(taxDocuments).set({ status: "issued" }).where(eq(taxDocuments.id, document!.id)),

@@ -76,15 +76,22 @@ CREATE TABLE "payments" (
 	"status" text DEFAULT 'pending' NOT NULL,
 	"amount" integer NOT NULL,
 	"installments" integer DEFAULT 1 NOT NULL,
-	"refunded_payment_id" uuid,
+	"reversed_payment_id" uuid,
+	"payment_method" text,
+	"card_last4" text,
+	"provider_terminal" text,
 	"provider_transaction_id" text,
+	"provider_index" text,
+	"authorization_number" text,
 	"provider_response" jsonb,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"completed_at" timestamp with time zone,
-	CONSTRAINT "payments_kind_valid" CHECK ("payments"."kind" in ('charge', 'refund')),
+	CONSTRAINT "payments_kind_valid" CHECK ("payments"."kind" in ('charge', 'refund', 'void')),
 	CONSTRAINT "payments_status_valid" CHECK ("payments"."status" in ('pending', 'succeeded', 'failed')),
-	CONSTRAINT "payments_refund_has_charge" CHECK (("payments"."kind" = 'refund') = ("payments"."refunded_payment_id" is not null)),
+	CONSTRAINT "payments_reversal_has_charge" CHECK (("payments"."kind" <> 'charge') = ("payments"."reversed_payment_id" is not null)),
+	CONSTRAINT "payments_transaction_has_terminal" CHECK ("payments"."provider_transaction_id" is null or "payments"."provider_terminal" is not null),
+	CONSTRAINT "payments_card_last4_valid" CHECK ("payments"."card_last4" ~ '^[0-9]{4}$'),
 	CONSTRAINT "payments_amount_positive" CHECK ("payments"."amount" > 0),
 	CONSTRAINT "payments_installments_positive" CHECK ("payments"."installments" >= 1)
 );
@@ -94,7 +101,7 @@ CREATE TABLE "tax_documents" (
 	"order_id" uuid NOT NULL,
 	"kind" text NOT NULL,
 	"status" text DEFAULT 'pending' NOT NULL,
-	"credited_document_id" uuid,
+	"cancels_document_id" uuid,
 	"failed_attempts" integer DEFAULT 0 NOT NULL,
 	"last_error" text,
 	"next_attempt_at" timestamp with time zone,
@@ -106,9 +113,9 @@ CREATE TABLE "tax_documents" (
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"issued_at" timestamp with time zone,
 	CONSTRAINT "tax_documents_provider_document_id_unique" UNIQUE("provider_document_id"),
-	CONSTRAINT "tax_documents_kind_valid" CHECK ("tax_documents"."kind" in ('tax_invoice_receipt', 'receipt', 'credit_invoice')),
+	CONSTRAINT "tax_documents_kind_valid" CHECK ("tax_documents"."kind" in ('tax_invoice_receipt', 'receipt', 'credit_invoice', 'negative_receipt')),
 	CONSTRAINT "tax_documents_status_valid" CHECK ("tax_documents"."status" in ('pending', 'issued')),
-	CONSTRAINT "tax_documents_credit_invoice_has_document" CHECK ("tax_documents"."kind" <> 'credit_invoice' or "tax_documents"."credited_document_id" is not null),
+	CONSTRAINT "tax_documents_cancellation_has_document" CHECK (("tax_documents"."kind" in ('credit_invoice', 'negative_receipt')) = ("tax_documents"."cancels_document_id" is not null)),
 	CONSTRAINT "tax_documents_issued_has_details" CHECK ("tax_documents"."status" <> 'issued' or num_nulls("tax_documents"."provider_document_id", "tax_documents"."issued_at") = 0)
 );
 --> statement-breakpoint
@@ -116,15 +123,15 @@ ALTER TABLE "order_lines" ADD CONSTRAINT "order_lines_order_id_orders_id_fk" FOR
 ALTER TABLE "order_lines" ADD CONSTRAINT "order_lines_variant_id_variants_id_fk" FOREIGN KEY ("variant_id") REFERENCES "public"."variants"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "orders" ADD CONSTRAINT "orders_shipping_method_id_shipping_methods_id_fk" FOREIGN KEY ("shipping_method_id") REFERENCES "public"."shipping_methods"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "payments" ADD CONSTRAINT "payments_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "payments" ADD CONSTRAINT "payments_refunded_payment_id_payments_id_fk" FOREIGN KEY ("refunded_payment_id") REFERENCES "public"."payments"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "payments" ADD CONSTRAINT "payments_reversed_payment_id_payments_id_fk" FOREIGN KEY ("reversed_payment_id") REFERENCES "public"."payments"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tax_documents" ADD CONSTRAINT "tax_documents_order_id_orders_id_fk" FOREIGN KEY ("order_id") REFERENCES "public"."orders"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "tax_documents" ADD CONSTRAINT "tax_documents_credited_document_id_tax_documents_id_fk" FOREIGN KEY ("credited_document_id") REFERENCES "public"."tax_documents"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "tax_documents" ADD CONSTRAINT "tax_documents_cancels_document_id_tax_documents_id_fk" FOREIGN KEY ("cancels_document_id") REFERENCES "public"."tax_documents"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "order_lines_variant_id_idx" ON "order_lines" USING btree ("variant_id");--> statement-breakpoint
 CREATE INDEX "orders_status_created_at_idx" ON "orders" USING btree ("status","created_at");--> statement-breakpoint
 CREATE INDEX "payments_order_id_idx" ON "payments" USING btree ("order_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "payments_provider_transaction_id_unique" ON "payments" USING btree ("kind","provider_transaction_id");--> statement-breakpoint
-CREATE UNIQUE INDEX "payments_one_refund_per_charge" ON "payments" USING btree ("refunded_payment_id") WHERE "payments"."status" <> 'failed';--> statement-breakpoint
-CREATE UNIQUE INDEX "tax_documents_one_per_order" ON "tax_documents" USING btree ("order_id") WHERE "tax_documents"."credited_document_id" is null;--> statement-breakpoint
-CREATE UNIQUE INDEX "tax_documents_one_credit_per_document" ON "tax_documents" USING btree ("credited_document_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "payments_provider_transaction_id_unique" ON "payments" USING btree ("provider_terminal","kind","provider_transaction_id");--> statement-breakpoint
+CREATE UNIQUE INDEX "payments_one_reversal_per_charge" ON "payments" USING btree ("reversed_payment_id") WHERE "payments"."status" <> 'failed';--> statement-breakpoint
+CREATE UNIQUE INDEX "tax_documents_one_per_order" ON "tax_documents" USING btree ("order_id") WHERE "tax_documents"."cancels_document_id" is null;--> statement-breakpoint
+CREATE UNIQUE INDEX "tax_documents_one_cancellation_per_kind" ON "tax_documents" USING btree ("cancels_document_id","kind");--> statement-breakpoint
 CREATE INDEX "tax_documents_order_id_idx" ON "tax_documents" USING btree ("order_id");--> statement-breakpoint
 CREATE INDEX "tax_documents_pending_idx" ON "tax_documents" USING btree ("next_attempt_at") WHERE "tax_documents"."status" = 'pending';
