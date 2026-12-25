@@ -76,6 +76,10 @@ _Avoid_: block, widget, component
 A Customer's purchase of one or more Variants with one Shipping Method. It moves through `pending payment → paid → fulfilled`, or ends in `cancelled`.
 _Avoid_: purchase, transaction, sale
 
+**Order Line**:
+One Variant in an Order with its quantity. It copies the Product name, option values and price at checkout, so later catalog changes don't affect it.
+_Avoid_: order item, line item
+
 **Order Number**:
 The short sequential number of an Order (#1001, #1002…), shown to the Customer and on the Tax Document. A Customer finds their Order with the Order Number plus their phone number.
 _Avoid_: order ID, reference
@@ -92,7 +96,7 @@ The Order has been shipped or picked up by the Customer.
 _Avoid_: shipped, completed, delivered
 
 **Cancelled**:
-The Order is void. If it was Paid, the full amount is refunded and a credit invoice (חשבונית זיכוי) is issued. There are no partial refunds.
+The Order is void. If it was Paid, the full amount is refunded and its Tax Document is cancelled: with a credit invoice (חשבונית זיכוי) and a negative receipt (קבלה שלילית) for a licensed dealer, or only a negative receipt for an exempt dealer. There are no partial refunds.
 _Avoid_: refunded, voided
 
 **Abandoned**:
