@@ -1,0 +1,23 @@
+import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import postgres from "postgres";
+import * as schema from "./schema";
+
+export type Database = PostgresJsDatabase<typeof schema>;
+
+// Kept on globalThis so that hot reloads in development reuse one connection pool.
+const globalForDb = globalThis as typeof globalThis & { kolboDb?: Database };
+
+/**
+ * Returns the shared database client. It is created on first use, not on import,
+ * because `next build` loads every route and has no database to connect to.
+ */
+export function getDb(): Database {
+  if (!globalForDb.kolboDb) {
+    const url = process.env.DATABASE_URL;
+    if (!url) {
+      throw new Error("DATABASE_URL is not set. See .env.example.");
+    }
+    globalForDb.kolboDb = drizzle(postgres(url), { schema });
+  }
+  return globalForDb.kolboDb;
+}

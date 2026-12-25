@@ -1,0 +1,17 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+main {
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  padding: 2rem 1rem;
+}
