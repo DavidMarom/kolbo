@@ -1,0 +1,133 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-block-end: 1px solid #d4d4d8;
+}
+
+.header nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.narrow {
+  max-inline-size: 28rem;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.form {
+  display: grid;
+  gap: 1.25rem;
+  max-inline-size: 36rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  inline-size: 100%;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  border: 1px solid #71717a;
+  border-radius: 0.375rem;
+}
+
+/* Prices and email addresses are typed left to right, but still line up with the Hebrew labels. */
+.field input[dir="ltr"] {
+  text-align: right;
+}
+
+.field [aria-invalid="true"] {
+  border-color: #b91c1c;
+}
+
+.hint,
+.fieldError {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.hint {
+  color: #52525b;
+}
+
+.fieldError {
+  color: #b91c1c;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.primary,
+.secondary {
+  justify-self: start;
+  padding: 0.5rem 1.25rem;
+  font: inherit;
+  text-decoration: none;
+  border: 1px solid #1d4ed8;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.primary {
+  color: #fff;
+  background: #1d4ed8;
+}
+
+.secondary {
+  color: #1d4ed8;
+  background: #fff;
+}
+
+.notice,
+.error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-inline-start: 4px solid;
+}
+
+.notice {
+  background: #f0fdf4;
+  border-color: #15803d;
+}
+
+.error {
+  background: #fef2f2;
+  border-color: #b91c1c;
+}
+
+.narrow .notice,
+.narrow .error,
+.titleRow + .notice {
+  margin-block-end: 1.5rem;
+}
+
+.table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 0.75rem 0.5rem;
+  text-align: start;
+  border-block-end: 1px solid #d4d4d8;
+}

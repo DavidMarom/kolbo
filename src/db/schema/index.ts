@@ -5,3 +5,5 @@ export * from "./catalog";
 export * from "./images";
 export * from "./orders";
 export * from "./billing";
+export * from "./merchants";
+export * from "./relations";
