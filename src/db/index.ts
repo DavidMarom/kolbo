@@ -17,7 +17,7 @@ export function getDb(): Database {
     if (!url) {
       throw new Error("DATABASE_URL is not set. See .env.example.");
     }
-    globalForDb.kolboDb = drizzle(postgres(url), { schema });
+    globalForDb.kolboDb = drizzle(postgres(url), { schema, casing: "snake_case" });
   }
   return globalForDb.kolboDb;
 }

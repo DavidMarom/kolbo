@@ -1,3 +1,5 @@
 // The database schema, one file per area, re-exported here.
 // After a change, run `npm run db:generate` and commit the SQL it writes to drizzle/.
-export {};
+// Columns are camelCase here and snake_case in the database, converted by Drizzle's casing option.
+export * from "./catalog";
+export * from "./images";
