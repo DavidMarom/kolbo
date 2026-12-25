@@ -42,14 +42,17 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 
 - An **Order** moves through `pending payment → paid → fulfilled`, or ends in `cancelled`.
 - Only Tranzila's server-to-server notification marks an Order **Paid**. The browser redirect only displays the result.
-- An Order still `pending payment` after 24 hours is cancelled as **Abandoned**. Nothing is refunded and no credit invoice is issued.
-- Cancelling a Paid Order refunds it in full through Tranzila and issues a credit invoice (חשבונית זיכוי). There are no partial refunds.
+- An Order still `pending payment` after 24 hours is cancelled as **Abandoned**. Nothing is refunded and there is no Tax Document to cancel.
+- Cancelling a Paid Order refunds it in full through Tranzila and cancels its Tax Document (see [Tax Documents](#tax-documents)). There are no partial refunds.
 - Each Order has a sequential **Order Number** (#1001…). A Customer can check an Order's status with the Order Number plus their phone number.
 
 ## Tax Documents
 
 - The Merchant's **Business Type** decides the document type: a tax invoice/receipt for a licensed dealer (עוסק מורשה), or a receipt for an exempt dealer (עוסק פטור).
 - A **Tax Document** is issued through Green Invoice when an Order becomes Paid.
+- Cancelling a Paid Order cancels its Tax Document. A licensed dealer issues two documents: a credit invoice (חשבונית זיכוי) and a negative receipt (קבלה שלילית). An exempt dealer issues only a negative receipt.
+- An **Allocation Number** (מספר הקצאה) applies to a licensed dealer's tax invoice/receipt of at least 5,000 ILS before VAT when the Customer is a business. Green Invoice requests it automatically if the Merchant's account is connected to the Tax Authority and the document carries the Customer's company number. The connection expires every 3 months.
+- A missing Allocation Number never blocks the Order or the Tax Document. If the request fails, the Merchant is alerted in the Admin Panel.
 - If Green Invoice fails, the Order stays Paid and the Tax Document stays `pending`, retried automatically. After N failures the Merchant is alerted in the Admin Panel. The confirmation email goes out without the document link, and a second email carries it once it's issued.
 
 ## Notifications
@@ -67,9 +70,28 @@ Email only:
 
 Digital products and services, coupon codes, Customer accounts, nested Categories, stock quantities, partial refunds, blog posts, SMS/WhatsApp, Merchant roles, other payment or invoicing providers, shipping-company integrations, i18n or LTR, Hebrew-aware search, a drag-and-drop page builder, and a plugin system.
 
-## Check against provider docs before building on them
+## Provider integration
 
-These come from the design, not from reading the APIs. Confirm each one before writing the integration:
+Checked against the providers' public docs on 2026-12-25.
 
-- Tranzila: how the hosted payment page is embedded (iframe or redirect), the format and authentication of the server-to-server notification, refunds through the API, and the parameters for Installments.
-- Green Invoice: the document type codes for a licensed dealer and an exempt dealer, issuing a credit invoice tied to the original document, how allocation numbers (מספר הקצאה) are handled, and whether a sandbox environment exists.
+Tranzila:
+
+- The hosted payment page is embedded as an iframe from [`directng.tranzila.com`](https://docs.tranzila.com/docs/payments-and-billing/iframe-integration-directng). The older `direct.tranzila.com` address is deprecated. A full redirect is [documented](https://docs.tranzila.com/docs/payments-and-billing/iframe-integration) only for the older page.
+- The [server-to-server notification](https://docs.tranzila.com/docs/vibe-coding/closing-an-order-in-base44-using-notify-page) is a form-encoded `POST`. `Response=000` means success. Tranzila resends it unless the Store answers `OK` with status 200, so handling it must be idempotent.
+- [Handshake](https://docs.tranzila.com/docs/payments-and-billing/handshake-v2) locks the amount before payment. Its token lasts 20 minutes and needs Tranzila's token module.
+- [Card refunds](https://docs.tranzila.com/docs/payments-and-billing/tranzila-transactions-api-1/create-a-credit-card-transaction) need the original transaction ID and authorization number. [Bit refunds](https://docs.tranzila.com/docs/payments-and-billing/bit-api/bit-refund) use a separate endpoint.
+- Installments use `cred_type=8` with `maxpay`.
+
+Green Invoice ([API reference](https://developers.morning.co/api)):
+
+- Document types: 320 tax invoice/receipt, 400 receipt, 330 credit invoice.
+- `linkedDocumentIds` with `linkType: "cancel"` marks a document as cancelling another.
+- The Allocation Number isn't in the response that creates a document. Read it from the document afterwards.
+- A sandbox exists, with its own API keys. The API needs the Best plan or higher.
+
+## Ask the providers before building on them
+
+The public docs don't settle these:
+
+- Tranzila: how to verify that a notification really came from Tranzila, which ID from the hosted page a refund refers to, and whether a refund works without a card token and expiry date.
+- Green Invoice: how to issue a negative receipt through the API, and how to avoid issuing a document twice when a request times out.

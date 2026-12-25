@@ -103,6 +103,10 @@ _Avoid_: expired, timed out
 The legal document the Invoicing Provider issues for a Paid Order: a tax invoice/receipt for a licensed dealer, or a receipt for an exempt dealer. A Tax Document can be `pending` (being retried) without blocking the Order.
 _Avoid_: invoice (when the document type isn't the point), receipt
 
+**Allocation Number**:
+The number the Tax Authority assigns to a tax invoice above a set amount (מספר הקצאה). A business Customer needs it to deduct the VAT. A Tax Document is valid without one.
+_Avoid_: confirmation number, assignment number
+
 **Shipping Method**:
 A delivery option that the Merchant defines, with a name, a price and an optional total above which it's free. Self-pickup (איסוף עצמי) is one Shipping Method.
 _Avoid_: shipping rate, delivery option, carrier
