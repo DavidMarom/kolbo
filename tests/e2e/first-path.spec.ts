@@ -33,18 +33,20 @@ test("a Merchant signs in, adds a Product, and it appears in the storefront", as
     await page.getByLabel("תיאור").fill("חולצת כותנה.\nכביסה ב-30 מעלות.");
     await page.getByLabel("מחיר בשקלים").fill("49,90");
     await page.getByLabel("מחיר לפני הנחה").fill("69.90");
-    await page.getByLabel("אזל מהמלאי").check();
+    await page.getByLabel("כמות במלאי").fill("חמש");
     await page.getByRole("button", { name: "שמירת המוצר" }).click();
     await expect(page.getByLabel("מחיר בשקלים")).toHaveAccessibleDescription(/49\.90/);
     await expect(page.getByLabel("שם המוצר")).toHaveValue("חולצה כחולה");
-    await expect(page.getByLabel("אזל מהמלאי")).toBeChecked();
+    await expect(page.getByLabel("כמות במלאי")).toHaveValue("חמש");
+    await expect(page.getByLabel("כמות במלאי")).toHaveAccessibleDescription(/מספר שלם/);
   });
 
   await test.step("the Product is saved", async () => {
-    await page.getByLabel("אזל מהמלאי").uncheck();
+    await page.getByLabel("כמות במלאי").fill("5");
     await page.getByLabel("מחיר בשקלים").fill("49.90");
     await page.getByRole("button", { name: "שמירת המוצר" }).click();
     await expect(page.getByRole("status")).toContainText("נוסף ומופיע בחנות");
+    await expect(page.getByRole("row", { name: /חולצה כחולה/ })).toContainText("5 במלאי");
   });
 
   await test.step("a Customer sees the Product in the storefront", async () => {

@@ -23,13 +23,15 @@ type Props = {
   linesTotal: number;
   /** Whether something in the Cart is Out of Stock, and so isn't in `lines`. */
   hasOutOfStock: boolean;
+  /** Whether there is less of something than the Customer wanted. */
+  hasLowered: boolean;
   shippingMethods: ShippingMethod[];
   /** What the Customer filled in before, when they come back to change it. */
   initialValues: CheckoutFormValues | undefined;
 };
 
 export function CheckoutForm(props: Props) {
-  const { lines, linesTotal, hasOutOfStock, shippingMethods, initialValues } = props;
+  const { lines, linesTotal, hasOutOfStock, hasLowered, shippingMethods, initialValues } = props;
   const [state, submit, pending] = useActionState(checkoutAction, null);
   const values = state?.values ?? initialValues;
   const errors = state?.errors;
@@ -225,6 +227,9 @@ export function CheckoutForm(props: Props) {
           linesTotal={linesTotal}
           shipping={chosen && { name: chosen.name, price: shippingPrice(chosen, linesTotal) }}
         />
+        {hasLowered && (
+          <p className={styles.hint}>חלק מהכמויות עודכנו, כי אין במלאי מספיק יחידות.</p>
+        )}
         {hasOutOfStock && <p className={styles.hint}>מוצרים שאזלו מהמלאי לא נכללים בהזמנה.</p>}
         <p>
           <Link href="/cart">שינוי העגלה</Link>

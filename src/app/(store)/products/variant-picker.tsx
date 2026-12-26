@@ -12,6 +12,7 @@ type PickerVariant = {
   price: number;
   compareAtPrice: number | null;
   outOfStock: boolean;
+  maxQuantity: number;
   imageUrl: string | undefined;
   valueIds: string[];
 };
@@ -81,7 +82,9 @@ export function VariantPicker({ productName, options, variants, children }: Prop
             })}
           </fieldset>
         ))}
-        {!variant.outOfStock && <AddToCart variantId={variant.id} />}
+        {!variant.outOfStock && (
+          <AddToCart variantId={variant.id} maxQuantity={variant.maxQuantity} />
+        )}
         {children}
       </div>
     </div>

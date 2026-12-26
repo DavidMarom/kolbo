@@ -76,7 +76,7 @@ export async function saveProductOptions(
 
 export type VariantsFormState = { errors: Record<string, VariantFormErrors> };
 
-/** Saves the prices and Out of Stock state of all the Variants of a Product. */
+/** Saves the prices and stock of all the Variants of a Product. */
 export async function saveVariants(
   id: string,
   _previous: VariantsFormState | null,

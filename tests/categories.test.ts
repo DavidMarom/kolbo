@@ -22,7 +22,7 @@ const product = (name: string, categoryIds: string[] = []) => ({
   description: "",
   slug: undefined,
   categoryIds,
-  variant: { price: 100, compareAtPrice: null, outOfStock: false },
+  variant: { price: 100, compareAtPrice: null },
 });
 
 it("parseCategory reports a missing name and an unusable slug", () => {

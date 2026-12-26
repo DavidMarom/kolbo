@@ -110,7 +110,12 @@ export const variants = pgTable(
     price: agorot().notNull(),
     compareAtPrice: agorot(),
     imageId: uuid().references(() => images.id, { onDelete: "set null" }),
-    outOfStock: boolean().notNull().default(false),
+    /** How many are left to sell. Null means that the Merchant set no limit. */
+    stock: integer(),
+    /** Follows `stock`, so it is never written. */
+    outOfStock: boolean()
+      .notNull()
+      .generatedAlwaysAs(sql`coalesce(stock = 0, false)`),
     position: integer().notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -120,6 +125,7 @@ export const variants = pgTable(
     // Target of the composite foreign key in variant_option_values.
     unique("variants_id_product_id_unique").on(t.id, t.productId),
     index("variants_image_id_idx").on(t.imageId),
+    check("variants_stock_not_negative", sql`${t.stock} >= 0`),
     check("variants_price_not_negative", sql`${t.price} >= 0`),
     check("variants_compare_at_price_above_price", sql`${t.compareAtPrice} > ${t.price}`),
   ],

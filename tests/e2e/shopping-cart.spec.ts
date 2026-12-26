@@ -62,16 +62,32 @@ test("a Customer fills a Cart, changes it and empties it", async ({ page, browse
     await expect(cartLink).toHaveText("עגלת קניות (8)");
   });
 
+  await test.step("a quantity is lowered to what is in stock", async () => {
+    await page.goto("/admin/products");
+    await page.getByRole("link", { name: "עריכה: כובע קש" }).click();
+    await page.getByLabel("כמות במלאי").fill("3");
+    await page.getByRole("button", { name: "שמירת המוצר" }).click();
+    await expect(page.getByRole("status")).toBeVisible();
+    await customer.reload();
+    const hats = customer.getByLabel("כמות: כובע קש", { exact: true });
+    await expect(hats).toHaveValue("3");
+    await expect(customer.getByText("אין במלאי מספיק יחידות")).toBeVisible();
+    await expect(total).toContainText("230.50");
+    await hats.fill("50");
+    await hats.press("Enter");
+    await expect(hats).toHaveValue("3");
+  });
+
   await test.step("a Product that went Out of Stock isn't in the total", async () => {
     await page.goto("/admin/products");
     await page.getByRole("link", { name: "עריכה: כובע קש" }).click();
-    await page.getByLabel("אזל מהמלאי").check();
+    await page.getByLabel("כמות במלאי").fill("0");
     await page.getByRole("button", { name: "שמירת המוצר" }).click();
     await expect(page.getByRole("status")).toBeVisible();
     await customer.reload();
     await expect(customer.getByText("אזל מהמלאי", { exact: true })).toBeVisible();
     await expect(total).toContainText("80.50");
-    await expect(total).not.toContainText("430.50");
+    await expect(total).not.toContainText("230.50");
   });
 
   await test.step("removing says what was removed", async () => {

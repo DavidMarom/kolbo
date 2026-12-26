@@ -3,11 +3,12 @@ import { summarizeVariants } from "@/catalog/summary";
 import { joinOptions, variantOptions } from "@/catalog/variants";
 import { getDb } from "@/db";
 import { productOptions, productOptionValues, variants } from "@/db/schema";
-import type { CartLine } from "./lines";
+import { orderLimit, type CartLine } from "./lines";
 
 /**
  * Looks up the Variants of a Cart as they are in the catalog now. A line whose Variant was deleted
- * is left out. An Out of Stock line stays, but isn't part of the total.
+ * is left out. An Out of Stock line stays, but isn't part of the total. A line with more than there
+ * is in stock is lowered to what there is.
  */
 export async function loadCart(cartLines: CartLine[]) {
   const found =
@@ -32,14 +33,20 @@ export async function loadCart(cartLines: CartLine[]) {
           },
         });
   const byId = new Map(found.map((variant) => [variant.id, variant]));
-  const lines = cartLines.flatMap(({ variantId, quantity }) => {
+  const lines = cartLines.flatMap(({ variantId, quantity: wanted }) => {
     const variant = byId.get(variantId);
     if (!variant) return [];
-    const { product, price, outOfStock } = variant;
+    const { product, price, stock, outOfStock } = variant;
+    const maxQuantity = orderLimit(stock);
+    const quantity = Math.min(wanted, maxQuantity);
     const options = variantOptions(product, variant);
     return {
       variantId,
       quantity,
+      /** The most of this Variant that can be ordered now. */
+      maxQuantity,
+      /** Whether the Customer wanted more than there is. */
+      isLowered: quantity < wanted,
       productName: product.name,
       productSlug: product.slug,
       options,

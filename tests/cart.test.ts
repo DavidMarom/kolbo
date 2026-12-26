@@ -85,7 +85,7 @@ describe("loadCart", () => {
         description: "",
         slug: undefined,
         categoryIds: [],
-        variant: { price: 4990, compareAtPrice: null, outOfStock: false },
+        variant: { price: 4990, compareAtPrice: null },
       },
       { contentType: "image/png", data: Buffer.from("png") },
     ))!;
@@ -99,10 +99,7 @@ describe("loadCart", () => {
 
   it("shows each Variant with its current price, in the order it was added", async () => {
     const { id, small, medium } = await shirt();
-    await updateVariants(
-      id,
-      new Map([[medium.id, { price: 10000, compareAtPrice: null, outOfStock: false }]]),
-    );
+    await updateVariants(id, new Map([[medium.id, { price: 10000, compareAtPrice: null }]]));
     const cart = await loadCart([
       { variantId: medium.id, quantity: 1 },
       { variantId: small.id, quantity: 3 },
@@ -118,7 +115,7 @@ describe("loadCart", () => {
     const { id, small, medium } = await shirt();
     await updateVariants(
       id,
-      new Map([[small.id, { price: 4990, compareAtPrice: null, outOfStock: true }]]),
+      new Map([[small.id, { price: 4990, compareAtPrice: null, stock: 0 }]]),
     );
     const cart = await loadCart([
       { variantId: small.id, quantity: 2 },

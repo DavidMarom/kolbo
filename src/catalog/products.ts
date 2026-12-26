@@ -11,25 +11,13 @@ import {
 import { isUuid } from "@/db/uuid";
 import type { ImageChange, ImageInput } from "./image-input";
 import { addImage, deleteUnusedImages } from "./images";
+import { lockProduct } from "./lock";
 import type { ProductInput } from "./product-input";
 import { trySlugs } from "./slug";
 import type { VariantInput } from "./variant-input";
+import { replaceVariants } from "./variants";
 
 const FALLBACK_SLUG = "מוצר";
-
-/**
- * Locks a Product until the transaction ends, so that two saves at once can't mix up its Variants
- * or leave behind an image that nothing uses. Returns false if there is no such Product.
- */
-export async function lockProduct(tx: Transaction, id: string): Promise<boolean> {
-  if (!isUuid(id)) return false;
-  const rows = await tx
-    .select({ id: products.id })
-    .from(products)
-    .where(eq(products.id, id))
-    .for("update");
-  return rows.length > 0;
-}
 
 async function setCategories(tx: Transaction, productId: string, categoryIds: string[]) {
   await tx.delete(productCategories).where(eq(productCategories.productId, productId));
@@ -48,8 +36,8 @@ async function setCategories(tx: Transaction, productId: string, categoryIds: st
 }
 
 /**
- * Adds a Product with its one default Variant. Returns undefined if the Merchant chose a slug that
- * another Product has.
+ * Adds a Product with its one default Variant, or one for each combination of the options that were
+ * chosen. Returns undefined if the Merchant chose a slug that another Product has.
  */
 export async function createProduct(
   input: ProductInput & { variant: VariantInput },
@@ -70,6 +58,7 @@ export async function createProduct(
       ...input.variant,
       imageId: image ? await addImage(tx, image) : null,
     });
+    if (input.stock) await replaceVariants(tx, product.id, input.stock.options, input.stock.stocks);
     await setCategories(tx, product.id, input.categoryIds);
     return product;
   });
@@ -77,8 +66,8 @@ export async function createProduct(
 
 /**
  * Changes a Product and its default Variant. An empty slug is made from the name again. Past
- * Orders keep the name and price they were made with. The Variants of a Product with options are
- * changed by updateVariants() and setVariantImage() instead.
+ * Orders keep the name and price they were made with. The prices and images of a Product with
+ * options are changed by updateVariants() and setVariantImage() instead.
  */
 export async function updateProduct(
   id: string,
@@ -115,6 +104,7 @@ export async function updateProduct(
         .where(eq(variants.id, variant.id));
       await deleteUnusedImages(tx, [variant.imageId]);
     }
+    if (input.stock) await replaceVariants(tx, id, input.stock.options, input.stock.stocks);
     return "updated";
   });
 }

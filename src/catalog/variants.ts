@@ -9,99 +9,128 @@ import {
 } from "@/db/schema";
 import type { ImageChange } from "./image-input";
 import { addImage, deleteUnusedImages } from "./images";
-import type { OptionInput } from "./option-input";
-import { lockProduct, type ProductDetails } from "./products";
+import { lockProduct } from "./lock";
+import { combine, type OptionInput } from "./option-input";
+import type { ProductDetails } from "./products";
 import type { VariantInput } from "./variant-input";
 
 /** An option after saving. `kept` is false if it was just added. */
 type SavedOption = { id: string; kept: boolean; valueIds: string[] };
 
-/**
- * Replaces the options of a Product, and makes its Variants match: exactly one for each
- * combination of values. Returns false if there is no such Product.
- *
- * A Variant whose combination stays keeps its id, price and image, also when a value is renamed. A
- * new Variant starts with the price of the most similar one. When an option is added, each Variant
- * becomes the one with the option's first value, and is copied to the others.
- */
+/** Replaces the options of a Product. Returns false if there is no such Product. */
 export async function saveOptions(productId: string, options: OptionInput[]): Promise<boolean> {
   return getDb().transaction(async (tx) => {
     if (!(await lockProduct(tx, productId))) return false;
-
-    const before = (
-      await tx.query.variants.findMany({
-        where: eq(variants.productId, productId),
-        orderBy: asc(variants.position),
-        with: { optionValues: true },
-      })
-    ).map(({ optionValues, ...variant }) => ({
-      ...variant,
-      valueByOption: new Map(optionValues.map((v) => [v.optionId, v.optionValueId])),
-    }));
-    // Frees the options and values to be deleted. The links are made again below.
-    await tx.delete(variantOptionValues).where(eq(variantOptionValues.productId, productId));
-    const saved = await replaceOptions(tx, productId, options);
-    const keptOptions = saved.filter(({ kept }) => kept);
-
-    const reused = new Set<string>();
-    const after = combinations(saved).map((valueByOption, position) => {
-      const similarity = before.map(
-        (variant) =>
-          keptOptions.filter(({ id }) => variant.valueByOption.get(id) === valueByOption.get(id))
-            .length,
-      );
-      const best = Math.max(...similarity);
-      const similar = before.filter((_, index) => similarity[index] === best);
-      const source = similar[0]!;
-      const sameCombination = best === keptOptions.length;
-      const sameImage = similar.every(({ imageId }) => imageId === source.imageId);
-      const id = sameCombination && !reused.has(source.id) ? source.id : undefined;
-      if (id) reused.add(id);
-      return {
-        id,
-        valueByOption,
-        row: {
-          productId,
-          combinationKey: variantCombinationKey([...valueByOption.values()]),
-          position,
-          price: source.price,
-          compareAtPrice: source.compareAtPrice,
-          outOfStock: sameCombination && similar.every(({ outOfStock }) => outOfStock),
-          // The image of a blue shirt is right for a new size in blue, but not for a red shirt.
-          imageId: sameCombination || sameImage ? source.imageId : null,
-        },
-      };
-    });
-
-    const removed = before.filter(({ id }) => !reused.has(id));
-    if (removed.length > 0) {
-      await tx.delete(variants).where(
-        inArray(
-          variants.id,
-          removed.map(({ id }) => id),
-        ),
-      );
-    }
-    for (const { id, valueByOption, row } of after) {
-      const [variant] = id
-        ? await tx.update(variants).set(row).where(eq(variants.id, id)).returning()
-        : await tx.insert(variants).values(row).returning();
-      if (valueByOption.size === 0) continue;
-      await tx.insert(variantOptionValues).values(
-        [...valueByOption].map(([optionId, optionValueId]) => ({
-          variantId: variant!.id,
-          productId,
-          optionId,
-          optionValueId,
-        })),
-      );
-    }
-    await deleteUnusedImages(
-      tx,
-      before.map(({ imageId }) => imageId),
-    );
+    await replaceVariants(tx, productId, options);
     return true;
   });
+}
+
+/**
+ * Replaces the options of a Product, and makes its Variants match: exactly one for each
+ * combination of values. The Product must be locked, or new.
+ *
+ * A Variant whose combination stays keeps its id, price, stock and image, also when a value is
+ * renamed. A new Variant starts with the price of the most similar one. When an option is added,
+ * each Variant becomes the one with the option's first value, and is copied to the others.
+ *
+ * `stocks` has the stock of each combination, in order. Where it has none, stock is never made up:
+ * a Variant that is new next to ones with a limit starts at 0, and Variants that become one are
+ * added up.
+ */
+export async function replaceVariants(
+  tx: Transaction,
+  productId: string,
+  options: OptionInput[],
+  stocks: (number | null | undefined)[] = [],
+): Promise<void> {
+  const before = (
+    await tx.query.variants.findMany({
+      where: eq(variants.productId, productId),
+      orderBy: asc(variants.position),
+      with: { optionValues: true },
+    })
+  ).map(({ optionValues, ...variant }) => ({
+    ...variant,
+    valueByOption: new Map(optionValues.map((v) => [v.optionId, v.optionValueId])),
+  }));
+  // Frees the options and values to be deleted. The links are made again below.
+  await tx.delete(variantOptionValues).where(eq(variantOptionValues.productId, productId));
+  const saved = await replaceOptions(tx, productId, options);
+  const keptOptions = saved.filter(({ kept }) => kept);
+
+  const reused = new Set<string>();
+  const after = combinations(saved).map((valueByOption, position) => {
+    const similarity = before.map(
+      (variant) =>
+        keptOptions.filter(({ id }) => variant.valueByOption.get(id) === valueByOption.get(id))
+          .length,
+    );
+    const best = Math.max(...similarity);
+    const similar = before.filter((_, index) => similarity[index] === best);
+    const source = similar[0]!;
+    const sameCombination = best === keptOptions.length;
+    const sameImage = similar.every(({ imageId }) => imageId === source.imageId);
+    const id = sameCombination && !reused.has(source.id) ? source.id : undefined;
+    if (id) reused.add(id);
+    return {
+      id,
+      valueByOption,
+      row: {
+        productId,
+        combinationKey: variantCombinationKey([...valueByOption.values()]),
+        position,
+        price: source.price,
+        compareAtPrice: source.compareAtPrice,
+        stock:
+          stocks[position] !== undefined
+            ? stocks[position]
+            : id
+              ? addUpStock(similar)
+              : similar.every(({ stock }) => stock === null)
+                ? null
+                : 0,
+        // The image of a blue shirt is right for a new size in blue, but not for a red shirt.
+        imageId: sameCombination || sameImage ? source.imageId : null,
+      },
+    };
+  });
+
+  const removed = before.filter(({ id }) => !reused.has(id));
+  if (removed.length > 0) {
+    await tx.delete(variants).where(
+      inArray(
+        variants.id,
+        removed.map(({ id }) => id),
+      ),
+    );
+  }
+  for (const { id, valueByOption, row } of after) {
+    const [variant] = id
+      ? await tx.update(variants).set(row).where(eq(variants.id, id)).returning()
+      : await tx.insert(variants).values(row).returning();
+    if (valueByOption.size === 0) continue;
+    await tx.insert(variantOptionValues).values(
+      [...valueByOption].map(([optionId, optionValueId]) => ({
+        variantId: variant!.id,
+        productId,
+        optionId,
+        optionValueId,
+      })),
+    );
+  }
+  await deleteUnusedImages(
+    tx,
+    before.map(({ imageId }) => imageId),
+  );
+}
+
+/** The stock of Variants together. No limit on one of them is no limit on all. */
+function addUpStock(variants: { stock: number | null }[]): number | null {
+  return variants.reduce<number | null>(
+    (sum, { stock }) => (sum === null || stock === null ? null : sum + stock),
+    0,
+  );
 }
 
 async function replaceOptions(
@@ -165,18 +194,14 @@ async function replaceOptions(
   return saved;
 }
 
-/** Every combination, as a value id by option id. No options give one empty combination. */
+/** Every combination, as a value id by option id. */
 function combinations(options: SavedOption[]): Map<string, string>[] {
-  return options.reduce<Map<string, string>[]>(
-    (partial, { id, valueIds }) =>
-      partial.flatMap((combination) =>
-        valueIds.map((valueId) => new Map([...combination, [id, valueId]])),
-      ),
-    [new Map()],
-  );
+  return combine(
+    options.map(({ id, valueIds }) => valueIds.map((valueId) => [id, valueId] as const)),
+  ).map((pairs) => new Map(pairs));
 }
 
-/** Changes the prices and Out of Stock state of a Product's Variants, by Variant id. */
+/** Changes the prices and stock of a Product's Variants, by Variant id. */
 export async function updateVariants(
   productId: string,
   inputs: Map<string, VariantInput>,

@@ -6,6 +6,8 @@ import { listCategories } from "@/catalog/categories";
 import { imageUrl } from "@/catalog/images";
 import { priceToInput } from "@/catalog/price";
 import { findProduct } from "@/catalog/products";
+import { stockKey, stockToInput } from "@/catalog/stock-input";
+import { variantOptions } from "@/catalog/variants";
 import styles from "../../../admin.module.css";
 import { saveProduct } from "../actions";
 import { ProductForm } from "../product-form";
@@ -31,7 +33,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
         </Link>
       </div>
       <section className={styles.panel} aria-labelledby="options-title">
-        <h2 id="options-title">מידות, צבעים ואפשרויות אחרות</h2>
+        <h2 id="options-title">שילובים ואפשרויות</h2>
         {hasOptions ? (
           <>
             <ul>
@@ -41,10 +43,13 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
                 </li>
               ))}
             </ul>
-            <p>המחיר, התמונה והמלאי נקבעים לכל וריאנט בנפרד.</p>
+            <p>
+              צבע, מידה וכמות אפשר לשנות גם כאן בטופס. מחיר ותמונה נקבעים לכל שילוב בנפרד, בעמוד
+              השילובים.
+            </p>
             <div className={styles.actions}>
               <Link href={`/admin/products/${product.id}/variants`} className={styles.secondary}>
-                מחירים, תמונות ומלאי ({product.variants.length} וריאנטים)
+                מחירים, תמונות וכמויות ({product.variants.length} שילובים)
               </Link>
               <Link href={`/admin/products/${product.id}/options`} className={styles.secondary}>
                 עריכת האפשרויות
@@ -53,9 +58,9 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
           </>
         ) : (
           <>
-            <p>למוצר שנמכר בכמה מידות או צבעים אפשר לקבוע מחיר, תמונה ומלאי לכל שילוב.</p>
+            <p>צבע ומידה בוחרים בטופס שכאן. אפשר להוסיף גם אפשרות אחרת, למשל חומר או טעם.</p>
             <Link href={`/admin/products/${product.id}/options`} className={styles.secondary}>
-              הוספת אפשרויות
+              הוספת אפשרות אחרת
             </Link>
           </>
         )}
@@ -74,8 +79,21 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
                   price: priceToInput(variant.price),
                   compareAtPrice:
                     variant.compareAtPrice === null ? "" : priceToInput(variant.compareAtPrice),
-                  outOfStock: variant.outOfStock,
                 },
+          stock: null,
+        }}
+        savedStock={{
+          options: product.options.map(({ id, name, values }) => ({
+            id,
+            name,
+            values: values.map(({ id, value }) => ({ id, value })),
+          })),
+          stocks: Object.fromEntries(
+            product.variants.map((variant) => [
+              stockKey(variantOptions(product, variant).map(({ value }) => value)),
+              stockToInput(variant.stock),
+            ]),
+          ),
         }}
         savedImageUrl={variant?.imageId ? imageUrl(variant.imageId) : undefined}
         categories={categories}

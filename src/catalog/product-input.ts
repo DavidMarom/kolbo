@@ -1,4 +1,5 @@
 import { slugify } from "./slug";
+import { parseStockForm, type StockInput } from "./stock-input";
 import {
   parseVariant,
   type VariantFormErrors,
@@ -13,8 +14,10 @@ export type ProductFormValues = {
   categoryIds: string[];
   /** The default Variant. Null for a Product with options, which has its own Variants form. */
   variant: VariantFormValues | null;
+  /** The options and stocks as JSON. Null if the Merchant didn't change them. */
+  stock: { options: string; stocks: string } | null;
 };
-export type ProductFormErrors = Partial<Record<"name" | "slug" | "image", string>> &
+export type ProductFormErrors = Partial<Record<"name" | "slug" | "image" | "options", string>> &
   VariantFormErrors;
 
 export type ProductInput = {
@@ -24,6 +27,8 @@ export type ProductInput = {
   slug: string | undefined;
   categoryIds: string[];
   variant: VariantInput | null;
+  /** Undefined to keep the options and stocks as they are. */
+  stock?: StockInput;
 };
 
 export function readProductForm(formData: FormData): ProductFormValues {
@@ -40,9 +45,9 @@ export function readProductForm(formData: FormData): ProductFormValues {
       ? {
           price: text("price"),
           compareAtPrice: text("compareAtPrice"),
-          outOfStock: formData.get("outOfStock") === "on",
         }
       : null,
+    stock: formData.has("options") ? { options: text("options"), stocks: text("stocks") } : null,
   };
 }
 
@@ -58,10 +63,22 @@ export function parseProduct(
   const variant = values.variant && parseVariant(values.variant);
   Object.assign(errors, variant?.errors);
 
+  const stock = values.stock && parseStockForm(values.stock.options, values.stock.stocks);
+  if (stock?.error) errors.options = stock.error;
+
   const slug = values.slug ? slugify(values.slug) : undefined;
   if (slug === "") errors.slug = "הכתובת צריכה להכיל אותיות או מספרים.";
 
   if (Object.keys(errors).length > 0) return { errors };
   const { name, description, categoryIds } = values;
-  return { input: { name, description, slug, categoryIds, variant: variant?.input ?? null } };
+  return {
+    input: {
+      name,
+      description,
+      slug,
+      categoryIds,
+      variant: variant?.input ?? null,
+      stock: stock?.input,
+    },
+  };
 }

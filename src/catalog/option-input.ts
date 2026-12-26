@@ -13,6 +13,14 @@ export function countVariants(options: { values: unknown[] }[]): number {
   return options.reduce((count, { values }) => count * values.length, 1);
 }
 
+/** Every combination of one value from each list, in order. No lists give one empty combination. */
+export function combine<T>(lists: T[][]): T[][] {
+  return lists.reduce<T[][]>(
+    (partial, list) => partial.flatMap((combination) => list.map((item) => [...combination, item])),
+    [[]],
+  );
+}
+
 /**
  * Checks the options that the Merchant defined, sent as JSON. Fields left empty are dropped. No
  * options at all is fine: the Product goes back to one default Variant.
