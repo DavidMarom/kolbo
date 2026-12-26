@@ -71,7 +71,7 @@ describe("the settings of the Store", () => {
         description: "",
         slug: undefined,
         categoryIds: [],
-        variant: { price: 100, compareAtPrice: null, outOfStock: false },
+        variant: { price: 100, compareAtPrice: null },
       },
       logo,
     );

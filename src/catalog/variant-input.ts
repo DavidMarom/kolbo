@@ -1,10 +1,17 @@
 import { parsePrice } from "./price";
+import { parseStock, STOCK_ERROR } from "./stock-input";
 
-export type VariantFormValues = { price: string; compareAtPrice: string; outOfStock: boolean };
-export type VariantFormErrors = { price?: string; compareAtPrice?: string };
-export type VariantInput = { price: number; compareAtPrice: number | null; outOfStock: boolean };
+export type VariantFormValues = {
+  price: string;
+  compareAtPrice: string;
+  /** Left out if the Merchant didn't change it, so that saving doesn't undo a sale made meanwhile. */
+  stock?: string;
+};
+export type VariantFormErrors = { price?: string; compareAtPrice?: string; stock?: string };
+/** A stock of null means no limit, and one left out isn't changed. */
+export type VariantInput = { price: number; compareAtPrice: number | null; stock?: number | null };
 
-/** Checks the price fields of one Variant. */
+/** Checks the fields of one Variant. */
 export function parseVariant(
   values: VariantFormValues,
 ): { input: VariantInput; errors?: undefined } | { input?: undefined; errors: VariantFormErrors } {
@@ -20,10 +27,13 @@ export function parseVariant(
     errors.compareAtPrice = "המחיר לפני ההנחה צריך להיות גבוה מהמחיר.";
   }
 
+  const stock = values.stock === undefined ? undefined : parseStock(values.stock);
+  if (values.stock !== undefined && stock === undefined) errors.stock = STOCK_ERROR;
+
   if (price === undefined || compareAtPrice === undefined || Object.keys(errors).length > 0) {
     return { errors };
   }
-  return { input: { price, compareAtPrice, outOfStock: values.outOfStock } };
+  return { input: { price, compareAtPrice, stock } };
 }
 
 const variantField = (field: keyof VariantFormValues, id: string) => `${field}:${id}`;
@@ -31,11 +41,11 @@ const variantField = (field: keyof VariantFormValues, id: string) => `${field}:$
 /** Writes the rows of the Variants form in the way readVariantsForm reads them. */
 export function writeVariantsForm(rows: ({ id: string } & VariantFormValues)[]): FormData {
   const formData = new FormData();
-  for (const { id, price, compareAtPrice, outOfStock } of rows) {
+  for (const { id, price, compareAtPrice, stock } of rows) {
     formData.append("variant", id);
     formData.set(variantField("price", id), price);
     formData.set(variantField("compareAtPrice", id), compareAtPrice);
-    if (outOfStock) formData.set(variantField("outOfStock", id), "on");
+    if (stock !== undefined) formData.set(variantField("stock", id), stock);
   }
   return formData;
 }
@@ -55,7 +65,7 @@ export function readVariantsForm(formData: FormData): Map<string, VariantFormVal
         {
           price: text("price", id),
           compareAtPrice: text("compareAtPrice", id),
-          outOfStock: text("outOfStock", id) === "on",
+          ...(formData.has(variantField("stock", id)) && { stock: text("stock", id) }),
         },
       ]),
   );

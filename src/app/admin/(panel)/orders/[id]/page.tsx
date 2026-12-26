@@ -173,17 +173,26 @@ export default async function AdminOrderPage({
             </tr>
           </thead>
           <tbody>
-            {order.lines.map(({ id, productName, options, unitPrice, quantity }) => (
-              <tr key={id}>
-                <td>
-                  {productName}
-                  {options.length > 0 && <div className={styles.hint}>{joinOptions(options)}</div>}
-                </td>
-                <td>{formatPrice(unitPrice)}</td>
-                <td>{quantity}</td>
-                <td>{formatPrice(unitPrice * quantity)}</td>
-              </tr>
-            ))}
+            {order.lines.map(
+              ({ id, productName, options, unitPrice, quantity, missingQuantity }) => (
+                <tr key={id}>
+                  <td>
+                    {productName}
+                    {options.length > 0 && (
+                      <div className={styles.hint}>{joinOptions(options)}</div>
+                    )}
+                  </td>
+                  <td>{formatPrice(unitPrice)}</td>
+                  <td>
+                    {quantity}
+                    {missingQuantity > 0 && (
+                      <div className={styles.fieldError}>חסרות במלאי: {missingQuantity}</div>
+                    )}
+                  </td>
+                  <td>{formatPrice(unitPrice * quantity)}</td>
+                </tr>
+              ),
+            )}
           </tbody>
           <tfoot>
             <tr>

@@ -14,7 +14,7 @@ const input = {
   description: "",
   slug: undefined,
   categoryIds: [],
-  variant: { price: 5000, compareAtPrice: 7000, outOfStock: false },
+  variant: { price: 5000, compareAtPrice: 7000 },
 };
 const option = (name: string, ...values: string[]): OptionInput => ({
   name,
@@ -67,8 +67,8 @@ describe("parseOptions", () => {
 });
 
 test("the Variants form reads back what was written", () => {
-  const values = { price: "50", compareAtPrice: "", outOfStock: true };
-  const other = { price: "", compareAtPrice: "9", outOfStock: false };
+  const values = { price: "50", compareAtPrice: "", stock: "3" };
+  const other = { price: "", compareAtPrice: "9" };
   const formData = writeVariantsForm([
     { id: "a", ...values },
     { id: "b", ...other },
@@ -145,10 +145,7 @@ describe("saveOptions", () => {
     const blue = before.get("S / כחול")!;
     await setVariantImage(id, red.id, png);
     await setVariantImage(id, blue.id, png);
-    await updateVariants(
-      id,
-      new Map([[blue.id, { price: 9000, compareAtPrice: null, outOfStock: true }]]),
-    );
+    await updateVariants(id, new Map([[blue.id, { price: 9000, compareAtPrice: null, stock: 0 }]]));
 
     const [size, color] = await savedOptions(id);
     size!.values.push({ value: "M" });
@@ -160,7 +157,8 @@ describe("saveOptions", () => {
     expect(after.get("S / כחול")).toMatchObject({ id: blue.id, price: 9000, outOfStock: true });
     expect(after.get("M / כחול")).toMatchObject({
       price: 9000,
-      outOfStock: false,
+      // Next to Variants that have a stock, a new one starts with none.
+      stock: 0,
       imageId: after.get("S / כחול")!.imageId,
     });
     expect(after.get("S / ירוק")!.imageId).toBeNull();
@@ -247,17 +245,14 @@ describe("a Product with options", () => {
     const other = (await createProduct(input))!;
     const [variant] = (await findProduct(other.id))!.variants;
     expect(await setVariantImage(id, variant!.id, png)).toBe(false);
-    await updateVariants(
-      id,
-      new Map([[variant!.id, { price: 1, compareAtPrice: null, outOfStock: false }]]),
-    );
+    await updateVariants(id, new Map([[variant!.id, { price: 1, compareAtPrice: null }]]));
     expect((await findProduct(other.id))!.variants[0]!.price).toBe(5000);
   });
 
   it("keeps its Variants when an old Product form is saved", async () => {
     const id = await shirt();
     const before = await variantsOf(id);
-    const variant = { price: 1, compareAtPrice: null, outOfStock: true };
+    const variant = { price: 1, compareAtPrice: null, stock: 0 };
     await updateProduct(id, { ...input, name: "חולצה חדשה", variant }, png);
     expect((await findProduct(id))!.name).toBe("חולצה חדשה");
     expect((await variantsOf(id)).get("S / אדום")).toEqual(before.get("S / אדום"));

@@ -1,4 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
+import { takeStock } from "@/catalog/stock";
 import { getDb } from "@/db";
 import { orders, payments } from "@/db/schema";
 import { type Charge, getTranzilaConfig, type Notification, verifyCharge } from "./tranzila";
@@ -110,6 +111,7 @@ async function recordCharge(
 
     if (order!.status === "pending_payment" && order!.total === charge.amount) {
       await tx.update(orders).set({ status: "paid", paidAt: now }).where(eq(orders.id, orderId));
+      await takeStock(tx, orderId);
     } else {
       console.error(`Tranzila transaction ${index} was charged but doesn't pay for its Order.`);
     }

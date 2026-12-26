@@ -56,9 +56,13 @@ _Avoid_: collection, tag, department
 An optional earlier price on a Variant, shown crossed out next to its current price to show a sale.
 _Avoid_: sale price, original price, discount
 
+**Stock**:
+How many of a Variant are left to sell (כמות במלאי). The Merchant sets it, and it goes down when an Order is Paid. A Variant with no Stock set is sold with no limit.
+_Avoid_: inventory, stock level, quantity (that's how many a Customer orders)
+
 **Out of Stock**:
-A flag the Merchant sets by hand on a Variant so that it can't be bought. Kolbo does not track quantities.
-_Avoid_: inventory, stock level, sold out
+A Variant whose Stock is 0, so it can't be bought (אזל מהמלאי).
+_Avoid_: sold out, unavailable
 
 **Page**:
 A static content page of a Store, such as About, Contact, Terms of Use (תקנון) or the accessibility statement (הצהרת נגישות). Pages have no blog posts and no commerce.

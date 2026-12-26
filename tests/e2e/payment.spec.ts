@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN_EMAIL, ADMIN_PASSWORD, PAYING_STORE_URL } from "./config";
+import postgres from "postgres";
+import { ADMIN_EMAIL, ADMIN_PASSWORD, E2E_DATABASE_URL, PAYING_STORE_URL } from "./config";
 
 test.use({
   baseURL: PAYING_STORE_URL,
@@ -64,6 +65,20 @@ test("a Customer pays on Tranzila's page, and only a verified payment makes the 
       thtk: "fake-lock",
       notify_url_address: `${PAYING_STORE_URL}/api/payments/tranzila/notify`,
     });
+  });
+
+  await test.step("when there isn't enough left, the Customer goes to the Cart and not to pay", async () => {
+    const sql = postgres(E2E_DATABASE_URL, { max: 1 });
+    const setStock = (stock: number | null) =>
+      sql`update variants set stock = ${stock} from products
+        where products.id = product_id and products.name = 'מנורה'`;
+    await setStock(0);
+    await customer.goto("/checkout/payment");
+    await expect(customer).toHaveURL(/\/cart$/);
+    await setStock(null);
+    await sql.end();
+    await customer.goto("/checkout/payment");
+    await expect(hosted.getByRole("button", { name: "pay" })).toBeVisible();
   });
 
   await test.step("a declined card leads back to try again", async () => {

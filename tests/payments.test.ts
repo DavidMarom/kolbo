@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { getDb } from "@/db";
-import { orders, payments } from "@/db/schema";
+import { orderLines, orders, payments, products, variants } from "@/db/schema";
 import { getOrderPayments, receiveNotification, startPayment } from "@/payments/payments";
 import {
   getTranzilaConfig,
@@ -104,6 +104,32 @@ test("a verified charge makes the Order Paid, once, and keeps no card secrets", 
   });
   expect(JSON.stringify(rows)).not.toMatch(/secret-token|expiration/);
   expect(await getOrderPayments(paid)).toMatchObject({ paying: { id: paymentId }, extra: [] });
+});
+
+test("the Stock goes down once, when the Order becomes Paid", async () => {
+  known[9] = transaction(9);
+  const order = await addOrder();
+  const [product] = await db.insert(products).values({ name: "כובע", slug: "כובע" }).returning();
+  const [variant] = await db
+    .insert(variants)
+    .values({ productId: product!.id, price: 2500, stock: 5 })
+    .returning();
+  await db.insert(orderLines).values({
+    orderId: order.id,
+    variantId: variant!.id,
+    productName: "כובע",
+    unitPrice: 2500,
+    quantity: 2,
+  });
+  const stock = async () => (await db.select().from(variants))[0]!.stock;
+
+  const paymentId = await startPayment(order);
+  expect(await stock()).toBe(5);
+  await notify(paymentId);
+  expect(await stock()).toBe(3);
+  await notify(paymentId);
+  await notify(paymentId, "9");
+  expect(await stock()).toBe(3);
 });
 
 test("the API call is signed with the secret, which isn't sent", async () => {

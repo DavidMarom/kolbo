@@ -6,8 +6,9 @@ import { startTransition, useActionState, useId, useState } from "react";
 import { writeVariantsForm, type VariantFormValues } from "@/catalog/variant-input";
 import styles from "../../../../admin.module.css";
 import type { VariantsFormState } from "../../actions";
+import { StockInput } from "../../stock-fields";
 
-type Row = VariantFormValues & {
+type Row = Required<VariantFormValues> & {
   id: string;
   name: string;
   imageUrl: string | undefined;
@@ -26,6 +27,8 @@ export function VariantsForm({ action, variants }: Props) {
   const [state, submit, pending] = useActionState(action, null);
   const change = (id: string, values: Partial<VariantFormValues>) =>
     setRows((rows) => rows.map((row) => (row.id === id ? { ...row, ...values } : row)));
+  const withoutSavedStock = ({ stock, ...row }: Row) =>
+    variants.find(({ id }) => id === row.id)?.stock === stock ? row : { ...row, stock };
   const applyPriceForAll = () => {
     if (priceForAll) setRows((rows) => rows.map((row) => ({ ...row, price: priceForAll })));
   };
@@ -35,7 +38,7 @@ export function VariantsForm({ action, variants }: Props) {
       className={styles.wideForm}
       onSubmit={(event) => {
         event.preventDefault();
-        startTransition(() => submit(writeVariantsForm(rows)));
+        startTransition(() => submit(writeVariantsForm(rows.map(withoutSavedStock))));
       }}
     >
       {state && (
@@ -71,7 +74,7 @@ export function VariantsForm({ action, variants }: Props) {
               <th scope="col">תמונה</th>
               <th scope="col">מחיר בשקלים, כולל מע״מ</th>
               <th scope="col">מחיר לפני הנחה (לא חובה)</th>
-              <th scope="col">אזל מהמלאי</th>
+              <th scope="col">כמות במלאי</th>
             </tr>
           </thead>
           <tbody>
@@ -109,11 +112,11 @@ export function VariantsForm({ action, variants }: Props) {
                     />
                   </td>
                   <td>
-                    <input
-                      type="checkbox"
-                      aria-label={`אזל מהמלאי: ${row.name}`}
-                      checked={row.outOfStock}
-                      onChange={({ target }) => change(row.id, { outOfStock: target.checked })}
+                    <StockInput
+                      label={`כמות: ${row.name}`}
+                      value={row.stock}
+                      error={errors?.stock}
+                      onChange={(stock) => change(row.id, { stock })}
                     />
                   </td>
                 </tr>
@@ -122,6 +125,7 @@ export function VariantsForm({ action, variants }: Props) {
           </tbody>
         </table>
       </div>
+      <p className={styles.hint}>כמות 0: אזל מהמלאי. שדה ריק: נמכר בלי הגבלת כמות.</p>
       <p className={styles.hint}>עמוד התמונה נפתח בנפרד, ולכן כדאי לשמור קודם מחירים שהשתנו כאן.</p>
       <button className={styles.primary} disabled={pending}>
         {pending ? "שומר…" : "שמירת הווריאנטים"}

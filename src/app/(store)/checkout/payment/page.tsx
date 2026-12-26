@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { findShortages } from "@/catalog/stock";
 import { joinOptions } from "@/catalog/variants";
 import { getCheckoutOrder, getPendingOrder } from "@/checkout/cookie";
 import styles from "../checkout.module.css";
@@ -16,6 +17,8 @@ export default async function PaymentPage({ searchParams }: PageProps<"/checkout
     const status = (await getCheckoutOrder())?.status;
     redirect(status === "paid" || status === "fulfilled" ? "/checkout/complete" : "/checkout");
   }
+  // The Stock may have gone down since the summary. The Cart lowers the quantities and says so.
+  if ((await findShortages(order.id)).length > 0) redirect("/cart");
   const { failed } = await searchParams;
 
   const address = [

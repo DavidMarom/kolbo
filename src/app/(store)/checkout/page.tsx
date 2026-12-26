@@ -36,6 +36,7 @@ export default async function CheckoutPage() {
           }))}
           linesTotal={cart.total}
           hasOutOfStock={lines.length < cart.lines.length}
+          hasLowered={lines.some(({ isLowered }) => isLowered)}
           shippingMethods={shippingMethods.map(({ id, name, price, freeAbove, isSelfPickup }) => ({
             id,
             name,
