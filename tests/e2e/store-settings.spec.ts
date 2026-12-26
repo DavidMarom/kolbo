@@ -68,6 +68,70 @@ test("a Merchant sets the Store's name and logo, and removes them", async ({ pag
   });
 });
 
+test("a Merchant sets the terms of use and the customer service details", async ({ page }) => {
+  const footer = page.getByRole("contentinfo");
+  const phone = page.getByLabel("טלפון של שירות הלקוחות");
+  const email = page.getByLabel("מייל של שירות הלקוחות");
+  const terms = page.getByLabel("תנאי שימוש");
+  const save = page.getByRole("button", { name: "שמירת ההגדרות" });
+  const saved = page.getByRole("status");
+
+  await test.step("without them, there is no page and no link", async () => {
+    expect((await page.goto("/terms"))?.status()).toBe(404);
+    await page.goto("/");
+    await expect(footer).toBeVisible();
+    await expect(footer.getByRole("link")).toHaveCount(0);
+  });
+
+  await page.goto("/admin/sign-in");
+  await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "כניסה" }).click();
+  await page.getByRole("link", { name: "הגדרות" }).click();
+
+  await test.step("a mistake keeps what was typed", async () => {
+    await phone.fill("03-1234567");
+    await email.fill("help@");
+    await terms.fill("כללי\n\nהחנות שולחת לכל הארץ.");
+    await save.click();
+    await expect(page.getByText("צריך למלא כתובת מייל")).toBeVisible();
+    await expect(phone).toHaveValue("03-1234567");
+    await expect(terms).toHaveValue("כללי\n\nהחנות שולחת לכל הארץ.");
+    await email.fill("help@example.com");
+    await save.click();
+    await expect(saved).toContainText("נשמרו");
+    await expect(terms).toHaveValue("כללי\n\nהחנות שולחת לכל הארץ.");
+  });
+
+  await test.step("they show in the footer, which leads to the terms", async () => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto("/");
+    await expect(footer.getByRole("link", { name: "03-1234567" })).toHaveAttribute(
+      "href",
+      "tel:031234567",
+    );
+    await expect(footer.getByRole("link", { name: "help@example.com" })).toHaveAttribute(
+      "href",
+      "mailto:help@example.com",
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    await footer.getByRole("link", { name: "תנאי שימוש" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("תנאי שימוש");
+    await expect(page.getByText("החנות שולחת לכל הארץ.")).toBeVisible();
+    await expect(page).toHaveTitle("תנאי שימוש | כלבו");
+  });
+
+  await test.step("they can be removed", async () => {
+    await page.goto("/admin/settings");
+    await phone.fill("");
+    await email.fill("");
+    await terms.fill("");
+    await save.click();
+    await expect(saved).toContainText("נשמרו");
+    expect((await page.goto("/terms"))?.status()).toBe(404);
+  });
+});
+
 test("a Merchant switches between the Themes", async ({ page }) => {
   const frame = page.locator("[data-theme]");
   const theme = (name: string) => page.getByRole("radio", { name });

@@ -29,7 +29,8 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 
 ## Content and design
 
-- **Pages**: static content pages. Ship templates for About, Contact, Terms (תקנון) and an accessibility statement (הצהרת נגישות).
+- **Pages**: static content pages. Ship templates for About, Contact, Terms (תקנון) and an accessibility statement (הצהרת נגישות). Until Pages are built, the Merchant writes the Terms of Use as plain text in the settings screen. They show at `/terms`, with a link in the footer, and with no text there is no page and no link.
+- The Merchant can set a phone number and an email address for customer service in the settings screen. The footer shows each one that is set.
 - The Merchant sets the **Store Name** and the logo in the Admin Panel's settings screen. Both are optional. The logo takes the place of the name in the header, and the name stays in the footer, the browser tab and as the logo's alt text. With no name, the storefront shows "כלבו".
 - Kolbo's own logo is in the Admin Panel and on its sign-in page, not in the storefront. Its favicon is on every page.
 - **Theme Settings**: logo, Theme, colors, fonts.

@@ -26,7 +26,7 @@ export async function saveSettings(
     return { values, errors: { ...errors, ...(logoError && { logo: logoError }) } };
   }
   await updateStoreSettings(input, logo);
-  // The name, logo and Theme are on every page of the storefront.
+  // The header, the footer and the Theme are on every page of the storefront.
   revalidatePath("/", "layout");
   redirect("/admin/settings?saved=1");
 }

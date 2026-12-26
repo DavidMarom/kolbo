@@ -3,27 +3,59 @@ import { createProduct, deleteProduct } from "@/catalog/products";
 import { getDb } from "@/db";
 import { images, storeSettings } from "@/db/schema";
 import { findStoreSettings, updateStoreSettings } from "@/store/settings";
-import { parseSettings } from "@/store/settings-input";
+import { parseSettings, readSettingsForm } from "@/store/settings-input";
 import { expectViolation, resetDb } from "./db";
 
+const empty = {
+  name: null,
+  theme: "quiet",
+  supportPhone: null,
+  supportEmail: null,
+  terms: null,
+} as const;
+const emptyForm = { name: "", theme: "quiet", supportPhone: "", supportEmail: "", terms: "" };
 const logo = { contentType: "image/png", data: Buffer.from("logo") };
 
 describe("parseSettings", () => {
   it("takes an empty name as no name, and refuses a very long one", () => {
-    expect(parseSettings({ name: "", theme: "quiet" }).input).toEqual({ name: null, theme: "quiet" });
-    expect(parseSettings({ name: "הבית של דנה", theme: "catalog" }).input).toEqual({
+    expect(parseSettings(emptyForm).input).toEqual(empty);
+    expect(parseSettings({ ...emptyForm, name: "הבית של דנה", theme: "catalog" }).input).toEqual({
+      ...empty,
       name: "הבית של דנה",
       theme: "catalog",
     });
-    expect(parseSettings({ name: "א".repeat(61), theme: "quiet" }).errors?.name).toContain("60");
+    expect(parseSettings({ ...emptyForm, name: "א".repeat(61) }).errors?.name).toContain("60");
   });
 
   it("refuses a Theme that doesn't exist", () => {
-    expect(parseSettings({ name: "", theme: "" }).errors).toHaveProperty("theme");
-    expect(parseSettings({ name: "א".repeat(61), theme: "neon" }).errors).toEqual({
+    expect(parseSettings({ ...emptyForm, theme: "" }).errors).toHaveProperty("theme");
+    expect(parseSettings({ ...emptyForm, name: "א".repeat(61), theme: "neon" }).errors).toEqual({
       name: expect.any(String),
       theme: expect.any(String),
     });
+  });
+
+  it("takes the phone numbers a business can have, and refuses what isn't one", () => {
+    for (const supportPhone of ["03-1234567", "+972 50 123 4567", "*1234", "1-800-123-456"]) {
+      expect(parseSettings({ ...emptyForm, supportPhone }).input).toEqual({ ...empty, supportPhone });
+    }
+    for (const supportPhone of ["דנה", "12", "1234*", "050-1234567 דנה", "1".repeat(16)]) {
+      expect(parseSettings({ ...emptyForm, supportPhone }).errors).toHaveProperty("supportPhone");
+    }
+  });
+
+  it("refuses a wrong email address and very long terms", () => {
+    const values = { ...emptyForm, supportEmail: "help@", terms: "א".repeat(50_001) };
+    expect(parseSettings(values).errors).toEqual({
+      supportEmail: expect.any(String),
+      terms: expect.stringContaining("50,000"),
+    });
+  });
+
+  it("reads the line breaks of the terms as the browser sends them", () => {
+    const formData = new FormData();
+    formData.set("terms", " כללי\r\n\r\nמשלוחים ");
+    expect(readSettingsForm(formData).terms).toBe("כללי\n\nמשלוחים");
   });
 });
 
@@ -31,40 +63,40 @@ describe("the settings of the Store", () => {
   beforeEach(resetDb);
 
   it("are empty before the first save", async () => {
-    expect(await findStoreSettings()).toEqual({ name: null, logoImageId: null, theme: "quiet" });
+    expect(await findStoreSettings()).toEqual({ ...empty, logoImageId: null });
   });
 
   it("keep, replace and remove the logo, and leave no unused image", async () => {
-    await updateStoreSettings({ name: "הבית", theme: "quiet" }, logo);
+    await updateStoreSettings({ ...empty, name: "הבית" }, logo);
     const first = await findStoreSettings();
-    expect(first).toEqual({ name: "הבית", logoImageId: expect.any(String), theme: "quiet" });
+    expect(first).toEqual({ ...empty, name: "הבית", logoImageId: expect.any(String) });
 
-    await updateStoreSettings({ name: "הגינה", theme: "quiet" });
+    await updateStoreSettings({ ...empty, name: "הגינה" });
     expect(await findStoreSettings()).toEqual({
+      ...empty,
       name: "הגינה",
       logoImageId: first.logoImageId,
-      theme: "quiet",
     });
 
-    await updateStoreSettings({ name: "הגינה", theme: "quiet" }, logo);
+    await updateStoreSettings({ ...empty, name: "הגינה" }, logo);
     expect((await findStoreSettings()).logoImageId).not.toBe(first.logoImageId);
     expect(await getDb().$count(images)).toBe(1);
 
-    await updateStoreSettings({ name: null, theme: "quiet" }, null);
-    expect(await findStoreSettings()).toEqual({ name: null, logoImageId: null, theme: "quiet" });
+    await updateStoreSettings(empty, null);
+    expect(await findStoreSettings()).toEqual({ ...empty, logoImageId: null });
     expect(await getDb().$count(images)).toBe(0);
   });
 
   it("survive two saves at once", async () => {
     await Promise.all([
-      updateStoreSettings({ name: "א", theme: "quiet" }, logo),
-      updateStoreSettings({ name: "ב", theme: "quiet" }, logo),
+      updateStoreSettings({ ...empty, name: "א" }, logo),
+      updateStoreSettings({ ...empty, name: "ב" }, logo),
     ]);
     expect(await getDb().$count(images)).toBe(1);
   });
 
   it("keep the logo when a Product and its image are deleted", async () => {
-    await updateStoreSettings({ name: null, theme: "quiet" }, logo);
+    await updateStoreSettings(empty, logo);
     const product = await createProduct(
       {
         name: "ספל",
@@ -81,12 +113,25 @@ describe("the settings of the Store", () => {
   });
 
   it("keep the Theme, and accept only one that exists", async () => {
-    await updateStoreSettings({ name: null, theme: "colorful" });
+    await updateStoreSettings({ ...empty, theme: "colorful" });
     expect((await findStoreSettings()).theme).toBe("colorful");
     await expectViolation(
       getDb().update(storeSettings).set({ theme: "neon" as "quiet" }),
       "store_settings_theme_valid",
     );
+  });
+
+  it("keep the terms and the customer service details", async () => {
+    const input = {
+      ...empty,
+      supportPhone: "*1234",
+      supportEmail: "help@example.com",
+      terms: "כללי\n\nמשלוחים",
+    };
+    await updateStoreSettings(input);
+    expect(await findStoreSettings()).toEqual({ ...input, logoImageId: null });
+    await updateStoreSettings(empty);
+    expect(await findStoreSettings()).toEqual({ ...empty, logoImageId: null });
   });
 
   it("have one row at most", async () => {

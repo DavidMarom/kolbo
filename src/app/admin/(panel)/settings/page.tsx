@@ -10,10 +10,11 @@ export const metadata: Metadata = { title: "הגדרות החנות" };
 
 export default async function SettingsPage({ searchParams }: PageProps<"/admin/settings">) {
   await requireMerchant();
-  const [{ saved }, { name, logoImageId, theme }] = await Promise.all([
+  const [{ saved }, settings] = await Promise.all([
     searchParams,
     findStoreSettings(),
   ]);
+  const { name, logoImageId, theme, supportPhone, supportEmail, terms } = settings;
 
   return (
     <>
@@ -27,9 +28,15 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
       )}
       {/* The key starts the form over after a save, so that it shows what was saved. */}
       <SettingsForm
-        key={`${name} ${logoImageId} ${theme}`}
+        key={JSON.stringify(settings)}
         action={saveSettings}
-        initialValues={{ name: name ?? "", theme }}
+        initialValues={{
+          name: name ?? "",
+          theme,
+          supportPhone: supportPhone ?? "",
+          supportEmail: supportEmail ?? "",
+          terms: terms ?? "",
+        }}
         savedLogoUrl={logoImageId ? imageUrl(logoImageId) : undefined}
         defaultName={DEFAULT_STORE_NAME}
       />

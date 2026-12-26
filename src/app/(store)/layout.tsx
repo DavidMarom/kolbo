@@ -21,11 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The frame of the storefront. */
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
-  const [{ itemCount }, categories, { name, logoImageId, theme }] = await Promise.all([
+  const [{ itemCount }, categories, store] = await Promise.all([
     getCart(),
     getCategories(),
     getStore(),
   ]);
+  const { name, logoImageId, theme, supportPhone, supportEmail, terms } = store;
   return (
     <div className={styles.store} data-theme={theme}>
       <header className={styles.header}>
@@ -60,7 +61,25 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       </header>
       {children}
       <footer className={styles.footer}>
-        <p>{name}</p>
+        <div>
+          <p>{name}</p>
+          {terms && <Link href="/terms">תנאי שימוש</Link>}
+          {(supportPhone || supportEmail) && (
+            <address>
+              <span>שירות לקוחות:</span>
+              {supportPhone && (
+                <a href={`tel:${supportPhone.replace(/[^\d+*]/g, "")}`} dir="ltr">
+                  {supportPhone}
+                </a>
+              )}
+              {supportEmail && (
+                <a href={`mailto:${supportEmail}`} dir="ltr">
+                  {supportEmail}
+                </a>
+              )}
+            </address>
+          )}
+        </div>
       </footer>
     </div>
   );

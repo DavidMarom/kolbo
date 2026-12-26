@@ -1,0 +1,7 @@
+.text {
+  max-inline-size: 45rem;
+  margin: 0;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
