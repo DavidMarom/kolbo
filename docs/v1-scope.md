@@ -27,8 +27,9 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 ## Content and design
 
 - **Pages**: static content pages. Ship templates for About, Contact, Terms (תקנון) and an accessibility statement (הצהרת נגישות).
+- The Merchant sets the **Store Name** and the logo in the Admin Panel's settings screen. Both are optional. The logo takes the place of the name in the header, and the name stays in the footer, the browser tab and as the logo's alt text. With no name, the storefront shows "כלבו".
 - **Theme Settings**: logo, colors, fonts.
-- Until Theme Settings are built, the look is set by the CSS variables at the top of `src/app/(store)/store.module.css`.
+- Until colors and fonts can be set, they are set by the CSS variables at the top of `src/app/(store)/store.module.css`.
 - The homepage is an ordered list of **Sections** (hero, featured Products, Categories, text), each with its own settings. The Merchant reorders and configures them. Until Sections are built, the homepage is made from the catalog: the newest Product that has an image and can be bought, then the next 8 Products, and the Categories.
 - The storefront must meet WCAG 2.0 AA (IS 5568) before release. The Admin Panel gets reasonable effort.
 

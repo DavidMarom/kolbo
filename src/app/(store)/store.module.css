@@ -88,7 +88,15 @@
   font-size: 2.25rem;
   font-family: var(--title-font);
   line-height: 1;
+  overflow-wrap: anywhere;
   text-decoration: none;
+}
+
+/* A fixed height keeps the header still while the logo loads. A very wide logo is made smaller. */
+.logo {
+  block-size: 3rem;
+  max-inline-size: min(16rem, 40vw);
+  object-fit: contain;
 }
 
 .header nav {

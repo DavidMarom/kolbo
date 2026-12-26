@@ -29,6 +29,13 @@
       "when": 1798263486781,
       "tag": "0003_drop_sign_in_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798277682027,
+      "tag": "0004_store_settings",
+      "breakpoints": true
     }
   ]
 }

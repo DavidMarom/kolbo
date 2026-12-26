@@ -1,0 +1,64 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import type { SettingsFormValues } from "@/store/settings-input";
+import styles from "../../admin.module.css";
+import { Field } from "../field";
+import { ImageField, type PickedImage } from "../products/image-field";
+import type { SettingsFormState } from "./actions";
+
+type Props = {
+  action: (previous: SettingsFormState | null, formData: FormData) => Promise<SettingsFormState>;
+  initialValues: SettingsFormValues;
+  savedLogoUrl: string | undefined;
+  /** The name that the storefront shows when the field is empty. */
+  defaultName: string;
+};
+
+export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName }: Props) {
+  // Kept outside the form's own fields, which React clears after each attempt to save.
+  const [logo, setLogo] = useState<PickedImage>();
+  const [logoBusy, setLogoBusy] = useState(false);
+  const [state, submit, pending] = useActionState(
+    (previous: SettingsFormState | null, formData: FormData) => {
+      if (logo) formData.set("image", logo);
+      else if (logo === null) formData.set("removeImage", "on");
+      return action(previous, formData);
+    },
+    null,
+  );
+  const values = state?.values ?? initialValues;
+  const errors = state?.errors;
+
+  // noValidate: the server's messages are in Hebrew, and the browser's might not be.
+  return (
+    <form action={submit} noValidate className={styles.form}>
+      {errors && (
+        <p role="alert" className={styles.error}>
+          ההגדרות לא נשמרו. יש לתקן את השדות המסומנים.
+        </p>
+      )}
+      <Field
+        label="שם החנות"
+        hint={`יופיע בראש החנות, בתחתית שלה ובלשונית הדפדפן. אם השדה ריק, יופיע "${defaultName}".`}
+        error={errors?.name}
+      >
+        {(props) => <input {...props} name="name" defaultValue={values.name} />}
+      </Field>
+      <ImageField
+        label="לוגו (לא חובה)"
+        alt="הלוגו"
+        hint="יופיע בראש החנות במקום השם. כדאי להעלות לוגו בלי שוליים, על רקע לבן או שקוף."
+        savedUrl={savedLogoUrl}
+        picked={logo}
+        onPick={setLogo}
+        busy={logoBusy}
+        onBusy={setLogoBusy}
+        error={errors?.logo}
+      />
+      <button className={styles.primary} disabled={pending || logoBusy}>
+        {pending ? "שומר…" : "שמירת ההגדרות"}
+      </button>
+    </form>
+  );
+}

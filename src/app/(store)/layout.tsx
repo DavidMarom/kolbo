@@ -1,19 +1,37 @@
 import "@fontsource-variable/assistant";
 import "@fontsource-variable/frank-ruhl-libre";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getCart } from "@/cart/cookie";
+import { imageUrl } from "@/catalog/images";
+import { getStore } from "@/store/settings";
 import { NavLink } from "./nav-link";
 import { getCategories } from "./products/category-nav";
 import styles from "./store.module.css";
 
+export async function generateMetadata(): Promise<Metadata> {
+  const { name } = await getStore();
+  return { title: { default: name, template: `%s | ${name}` } };
+}
+
 /** The frame of the storefront. */
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
-  const [{ itemCount }, categories] = await Promise.all([getCart(), getCategories()]);
+  const [{ itemCount }, categories, { name, logoImageId }] = await Promise.all([
+    getCart(),
+    getCategories(),
+    getStore(),
+  ]);
   return (
     <div className={styles.store}>
       <header className={styles.header}>
         <Link href="/" className={styles.name}>
-          כלבו
+          {logoImageId ? (
+            // The size of a logo isn't known here, and next/image needs it.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={imageUrl(logoImageId)} alt={name} className={styles.logo} />
+          ) : (
+            name
+          )}
         </Link>
         <nav aria-label="ראשי">
           <NavLink href="/products">כל המוצרים</NavLink>
@@ -33,7 +51,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
       </header>
       {children}
       <footer className={styles.footer}>
-        <p>כלבו</p>
+        <p>{name}</p>
       </footer>
     </div>
   );
