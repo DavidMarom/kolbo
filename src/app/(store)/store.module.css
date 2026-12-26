@@ -1,0 +1,13 @@
+.header {
+  border-block-end: 1px solid #d4d4d8;
+}
+
+/* Lines up with main in globals.css. */
+.header nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+}

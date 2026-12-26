@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useId, useState } from "react";
+import { AddToCart } from "../cart/add-to-cart";
 import { Price } from "./price";
 import styles from "./products.module.css";
 
@@ -20,7 +21,7 @@ type Props = {
   variants: PickerVariant[];
 };
 
-/** Shows the image and price of one Variant, and lets the Customer choose another. */
+/** Shows the image and price of one Variant, and lets the Customer choose another and add it to the Cart. */
 export function VariantPicker({ productName, options, variants }: Props) {
   const groupName = useId();
   const [selected, setSelected] = useState(
@@ -74,6 +75,7 @@ export function VariantPicker({ productName, options, variants }: Props) {
           })}
         </fieldset>
       ))}
+      {!variant.outOfStock && <AddToCart variantId={variant.id} />}
     </>
   );
 }

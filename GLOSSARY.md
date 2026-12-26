@@ -76,6 +76,10 @@ _Avoid_: block, widget, component
 
 ## Ordering
 
+**Cart**:
+The Variants a Customer has chosen, each with a quantity, before they become an Order (עגלת קניות). It keeps no prices, so it always shows the current ones.
+_Avoid_: basket, bag
+
 **Order**:
 A Customer's purchase of one or more Variants with one Shipping Method. It moves through `pending payment → paid → fulfilled`, or ends in `cancelled`.
 _Avoid_: purchase, transaction, sale

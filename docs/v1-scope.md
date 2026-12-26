@@ -31,6 +31,12 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - The homepage is an ordered list of **Sections** (hero, featured Products, Categories, text), each with its own settings. The Merchant reorders and configures them.
 - The storefront must meet WCAG 2.0 AA (IS 5568) before release. The Admin Panel gets reasonable effort.
 
+## Cart
+
+- The **Cart** is kept in a cookie in the Customer's browser, for 30 days from its last change. Nothing about it is stored in the database.
+- It holds up to 50 different Variants and up to 99 of each. It always shows current prices.
+- A Variant that goes Out of Stock stays in the Cart, marked and left out of the total. One that is deleted disappears from it.
+
 ## Checkout
 
 - **Customers** check out as guests only.
