@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { imageUrl } from "@/catalog/images";
 import { listProducts } from "@/catalog/products";
 import { summarizeVariants } from "@/catalog/summary";
+import { getStore } from "@/store/settings";
 import styles from "./home.module.css";
 import { CategoryNav, getCategories } from "./products/category-nav";
 import { Price } from "./products/price";
@@ -15,7 +16,11 @@ const PRODUCTS_SHOWN = 8;
 /** Built from the catalog alone, until the Merchant can arrange Sections. */
 export default async function HomePage() {
   await connection();
-  const [products, categories] = await Promise.all([listProducts(), getCategories()]);
+  const [products, categories, { name }] = await Promise.all([
+    listProducts(),
+    getCategories(),
+    getStore(),
+  ]);
   // The newest Product that has something to show and can be bought.
   const featured = products
     .map((product) => ({ ...product, ...summarizeVariants(product.variants) }))
@@ -24,7 +29,7 @@ export default async function HomePage() {
 
   return (
     <main className={store.home}>
-      <h1 className={store.visuallyHidden}>כלבו</h1>
+      <h1 className={store.visuallyHidden}>{name}</h1>
       {featured && (
         <section className={styles.hero} aria-labelledby="featured">
           <div className={styles.heroImage}>

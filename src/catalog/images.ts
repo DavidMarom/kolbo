@@ -1,6 +1,6 @@
 import { and, eq, inArray, notExists } from "drizzle-orm";
 import { getDb, type Transaction } from "@/db";
-import { images, variants } from "@/db/schema";
+import { images, storeSettings, variants } from "@/db/schema";
 import { isUuid } from "@/db/uuid";
 import type { ImageInput } from "./image-input";
 
@@ -20,10 +20,22 @@ export async function addImage(tx: Transaction, image: ImageInput): Promise<stri
   return row!.id;
 }
 
-/** Deletes those of the images that no Variant uses. Variants of one Product may share an image. */
+/**
+ * Deletes those of the images that nothing uses any more. Variants of one Product may share an image,
+ * and the Store's logo is an image too.
+ */
 export async function deleteUnusedImages(tx: Transaction, ids: (string | null)[]) {
   const candidates = ids.filter((id) => id !== null);
   if (candidates.length === 0) return;
-  const uses = tx.select({ id: variants.id }).from(variants).where(eq(variants.imageId, images.id));
-  await tx.delete(images).where(and(inArray(images.id, candidates), notExists(uses)));
+  const inVariants = tx
+    .select({ id: variants.id })
+    .from(variants)
+    .where(eq(variants.imageId, images.id));
+  const asLogo = tx
+    .select({ id: storeSettings.id })
+    .from(storeSettings)
+    .where(eq(storeSettings.logoImageId, images.id));
+  await tx
+    .delete(images)
+    .where(and(inArray(images.id, candidates), notExists(inVariants), notExists(asLogo)));
 }

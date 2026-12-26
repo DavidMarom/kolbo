@@ -4,7 +4,6 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "כלבו",
-  description: "חנות אינטרנטית שמופעלת על ידי כלבו",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

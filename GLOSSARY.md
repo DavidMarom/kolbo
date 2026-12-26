@@ -66,6 +66,10 @@ _Avoid_: post, article, content
 
 ## Design
 
+**Store Name**:
+The name the Merchant gives the Store (שם החנות), shown in the storefront and in the browser tab. Until they set one, the storefront shows "כלבו".
+_Avoid_: site title, brand
+
 **Theme Settings**:
 The Store-wide look the Merchant controls: logo, colors, fonts.
 _Avoid_: theme, template, skin

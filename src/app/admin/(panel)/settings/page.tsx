@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+import { requireMerchant } from "@/auth/session";
+import { imageUrl } from "@/catalog/images";
+import { DEFAULT_STORE_NAME, findStoreSettings } from "@/store/settings";
+import styles from "../../admin.module.css";
+import { saveSettings } from "./actions";
+import { SettingsForm } from "./settings-form";
+
+export const metadata: Metadata = { title: "הגדרות החנות" };
+
+export default async function SettingsPage({ searchParams }: PageProps<"/admin/settings">) {
+  await requireMerchant();
+  const [{ saved }, { name, logoImageId }] = await Promise.all([
+    searchParams,
+    findStoreSettings(),
+  ]);
+
+  return (
+    <>
+      <div className={styles.titleRow}>
+        <h1>הגדרות החנות</h1>
+      </div>
+      {saved && (
+        <p role="status" className={styles.notice}>
+          ההגדרות נשמרו ומופיעות בחנות.
+        </p>
+      )}
+      {/* The key starts the form over after a save, so that it shows the saved logo. */}
+      <SettingsForm
+        key={`${name} ${logoImageId}`}
+        action={saveSettings}
+        initialValues={{ name: name ?? "" }}
+        savedLogoUrl={logoImageId ? imageUrl(logoImageId) : undefined}
+        defaultName={DEFAULT_STORE_NAME}
+      />
+    </>
+  );
+}

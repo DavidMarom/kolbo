@@ -9,6 +9,10 @@ import { shrinkImage } from "./shrink-image";
 export type PickedImage = File | null | undefined;
 
 type Props = {
+  label?: string;
+  alt?: string;
+  /** Added before the hint about the file itself. */
+  hint?: string;
   savedUrl: string | undefined;
   picked: PickedImage;
   onPick: (image: PickedImage) => void;
@@ -18,7 +22,17 @@ type Props = {
   error: string | undefined;
 };
 
-export function ImageField({ savedUrl, picked, onPick, busy, onBusy, error }: Props) {
+export function ImageField({
+  label = "תמונה (לא חובה)",
+  alt = "תמונת המוצר",
+  hint,
+  savedUrl,
+  picked,
+  onPick,
+  busy,
+  onBusy,
+  error,
+}: Props) {
   const id = useId();
   const [unreadable, setUnreadable] = useState(false);
   const pickedUrl = useObjectUrl(picked);
@@ -43,10 +57,10 @@ export function ImageField({ savedUrl, picked, onPick, busy, onBusy, error }: Pr
 
   return (
     <div className={styles.field}>
-      <label htmlFor={id}>תמונה (לא חובה)</label>
+      <label htmlFor={id}>{label}</label>
       {url && (
         <div className={styles.imagePreview}>
-          <Image src={url} alt="תמונת המוצר" fill unoptimized />
+          <Image src={url} alt={alt} fill unoptimized />
         </div>
       )}
       <input
@@ -59,6 +73,7 @@ export function ImageField({ savedUrl, picked, onPick, busy, onBusy, error }: Pr
         onChange={(event) => pick(event.currentTarget)}
       />
       <p id={`${id}-hint`} className={styles.hint}>
+        {hint && `${hint} `}
         {url ? "בחירת קובץ תחליף את התמונה." : "JPG, PNG או WebP. תמונה גדולה תוקטן אוטומטית."}
       </p>
       {message && (
