@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { MAX_QUANTITY, parseQuantity } from "@/cart/lines";
+import store from "../store.module.css";
 import styles from "./cart.module.css";
 
 type Props = {
@@ -29,7 +30,7 @@ export function QuantityField({ itemName, quantity, onChange }: Props) {
   return (
     <div className={styles.quantity}>
       <label htmlFor={id}>
-        כמות<span className={styles.visuallyHidden}>{suffix}</span>
+        כמות<span className={store.visuallyHidden}>{suffix}</span>
       </label>
       {/* aria-disabled and not disabled, so that the button keeps the keyboard focus. */}
       <button

@@ -6,22 +6,30 @@ import { summarizeVariants } from "@/catalog/summary";
 import { Price } from "./price";
 import styles from "./products.module.css";
 
-export function ProductGrid({ products }: { products: Awaited<ReturnType<typeof listProducts>> }) {
+type Props = {
+  products: Awaited<ReturnType<typeof listProducts>>;
+  /** The level of the Products' names, one below the title above the grid. */
+  heading?: "h2" | "h3";
+};
+
+export function ProductGrid({ products, heading: Heading = "h2" }: Props) {
   return (
     <ul className={styles.grid}>
       {products.map(({ id, name, slug, variants }) => {
         const { variant, from, imageId } = summarizeVariants(variants);
         return (
           <li key={id} className={styles.card}>
-            {imageId && (
-              // No alt text, because the Product's name is right below.
-              <div className={styles.image}>
+            <div className={styles.cardImage}>
+              {imageId ? (
+                // No alt text, because the Product's name is right below.
                 <Image src={imageUrl(imageId)} alt="" fill unoptimized />
-              </div>
-            )}
-            <h2>
+              ) : (
+                <span aria-hidden="true">{[...name][0]}</span>
+              )}
+            </div>
+            <Heading>
               <Link href={`/products/${slug}`}>{name}</Link>
-            </h2>
+            </Heading>
             {variant && <Price variant={variant} from={from} />}
           </li>
         );

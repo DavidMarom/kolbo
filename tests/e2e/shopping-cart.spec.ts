@@ -36,7 +36,7 @@ test("a Customer fills a Cart, changes it and empties it", async ({ page, browse
     await customer.getByRole("button", { name: "הוספה לעגלה" }).click();
     await expect(customer.getByRole("status")).toContainText("הכמות בעגלה: 4");
 
-    await customer.getByRole("link", { name: "מוצרים", exact: true }).click();
+    await customer.getByRole("link", { name: "כל המוצרים", exact: true }).click();
     await customer.getByRole("link", { name: "צעיף צמר" }).click();
     await customer.getByRole("button", { name: "הוספה לעגלה" }).click();
     await customer.getByRole("link", { name: "מעבר לעגלה" }).click();

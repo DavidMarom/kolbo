@@ -25,19 +25,6 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
   const { name, description, variants, options, productCategories } = await getProduct(params);
   return (
     <main>
-      <nav aria-label="קטגוריות">
-        <ul className={styles.categories}>
-          <li>
-            <Link href="/products">כל המוצרים</Link>
-          </li>
-          {productCategories.map(({ category }) => (
-            <li key={category.id}>
-              <Link href={`/categories/${category.slug}`}>{category.name}</Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <h1>{name}</h1>
       <VariantPicker
         productName={name}
         options={options.map(({ id, name, values }) => ({
@@ -55,8 +42,19 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             valueIds: optionValues.map(({ optionValueId }) => optionValueId),
           }),
         )}
-      />
-      {description && <p className={styles.description}>{description}</p>}
+      >
+        {description && <p className={styles.description}>{description}</p>}
+        {productCategories.length > 0 && (
+          <nav aria-label="הקטגוריות של המוצר" className={styles.productCategories}>
+            עוד מוצרים:
+            {productCategories.map(({ category }) => (
+              <Link key={category.id} href={`/categories/${category.slug}`}>
+                {category.name}
+              </Link>
+            ))}
+          </nav>
+        )}
+      </VariantPicker>
     </main>
   );
 }

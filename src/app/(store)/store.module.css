@@ -1,13 +1,169 @@
-.header {
-  border-block-end: 1px solid #d4d4d8;
+/*
+ * The look of the storefront. Every color and font is a variable here, so that a fork, and later the
+ * Theme Settings, can change the look in one place.
+ */
+.store {
+  --ink: #2b1a2e;
+  --muted: #6d6170;
+  --paper: #fff;
+  --tint: #f2eff2;
+  --hero: #dfe4ee;
+  --line: #d9d2da;
+  --control-line: #857988;
+  --danger: #b3261e;
+  --notice: #f6edd8;
+  --body-font: "Assistant Variable", Arial, sans-serif;
+  --title-font: "Frank Ruhl Libre Variable", "Times New Roman", serif;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --max-width: 90rem;
+
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100vh;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-family: var(--body-font);
+  background: var(--paper);
 }
 
-/* Lines up with main in globals.css. */
+.store main {
+  flex: 1;
+  inline-size: 100%;
+  max-inline-size: var(--max-width);
+  padding: 2.5rem var(--gutter) 4rem;
+}
+
+/* Its hero reaches the edges of the screen, so its parts bring their own padding. */
+.store .home {
+  max-inline-size: none;
+  padding: 0;
+}
+
+.store h1,
+.store h2,
+.store h3 {
+  font-weight: 400;
+  font-family: var(--title-font);
+  line-height: 1.15;
+}
+
+.store h1 {
+  margin-block: 0 1.5rem;
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+}
+
+.store a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+
+.store :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 2.5rem;
+  inline-size: 100%;
+  max-inline-size: var(--max-width);
+  margin-inline: auto;
+  padding: 0.75rem var(--gutter);
+}
+
+.header a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  text-decoration: none;
+}
+
+.header a:hover,
+.header [aria-current] {
+  text-decoration: underline;
+}
+
+.header .name {
+  font-size: 2.25rem;
+  font-family: var(--title-font);
+  line-height: 1;
+  text-decoration: none;
+}
+
 .header nav {
   display: flex;
-  justify-content: space-between;
-  gap: 1.5rem;
-  max-inline-size: 60rem;
-  margin-inline: auto;
-  padding: 0.75rem 1rem;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+}
+
+.header .cart {
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+.footer {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.footer p {
+  max-inline-size: var(--max-width);
+  margin: 0 auto;
+  padding: 1.75rem var(--gutter);
+}
+
+/* The main button of a page. Other modules compose it. */
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 3.25rem;
+  padding-inline: 2rem;
+  color: var(--paper);
+  font: inherit;
+  font-size: 1.125rem;
+  text-decoration: none;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  cursor: pointer;
+}
+
+.store a.primary {
+  color: var(--paper);
+}
+
+.primary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* On a phone the Categories are in the page itself (CategoryNav), and the Cart is an icon. */
+@media (max-width: 55.99rem) {
+  .header {
+    gap: 0.5rem 1.25rem;
+  }
+
+  .header .category {
+    display: none;
+  }
+
+  .cartWord {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
