@@ -61,7 +61,7 @@ test("the Merchant sees an Order, fulfills it once Paid, and unpaid ones are can
   });
 
   await test.step("once Paid, the Merchant marks it Fulfilled", async () => {
-    // Payment isn't connected yet, so the test does what its notification will do.
+    // This Store has no Tranzila variables, so the test does what the notification does.
     await sql`update orders set status = 'paid', paid_at = now() where customer_name = 'רות לוי'`;
     await page.reload();
     await page.getByRole("link", { name: "סימון שנמסרה או נשלחה" }).click();

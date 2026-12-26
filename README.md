@@ -2,7 +2,7 @@
 
 An open-source, Hebrew-only, self-hosted e-commerce platform. One deployment runs one Store, which the Merchant manages through the Admin Panel.
 
-Kolbo is at an early stage. So far a Merchant can sign in to the Admin Panel and add, edit and delete Products, give them options such as size and color, and set a price, an image and a stock for each Variant. Products are grouped into Categories, and all of it appears in the storefront, where Customers can collect Variants in a Cart. The homepage features the newest Product and leads to the Categories. The Merchant can set the Store's name and logo. Images are kept in Postgres, so a database backup includes them. The Merchant sets up Shipping Methods, and a Customer goes on from the Cart to fill in their details, choose one and see a summary. Payment isn't connected yet, so a purchase can't be completed. The Merchant sees every Order and its details in the Admin Panel, and one that stays unpaid for 24 hours is cancelled. See [docs/v1-scope.md](docs/v1-scope.md) for what v1 will include.
+Kolbo is at an early stage. So far a Merchant can sign in to the Admin Panel and add, edit and delete Products, give them options such as size and color, and set a price, an image and a stock for each Variant. Products are grouped into Categories, and all of it appears in the storefront, where Customers can collect Variants in a Cart. The homepage features the newest Product and leads to the Categories. The Merchant can set the Store's name and logo. Images are kept in Postgres, so a database backup includes them. The Merchant sets up Shipping Methods, and a Customer goes on from the Cart to fill in their details, choose one and see a summary. They pay on Tranzila's hosted page, once the Store Operator [connects Tranzila](#connect-tranzila). The Merchant sees every Order and its details in the Admin Panel, and one that stays unpaid for 24 hours is cancelled. See [docs/v1-scope.md](docs/v1-scope.md) for what v1 will include.
 
 ## Run it with Docker
 
@@ -23,7 +23,7 @@ Before you run a real Store:
 
 - Set your own `POSTGRES_PASSWORD` in `.env` before the first start. Postgres stores the password when it creates the volume, so changing `.env` later doesn't change it.
 - Set a long, random `ADMIN_PASSWORD` (see [Sign in](#sign-in-to-the-admin-panel)).
-- Put a reverse proxy with HTTPS in front of port 3000, and set `APP_URL` to the public address.
+- Put a reverse proxy with HTTPS in front of port 3000, and set `APP_URL` to the public address. Tranzila sends its payment notifications there.
 
 ## Run it on Vercel
 
@@ -52,6 +52,18 @@ Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, restart the app, and type both
 
 The password needs at least 12 characters. Nothing limits the number of guesses, so generate a random one, for example with `openssl rand -base64 24`. Changing it doesn't end sessions that are already open. They last up to 30 days.
 
+## Connect Tranzila
+
+Customers pay by card on [Tranzila](https://www.tranzila.com)'s hosted page, which opens inside the checkout. Card details never reach the Store. Until Tranzila is connected the whole checkout still works, with an error in place of the payment form, and no Order can become Paid.
+
+1. Get a terminal (מסוף) from Tranzila, and ask its support for the API service, which comes with an app key and a secret. To try it without real charges, ask for a test terminal.
+2. Set `TRANZILA_TERMINAL`, `TRANZILA_APP_KEY` and `TRANZILA_SECRET`, and restart the app. On Vercel, add them under Settings → Environment Variables for Production, and deploy again.
+3. Buy something small. The Order should become Paid (שולמה) in the Admin Panel within a few seconds.
+
+There is no address to set up at Tranzila, because Kolbo sends its own with each payment. If the terminal has the token module, Kolbo also locks the amount before the Customer pays (Tranzila calls it Handshake, and it may need turning on in the terminal's iFrame settings).
+
+Tranzila tells the Store about a payment with a call from its server, so the Store needs a public address. On `localhost` the payment page opens, but the browser may block the way back from it, and the Order stays unpaid. Kolbo marks an Order as Paid only after it finds the transaction through Tranzila's API, with the Order's exact total. If it can't, the Order's page in the Admin Panel says so, with the transaction's number, and the reason is in the app's log.
+
 ## Configuration
 
 All configuration is in environment variables. [.env.example](.env.example) says what each one is for and where to get it.
@@ -63,6 +75,9 @@ All configuration is in environment variables. [.env.example](.env.example) says
 | `APP_URL` | Behind HTTPS, except on Vercel | Public address of the Store. If it starts with `https://`, cookies are sent only over HTTPS |
 | `ADMIN_EMAIL` | To sign in | Address the first Merchant signs in with |
 | `ADMIN_PASSWORD` | To sign in | Password the first Merchant signs in with, at least 12 characters |
+| `TRANZILA_TERMINAL` | To take payments | Name of the Tranzila terminal |
+| `TRANZILA_APP_KEY` | To take payments | Public key of Tranzila's API |
+| `TRANZILA_SECRET` | To take payments | Secret key of Tranzila's API |
 
 ## Develop
 

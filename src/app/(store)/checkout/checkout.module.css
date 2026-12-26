@@ -128,6 +128,24 @@
   border-color: var(--danger);
 }
 
+main > .error {
+  margin-block-end: 2rem;
+}
+
+.error > p,
+.notice > p {
+  margin: 0;
+}
+
+/* Tranzila's page has a white background of its own. */
+.paymentFrame {
+  inline-size: 100%;
+  block-size: 40rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--box-radius);
+}
+
 .notice {
   margin-block-end: 2rem;
   background: var(--notice);

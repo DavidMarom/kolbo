@@ -7,6 +7,7 @@ import { formatPrice } from "@/catalog/price";
 import { joinOptions } from "@/catalog/variants";
 import { abandonedAt } from "@/orders/abandon";
 import { findOrder } from "@/orders/orders";
+import { getOrderPayments } from "@/payments/payments";
 import styles from "../../../admin.module.css";
 import { describeStatus, formatDateTime } from "../labels";
 
@@ -22,6 +23,7 @@ export default async function AdminOrderPage({
     searchParams,
   ]);
   if (!order) notFound();
+  const { paying, extra, unverified } = await getOrderPayments(order);
 
   const address = [
     order.deliveryStreet,
@@ -64,9 +66,23 @@ export default async function AdminOrderPage({
       )}
       {order.cancellationReason === "abandoned" && (
         <p className={styles.warning}>
-          ההזמנה בוטלה כי לא שולמה בתוך 24 שעות. הלקוח לא חויב, ואין מה להחזיר.
+          ההזמנה בוטלה כי לא שולמה בתוך 24 שעות.
+          {extra.length === 0 && unverified.length === 0 && " הלקוח לא חויב, ואין מה להחזיר."}
         </p>
       )}
+      {extra.map(({ id, amount, providerIndex }) => (
+        <p key={id} role="alert" className={styles.warning}>
+          <strong>הלקוח חויב ב-{formatPrice(amount)}, והחיוב לא משלם על ההזמנה הזאת.</strong> זה קורה
+          למשל כשמשלמים פעמיים, או אחרי שההזמנה השתנתה או בוטלה. כדאי לבדוק ולהחזיר את הכסף דרך האתר
+          של טרנזילה. מספר העסקה: <bdi dir="ltr">{providerIndex}</bdi>.
+        </p>
+      ))}
+      {unverified.map((index) => (
+        <p key={index} role="alert" className={styles.warning}>
+          <strong>התקבלה הודעה על תשלום שלא הצלחנו לאמת מול טרנזילה.</strong> ייתכן שהלקוח חויב. לפני
+          ששולחים משהו, כדאי לחפש באתר של טרנזילה את עסקה מספר <bdi dir="ltr">{index}</bdi>.
+        </p>
+      ))}
 
       <div className={styles.orderDetails}>
         <section className={styles.panel} aria-labelledby="order">
@@ -86,6 +102,16 @@ export default async function AdminOrderPage({
                     <dd>{formatDateTime(date)}</dd>
                   </Fragment>
                 ),
+            )}
+            {paying && (
+              <>
+                <dt>תשלום</dt>
+                <dd>
+                  {formatPrice(paying.amount)} בטרנזילה
+                  {paying.cardLast4 && `, כרטיס שמסתיים ב-${paying.cardLast4}`}. מספר עסקה{" "}
+                  <bdi dir="ltr">{paying.providerIndex}</bdi>
+                </dd>
+              </>
             )}
             <dt>משלוח</dt>
             <dd>{order.shippingMethodName}</dd>
