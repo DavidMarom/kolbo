@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useId, useState, type ReactNode } from "react";
 import { AddToCart } from "../cart/add-to-cart";
 import store from "../store.module.css";
-import { Price } from "./price";
+import { Price, SaleBadge } from "./price";
 import styles from "./products.module.css";
 
 type PickerVariant = {
@@ -46,6 +46,7 @@ export function VariantPicker({ productName, options, variants, children }: Prop
       {imageUrl && (
         <div className={styles.productImage}>
           <Image src={imageUrl} alt={productName} fill unoptimized loading="eager" />
+          {variant.compareAtPrice && <SaleBadge />}
         </div>
       )}
       <div className={styles.info}>

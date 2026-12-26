@@ -23,7 +23,22 @@ export function Price({ variant, from = false }: Props) {
           <del>{formatPrice(variant.compareAtPrice!)}</del>
         </>
       )}
+      {hasSale && (
+        // Only the catalog Theme shows it.
+        <span className={styles.saving}>
+          חיסכון של {formatPrice(variant.compareAtPrice! - variant.price)}
+        </span>
+      )}
       {variant.outOfStock && <span className={styles.outOfStock}>אזל מהמלאי</span>}
     </p>
+  );
+}
+
+/** A mark on the image of a Product on sale. Only the colorful Theme shows it. */
+export function SaleBadge() {
+  return (
+    <span className={styles.saleBadge} aria-hidden="true">
+      מבצע
+    </span>
   );
 }

@@ -1,0 +1,2 @@
+ALTER TABLE "store_settings" ADD COLUMN "theme" text DEFAULT 'quiet' NOT NULL;--> statement-breakpoint
+ALTER TABLE "store_settings" ADD CONSTRAINT "store_settings_theme_valid" CHECK ("store_settings"."theme" in ('quiet', 'colorful', 'catalog'));

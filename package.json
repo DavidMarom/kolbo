@@ -16,6 +16,8 @@
   "dependencies": {
     "@fontsource-variable/assistant": "^6.0.0",
     "@fontsource-variable/frank-ruhl-libre": "^6.0.0",
+    "@fontsource-variable/rubik": "^6.0.0",
+    "@fontsource/ibm-plex-sans-hebrew": "^6.0.0",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "postgres": "^4.3.0",

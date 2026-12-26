@@ -12,66 +12,164 @@ import { ProductGrid } from "./products/product-grid";
 import store from "./store.module.css";
 
 const PRODUCTS_SHOWN = 8;
+const DEALS_SHOWN = 2;
 
 /** Built from the catalog alone, until the Merchant can arrange Sections. */
 export default async function HomePage() {
   await connection();
-  const [products, categories, { name }] = await Promise.all([
-    listProducts(),
-    getCategories(),
-    getStore(),
-  ]);
-  // The newest Product that has something to show and can be bought.
-  const featured = products
-    .map((product) => ({ ...product, ...summarizeVariants(product.variants) }))
-    .find(({ imageId, variant }) => imageId && variant && !variant.outOfStock);
-  const others = products.filter(({ id }) => id !== featured?.id).slice(0, PRODUCTS_SHOWN);
+  const [products, { name, theme }] = await Promise.all([listProducts(), getStore()]);
+  const title = <h1 className={store.visuallyHidden}>{name}</h1>;
+  const empty = products.length === 0 && (
+    <p className={styles.empty}>עדיין אין מוצרים בחנות.</p>
+  );
 
+  if (theme === "catalog") {
+    return (
+      <main>
+        {title}
+        <CategoryNav />
+        <div className={styles.catalog}>
+          {empty}
+          <Deals products={products} />
+          {products.length > 0 && (
+            <section aria-labelledby="products">
+              <h2 id="products">כל המוצרים</h2>
+              <ProductGrid products={products} heading="h3" />
+            </section>
+          )}
+        </div>
+      </main>
+    );
+  }
+
+  // The newest Product that has something to show and can be bought.
+  const featured = summarize(products).find(
+    ({ imageId, variant }) => imageId && variant && !variant.outOfStock,
+  );
+  const others = products.filter(({ id }) => id !== featured?.id).slice(0, PRODUCTS_SHOWN);
   return (
     <main className={store.home}>
-      <h1 className={store.visuallyHidden}>{name}</h1>
-      {featured && (
-        <section className={styles.hero} aria-labelledby="featured">
-          <div className={styles.heroImage}>
-            {/* No alt text, because the Product's name is right next to it. */}
-            <Image src={imageUrl(featured.imageId!)} alt="" fill unoptimized loading="eager" />
-          </div>
-          <div className={styles.heroText}>
-            <p>חדש בחנות</p>
-            <h2 id="featured">{featured.name}</h2>
-            <Price variant={featured.variant!} from={featured.from} />
-            <Link
-              href={`/products/${featured.slug}`}
-              className={styles.heroLink}
-              aria-label={`לפרטים: ${featured.name}`}
-            >
-              לפרטים
-            </Link>
-          </div>
-        </section>
+      {title}
+      {featured && <Hero product={featured} />}
+      {theme === "colorful" ? (
+        <CategoryTiles products={products} />
+      ) : (
+        <div className={styles.categoryNav}>
+          <CategoryNav />
+        </div>
       )}
-      <div className={styles.categoryNav}>
-        <CategoryNav />
-      </div>
-      {products.length === 0 && <p className={styles.empty}>עדיין אין מוצרים בחנות.</p>}
+      {empty}
       {others.length > 0 && (
         <section className={styles.products} aria-labelledby="products">
           <div className={styles.titleRow}>
-            <h2 id="products">המוצרים שלנו</h2>
+            <h2 id="products">{theme === "colorful" ? "הכי חדשים" : "המוצרים שלנו"}</h2>
             <Link href="/products">לכל המוצרים</Link>
           </div>
           <ProductGrid products={others} heading="h3" />
         </section>
       )}
-      {categories.length > 0 && (
-        <nav className={styles.categories} aria-label="לפי קטגוריה">
-          {categories.map(({ id, name, slug }) => (
-            <Link key={id} href={`/categories/${slug}`}>
-              {name}
-            </Link>
-          ))}
-        </nav>
-      )}
+      {theme === "quiet" && <CategoryTitles />}
     </main>
+  );
+}
+
+type Products = Awaited<ReturnType<typeof listProducts>>;
+
+const summarize = (products: Products) =>
+  products.map((product) => ({ ...product, ...summarizeVariants(product.variants) }));
+
+function Hero({ product }: { product: ReturnType<typeof summarize>[number] }) {
+  const { name, slug, imageId, variant, from } = product;
+  return (
+    <section className={styles.hero} aria-labelledby="featured">
+      <div className={styles.heroImage}>
+        {/* No alt text, because the Product's name is right next to it. */}
+        <Image src={imageUrl(imageId!)} alt="" fill unoptimized loading="eager" />
+      </div>
+      <div className={styles.heroText}>
+        <p>חדש בחנות</p>
+        <h2 id="featured">{name}</h2>
+        <Price variant={variant!} from={from} />
+        <Link
+          href={`/products/${slug}`}
+          className={styles.heroLink}
+          aria-label={`לפרטים: ${name}`}
+        >
+          לפרטים
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** The Categories as big words, at the end of the quiet homepage. */
+async function CategoryTitles() {
+  const categories = await getCategories();
+  if (categories.length === 0) return null;
+  return (
+    <nav className={styles.categories} aria-label="לפי קטגוריה">
+      {categories.map(({ id, name, slug }) => (
+        <Link key={id} href={`/categories/${slug}`}>
+          {name}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** The Categories as colored tiles, each with the image of its newest Product that has one. */
+async function CategoryTiles({ products }: { products: Products }) {
+  const categories = await getCategories();
+  if (categories.length === 0) return null;
+  const withImage = summarize(products).filter(({ imageId }) => imageId);
+  return (
+    <nav className={styles.tiles} aria-label="לפי קטגוריה">
+      {categories.map(({ id, name, slug }) => {
+        const product = withImage.find(({ productCategories }) =>
+          productCategories.some(({ categoryId }) => categoryId === id),
+        );
+        return (
+          <Link key={id} href={`/categories/${slug}`}>
+            {name}
+            {product && (
+              <span className={styles.tileImage}>
+                <Image src={imageUrl(product.imageId!)} alt="" fill unoptimized />
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** The newest Products on sale that can be bought, at the top of the catalog homepage. */
+function Deals({ products }: { products: Products }) {
+  const deals = summarize(products)
+    .filter(
+      ({ imageId, variant, from }) =>
+        imageId && variant?.compareAtPrice && !variant.outOfStock && !from,
+    )
+    .slice(0, DEALS_SHOWN);
+  if (deals.length === 0) return null;
+  return (
+    <section aria-labelledby="deals">
+      <h2 id="deals">במבצע עכשיו</h2>
+      <div className={styles.deals}>
+        {deals.map(({ id, name, slug, imageId, variant }) => (
+          <div key={id} className={styles.deal}>
+            <div className={styles.dealImage}>
+              <Image src={imageUrl(imageId!)} alt="" fill unoptimized />
+            </div>
+            <div>
+              <h3>
+                <Link href={`/products/${slug}`}>{name}</Link>
+              </h3>
+              <Price variant={variant!} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }

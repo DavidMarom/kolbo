@@ -1,5 +1,10 @@
 import "@fontsource-variable/assistant";
 import "@fontsource-variable/frank-ruhl-libre";
+import "@fontsource-variable/rubik";
+import "@fontsource/ibm-plex-sans-hebrew/400.css";
+import "@fontsource/ibm-plex-sans-hebrew/500.css";
+import "@fontsource/ibm-plex-sans-hebrew/600.css";
+import "@fontsource/ibm-plex-sans-hebrew/700.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCart } from "@/cart/cookie";
@@ -16,13 +21,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** The frame of the storefront. */
 export default async function StoreLayout({ children }: LayoutProps<"/">) {
-  const [{ itemCount }, categories, { name, logoImageId }] = await Promise.all([
+  const [{ itemCount }, categories, { name, logoImageId, theme }] = await Promise.all([
     getCart(),
     getCategories(),
     getStore(),
   ]);
   return (
-    <div className={styles.store}>
+    <div className={styles.store} data-theme={theme}>
       <header className={styles.header}>
         <Link href="/" className={styles.name}>
           {logoImageId ? (
@@ -34,12 +39,16 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
           )}
         </Link>
         <nav aria-label="ראשי">
-          <NavLink href="/products">כל המוצרים</NavLink>
-          {categories.map(({ id, name, slug }) => (
-            <NavLink key={id} href={`/categories/${slug}`} className={styles.category}>
-              {name}
-            </NavLink>
-          ))}
+          {/* The catalog Theme has these links next to the Products instead. */}
+          {(theme !== "catalog" || categories.length === 0) && (
+            <NavLink href="/products">כל המוצרים</NavLink>
+          )}
+          {theme !== "catalog" &&
+            categories.map(({ id, name, slug }) => (
+              <NavLink key={id} href={`/categories/${slug}`} className={styles.category}>
+                {name}
+              </NavLink>
+            ))}
           <Link href="/cart" className={styles.cart}>
             <CartIcon />
             <span>

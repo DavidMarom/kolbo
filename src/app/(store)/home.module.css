@@ -5,7 +5,7 @@
   background: var(--hero);
 }
 
-/* A photo fills the square. One on a white background blends into the color behind it. */
+/* A photo fills the square. */
 .heroImage {
   position: relative;
   aspect-ratio: 1;
@@ -15,7 +15,7 @@
 
 .heroImage img {
   object-fit: cover;
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--image-blend);
 }
 
 .heroText {
@@ -127,5 +127,256 @@
 
   .categories {
     display: none;
+  }
+}
+
+/* The colorful Theme: the name comes first and huge, with the button and price below it. */
+[data-theme="colorful"] .hero {
+  grid-template-areas:
+    "name name image"
+    "link price image";
+  grid-template-columns: auto minmax(0, 1fr) 45%;
+  gap: 2.5rem 1.5rem;
+  padding-inline: calc(max(0px, (100% - var(--max-width)) / 2) + var(--gutter));
+}
+
+[data-theme="colorful"] .heroText {
+  display: contents;
+}
+
+[data-theme="colorful"] .heroText > p:first-child {
+  display: none;
+}
+
+[data-theme="colorful"] .hero .heroText h2 {
+  grid-area: name;
+  align-self: end;
+  padding-block-start: 2.5rem;
+  font-weight: 900;
+  font-size: clamp(3.25rem, 8.5vw, 7.5rem);
+  line-height: 0.95;
+}
+
+[data-theme="colorful"] .heroText > p {
+  grid-area: price;
+  align-items: center;
+  align-self: start;
+  min-block-size: 3.25rem;
+  font-size: 1.875rem;
+}
+
+/* The muted color is too weak on pink. */
+[data-theme="colorful"] .heroText del {
+  color: var(--ink);
+}
+
+[data-theme="colorful"] .heroLink {
+  grid-area: link;
+  align-self: start;
+  margin: 0 0 2.5rem;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+[data-theme="colorful"] .heroImage {
+  grid-area: image;
+  align-self: center;
+  justify-self: center;
+  max-inline-size: 32rem;
+  margin-block: 2rem;
+}
+
+[data-theme="colorful"] .heroImage img {
+  border-radius: var(--box-radius);
+}
+
+[data-theme="colorful"] .products {
+  padding-block: 4rem;
+}
+
+[data-theme="colorful"] .titleRow h2 {
+  font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.25rem;
+  inline-size: 100%;
+  max-inline-size: var(--max-width);
+  margin-inline: auto;
+  padding: 2rem var(--gutter) 0;
+}
+
+.tiles a {
+  position: relative;
+  display: block;
+  block-size: 13rem;
+  padding: 1.375rem 1.625rem;
+  overflow: hidden;
+  font-weight: 900;
+  font-size: 2.25rem;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  border-radius: var(--box-radius);
+}
+
+.tiles a:hover {
+  text-decoration: underline;
+}
+
+.tiles a:nth-child(4n + 1) {
+  color: #fff;
+  background: #e5123f;
+}
+
+.tiles a:nth-child(4n + 2) {
+  background: #ffe066;
+}
+
+.tiles a:nth-child(4n + 3) {
+  color: #fff;
+  background: #2b2be0;
+}
+
+.tiles a:nth-child(4n) {
+  background: #c9ecff;
+}
+
+.tileImage {
+  position: absolute;
+  inset-block-end: -1rem;
+  inset-inline-end: 1rem;
+  inline-size: 8.5rem;
+  aspect-ratio: 1;
+}
+
+.tileImage img {
+  object-fit: cover;
+  border-radius: 1rem;
+}
+
+/* The catalog Theme: Products on sale, and then every Product. */
+.catalog section + section {
+  margin-block-start: 1.75rem;
+}
+
+.catalog h2 {
+  margin: 0 0 0.875rem;
+  font-size: 1.625rem;
+}
+
+.deals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 0.875rem;
+}
+
+.deal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-inline-size: 0;
+  padding: 0.75rem 1.5rem;
+  background: var(--hero);
+}
+
+.dealImage {
+  position: relative;
+  flex: none;
+  inline-size: 9.5rem;
+  aspect-ratio: 1;
+}
+
+.dealImage img {
+  object-fit: contain;
+}
+
+.deal h3 {
+  margin: 0;
+  font-size: 1.625rem;
+  overflow-wrap: anywhere;
+}
+
+.deal a {
+  text-decoration: none;
+}
+
+.deal:hover a {
+  text-decoration: underline;
+}
+
+.deal a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.deal p {
+  font-size: 1.75rem;
+}
+
+@media (max-width: 55.99rem) {
+  [data-theme="colorful"] .hero {
+    grid-template-areas:
+      "name name"
+      "image image"
+      "link price";
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem 1.25rem;
+    padding-block: 1.75rem;
+  }
+
+  [data-theme="colorful"] .hero .heroText h2 {
+    padding: 0;
+    font-size: clamp(3.25rem, 16vw, 6rem);
+  }
+
+  [data-theme="colorful"] .heroImage {
+    max-inline-size: 26rem;
+    margin: 0;
+  }
+
+  [data-theme="colorful"] .heroLink {
+    margin: 0;
+  }
+
+  [data-theme="colorful"] .heroText > p {
+    font-size: 1.5rem;
+  }
+
+  [data-theme="colorful"] .products {
+    padding-block: 2.25rem 3rem;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.75rem;
+    padding-block-start: 1rem;
+  }
+
+  .tiles a {
+    block-size: 7.5rem;
+    padding: 0.875rem 1rem;
+    font-size: 1.5rem;
+    border-radius: 1.25rem;
+  }
+
+  .tileImage {
+    inline-size: 4.75rem;
+  }
+
+  .dealImage {
+    inline-size: 7rem;
+  }
+
+  .deal {
+    padding: 0.5rem 1rem;
+  }
+
+  .deal h3 {
+    font-size: 1.375rem;
   }
 }

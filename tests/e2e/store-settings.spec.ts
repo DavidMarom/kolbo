@@ -67,3 +67,77 @@ test("a Merchant sets the Store's name and logo, and removes them", async ({ pag
     await expect(header.getByRole("link", { name: "כלבו" })).toHaveText("כלבו");
   });
 });
+
+test("a Merchant switches between the Themes", async ({ page }) => {
+  const frame = page.locator("[data-theme]");
+  const theme = (name: string) => page.getByRole("radio", { name });
+  const save = page.getByRole("button", { name: "שמירת ההגדרות" });
+
+  await page.goto("/");
+  await expect(frame).toHaveAttribute("data-theme", "quiet");
+
+  await page.goto("/admin/sign-in");
+  await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "כניסה" }).click();
+  await page.getByRole("link", { name: "הוספת מוצר" }).click();
+  await page.getByLabel("שם המוצר").fill("אגרטל במבצע");
+  await page.getByLabel("מחיר בשקלים").fill("80");
+  await page.getByLabel("מחיר לפני הנחה").fill("100");
+  const png = await page.screenshot({ clip: { x: 0, y: 0, width: 50, height: 50 } });
+  await page
+    .getByLabel("תמונה (לא חובה)")
+    .setInputFiles({ name: "vase.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByRole("img", { name: "תמונת המוצר" })).toBeVisible();
+  await page.getByRole("button", { name: "שמירת המוצר" }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+
+  await page.goto("/admin/settings");
+  await expect(theme("שקט")).toBeChecked();
+
+  await test.step("a mistake in another field keeps the choice", async () => {
+    await theme("קטלוג").check();
+    await page.getByLabel("שם החנות").fill("א".repeat(61));
+    await save.click();
+    await expect(page.getByText("עד 60 תווים")).toBeVisible();
+    await expect(theme("קטלוג")).toBeChecked();
+    await page.getByLabel("שם החנות").fill("");
+  });
+
+  await test.step("the catalog Theme shows what's on sale, and the saving", async () => {
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("נשמרו");
+    await expect(theme("קטלוג")).toBeChecked();
+    await page.goto("/");
+    await expect(frame).toHaveAttribute("data-theme", "catalog");
+    const deals = page.getByRole("region", { name: "במבצע עכשיו" });
+    await expect(deals.getByRole("link", { name: "אגרטל במבצע" })).toBeVisible();
+    await expect(deals.getByText("חיסכון של")).toBeVisible();
+  });
+
+  await test.step("the colorful Theme marks the Product as on sale", async () => {
+    await page.goto("/admin/settings");
+    await theme("צבעוני").check();
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("נשמרו");
+    await page.goto("/products");
+    await expect(frame).toHaveAttribute("data-theme", "colorful");
+    const card = page.getByRole("listitem").filter({ hasText: "אגרטל במבצע" });
+    await expect(card.getByText("מבצע", { exact: true })).toBeVisible();
+    await expect(card.getByText("חיסכון של")).toBeHidden();
+  });
+
+  await test.step("no Theme is wider than a phone", async () => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const name of ["צבעוני", "קטלוג", "שקט"]) {
+      await page.goto("/admin/settings");
+      await theme(name).check();
+      await save.click();
+      await expect(page.getByRole("status")).toContainText("נשמרו");
+      for (const path of ["/", "/products", "/products/אגרטל-במבצע"]) {
+        await page.goto(path);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+      }
+    }
+  });
+});
