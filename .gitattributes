@@ -1,0 +1,2 @@
+# Check text files out with LF on every platform, whatever core.autocrlf says.
+* text=auto eol=lf
