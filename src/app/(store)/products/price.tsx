@@ -1,4 +1,5 @@
 import { formatPrice } from "@/catalog/price";
+import store from "../store.module.css";
 import styles from "./products.module.css";
 
 type Props = {
@@ -9,18 +10,19 @@ type Props = {
 
 /** The price of a Variant, with its Compare-at Price crossed out and its Out of Stock state. */
 export function Price({ variant, from = false }: Props) {
+  // Next to "from", it would look like every Variant is on sale.
+  const hasSale = !from && variant.compareAtPrice !== null;
   return (
     <p className={styles.price}>
       {from && <span>החל מ־</span>}
-      {/* Next to "from", it would look like every Variant is on sale. */}
-      {!from && variant.compareAtPrice !== null && (
+      {hasSale && <span className={store.visuallyHidden}>מחיר נוכחי: </span>}
+      <strong>{formatPrice(variant.price)}</strong>
+      {hasSale && (
         <>
-          <span className={styles.visuallyHidden}>מחיר קודם: </span>
-          <del>{formatPrice(variant.compareAtPrice)}</del>{" "}
-          <span className={styles.visuallyHidden}>מחיר נוכחי: </span>
+          <span className={store.visuallyHidden}>מחיר קודם: </span>
+          <del>{formatPrice(variant.compareAtPrice!)}</del>
         </>
       )}
-      <strong>{formatPrice(variant.price)}</strong>
       {variant.outOfStock && <span className={styles.outOfStock}>אזל מהמלאי</span>}
     </p>
   );

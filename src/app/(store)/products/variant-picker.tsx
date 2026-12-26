@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { AddToCart } from "../cart/add-to-cart";
+import store from "../store.module.css";
 import { Price } from "./price";
 import styles from "./products.module.css";
 
@@ -19,10 +20,12 @@ type Props = {
   productName: string;
   options: { id: string; name: string; values: { id: string; value: string }[] }[];
   variants: PickerVariant[];
+  /** What comes after the choice, such as the description. */
+  children: ReactNode;
 };
 
-/** Shows the image and price of one Variant, and lets the Customer choose another and add it to the Cart. */
-export function VariantPicker({ productName, options, variants }: Props) {
+/** A Product: the image and price of one Variant, and a way to choose another and add it to the Cart. */
+export function VariantPicker({ productName, options, variants, children }: Props) {
   const groupName = useId();
   const [selected, setSelected] = useState(
     () => (variants.find(({ outOfStock }) => !outOfStock) ?? variants[0])?.valueIds ?? [],
@@ -39,43 +42,47 @@ export function VariantPicker({ productName, options, variants }: Props) {
   const imageUrl = variant.imageUrl ?? variants.find(({ imageUrl }) => imageUrl)?.imageUrl;
 
   return (
-    <>
+    <div className={styles.product}>
       {imageUrl && (
-        <div className={`${styles.image} ${styles.productImage}`}>
+        <div className={styles.productImage}>
           <Image src={imageUrl} alt={productName} fill unoptimized loading="eager" />
         </div>
       )}
-      <div aria-live="polite" aria-atomic="true">
-        <Price variant={variant} />
+      <div className={styles.info}>
+        <h1>{productName}</h1>
+        <div aria-live="polite" aria-atomic="true">
+          <Price variant={variant} />
+        </div>
+        {options.map((option) => (
+          <fieldset key={option.id} className={styles.option}>
+            <legend>{option.name}</legend>
+            {option.values.map(({ id, value }) => {
+              const target = withValue(option, id);
+              return (
+                <label key={id} className={styles.optionValue}>
+                  <input
+                    type="radio"
+                    name={`${groupName}-${option.id}`}
+                    autoComplete="off"
+                    checked={selected.includes(id)}
+                    onChange={() => target && setSelected(target.valueIds)}
+                  />
+                  {target?.outOfStock ? (
+                    <>
+                      <s>{value}</s>
+                      <span className={store.visuallyHidden}> (אזל מהמלאי)</span>
+                    </>
+                  ) : (
+                    value
+                  )}
+                </label>
+              );
+            })}
+          </fieldset>
+        ))}
+        {!variant.outOfStock && <AddToCart variantId={variant.id} />}
+        {children}
       </div>
-      {options.map((option) => (
-        <fieldset key={option.id} className={styles.option}>
-          <legend>{option.name}</legend>
-          {option.values.map(({ id, value }) => {
-            const target = withValue(option, id);
-            return (
-              <label key={id} className={styles.optionValue}>
-                <input
-                  type="radio"
-                  name={`${groupName}-${option.id}`}
-                  autoComplete="off"
-                  checked={selected.includes(id)}
-                  onChange={() => target && setSelected(target.valueIds)}
-                />
-                {target?.outOfStock ? (
-                  <>
-                    <s>{value}</s>
-                    <span className={styles.visuallyHidden}> (אזל מהמלאי)</span>
-                  </>
-                ) : (
-                  value
-                )}
-              </label>
-            );
-          })}
-        </fieldset>
-      ))}
-      {!variant.outOfStock && <AddToCart variantId={variant.id} />}
-    </>
+    </div>
   );
 }

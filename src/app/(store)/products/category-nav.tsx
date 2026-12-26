@@ -1,27 +1,26 @@
-import Link from "next/link";
+import { connection } from "next/server";
+import { cache } from "react";
 import { listCategories } from "@/catalog/categories";
+import { NavLink } from "../nav-link";
 import styles from "./products.module.css";
 
-/** Links to every Category, and to all Products. Shows nothing if there are no Categories. */
-export async function CategoryNav({ currentId }: { currentId?: string }) {
-  const categories = await listCategories();
+/** The Categories. The header and the page share one query. */
+export const getCategories = cache(async () => {
+  await connection(); // There is no database while the app is built.
+  return listCategories();
+});
+
+/** Links to every Category, on a phone only. On wider screens they are in the header. */
+export async function CategoryNav() {
+  const categories = await getCategories();
   if (categories.length === 0) return null;
   return (
-    <nav aria-label="קטגוריות">
-      <ul className={styles.categories}>
-        <li>
-          <Link href="/products" aria-current={currentId === undefined ? "page" : undefined}>
-            כל המוצרים
-          </Link>
-        </li>
-        {categories.map(({ id, name, slug }) => (
-          <li key={id}>
-            <Link href={`/categories/${slug}`} aria-current={id === currentId ? "page" : undefined}>
-              {name}
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <nav aria-label="קטגוריות" className={styles.categoryNav}>
+      {categories.map(({ id, name, slug }) => (
+        <NavLink key={id} href={`/categories/${slug}`}>
+          {name}
+        </NavLink>
+      ))}
     </nav>
   );
 }

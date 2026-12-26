@@ -25,7 +25,7 @@ export default async function CategoryPage({ params }: PageProps<"/categories/[s
   return (
     <main>
       <h1>{name}</h1>
-      <CategoryNav currentId={id} />
+      <CategoryNav />
       {products.length === 0 ? (
         <p>עדיין אין מוצרים בקטגוריה הזאת.</p>
       ) : (

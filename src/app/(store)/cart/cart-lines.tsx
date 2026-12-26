@@ -29,7 +29,7 @@ export function CartLines({ lines, total }: { lines: Line[]; total: number }) {
           העגלה ריקה. <Link href="/products">לכל המוצרים</Link>
         </p>
       ) : (
-        <>
+        <div className={styles.layout}>
           <ul className={styles.lines}>
             {lines.map((line) => (
               <CartLineItem
@@ -39,21 +39,23 @@ export function CartLines({ lines, total }: { lines: Line[]; total: number }) {
               />
             ))}
           </ul>
-          <div className={styles.total} aria-live="polite" aria-atomic="true">
-            <p>
-              סה״כ: <strong>{formatPrice(total)}</strong>
-            </p>
-            <p className={styles.hint}>
-              לא כולל משלוח.
-              {lines.some(({ outOfStock }) => outOfStock) && " מוצרים שאזלו לא נכללים בסכום."}
-            </p>
+          <div className={styles.summary}>
+            <div className={styles.total} aria-live="polite" aria-atomic="true">
+              <p>
+                סה״כ: <strong>{formatPrice(total)}</strong>
+              </p>
+              <p className={styles.hint}>
+                לא כולל משלוח.
+                {lines.some(({ outOfStock }) => outOfStock) && " מוצרים שאזלו לא נכללים בסכום."}
+              </p>
+            </div>
+            {lines.some(({ outOfStock }) => !outOfStock) && (
+              <Link href="/checkout" className={styles.checkout}>
+                המשך לפרטים ומשלוח
+              </Link>
+            )}
           </div>
-          {lines.some(({ outOfStock }) => !outOfStock) && (
-            <Link href="/checkout" className={styles.checkout}>
-              המשך לפרטים ומשלוח
-            </Link>
-          )}
-        </>
+        </div>
       )}
     </>
   );
