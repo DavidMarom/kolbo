@@ -12,10 +12,18 @@ export const storeSettings = pgTable(
     name: text(),
     logoImageId: uuid().references(() => images.id, { onDelete: "set null" }),
     theme: text({ enum: themes }).notNull().default(DEFAULT_THEME),
+    /** Customer service, as the Merchant typed them. The footer shows each one that is set. */
+    supportPhone: text(),
+    supportEmail: text(),
+    /** The text of the Terms of Use Page. Null when there is no such Page. */
+    terms: text(),
   },
   (t) => [
     check("store_settings_one_row", sql`${t.id} = 1`),
     check("store_settings_name_not_empty", sql`${t.name} <> ''`),
     check("store_settings_theme_valid", sql`${t.theme} in ('quiet', 'colorful', 'catalog')`),
+    check("store_settings_support_phone_not_empty", sql`${t.supportPhone} <> ''`),
+    check("store_settings_support_email_not_empty", sql`${t.supportEmail} <> ''`),
+    check("store_settings_terms_not_empty", sql`${t.terms} <> ''`),
   ],
 );

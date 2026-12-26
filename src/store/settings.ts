@@ -11,26 +11,38 @@ import { DEFAULT_THEME } from "./themes";
 /** What the storefront shows until the Merchant sets a name. */
 export const DEFAULT_STORE_NAME = "כלבו";
 
-/** What the Merchant saved. Before the first save there is no name or logo, only the default Theme. */
+/** What the Merchant saved. Before the first save there is only the default Theme. */
 export async function findStoreSettings() {
   const [row] = await getDb()
     .select({
       name: storeSettings.name,
       logoImageId: storeSettings.logoImageId,
       theme: storeSettings.theme,
+      supportPhone: storeSettings.supportPhone,
+      supportEmail: storeSettings.supportEmail,
+      terms: storeSettings.terms,
     })
     .from(storeSettings);
-  return row ?? { name: null, logoImageId: null, theme: DEFAULT_THEME };
+  return (
+    row ?? {
+      name: null,
+      logoImageId: null,
+      theme: DEFAULT_THEME,
+      supportPhone: null,
+      supportEmail: null,
+      terms: null,
+    }
+  );
 }
 
-/** The name, logo and Theme of the storefront. The layout, the page and its title share one query. */
+/** The settings as the storefront shows them. The layout, the page and its title share one query. */
 export const getStore = cache(async () => {
   await connection(); // There is no database while the app is built.
   const { name, ...settings } = await findStoreSettings();
   return { name: name ?? DEFAULT_STORE_NAME, ...settings };
 });
 
-export async function updateStoreSettings({ name, theme }: SettingsInput, logo?: ImageChange) {
+export async function updateStoreSettings(input: SettingsInput, logo?: ImageChange) {
   await getDb().transaction(async (tx) => {
     await tx.insert(storeSettings).values({ id: 1 }).onConflictDoNothing();
     // Locked, so that two saves at once can't leave behind an image that nothing uses.
@@ -38,8 +50,7 @@ export async function updateStoreSettings({ name, theme }: SettingsInput, logo?:
     await tx
       .update(storeSettings)
       .set({
-        name,
-        theme,
+        ...input,
         logoImageId: logo ? await addImage(tx, logo) : logo, // Drizzle skips undefined.
       })
       .where(eq(storeSettings.id, 1));

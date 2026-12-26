@@ -59,6 +59,43 @@ export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName 
       />
       {/* The key applies the choice again after React clears the form. */}
       <ThemeField key={values.theme} theme={values.theme} error={errors?.theme} />
+      <Field
+        label="טלפון של שירות הלקוחות (לא חובה)"
+        hint="יופיע בתחתית החנות."
+        error={errors?.supportPhone}
+      >
+        {(props) => (
+          <input
+            {...props}
+            name="supportPhone"
+            type="tel"
+            dir="ltr"
+            defaultValue={values.supportPhone}
+          />
+        )}
+      </Field>
+      <Field
+        label="מייל של שירות הלקוחות (לא חובה)"
+        hint="יופיע בתחתית החנות."
+        error={errors?.supportEmail}
+      >
+        {(props) => (
+          <input
+            {...props}
+            name="supportEmail"
+            type="email"
+            dir="ltr"
+            defaultValue={values.supportEmail}
+          />
+        )}
+      </Field>
+      <Field
+        label="תנאי שימוש (לא חובה)"
+        hint="יופיעו בעמוד משלהם, עם קישור מתחתית החנות. ירידות שורה נשמרות. אם השדה ריק, אין עמוד ואין קישור."
+        error={errors?.terms}
+      >
+        {(props) => <textarea {...props} name="terms" rows={16} defaultValue={values.terms} />}
+      </Field>
       <button className={styles.primary} disabled={pending || logoBusy}>
         {pending ? "שומר…" : "שמירת ההגדרות"}
       </button>
