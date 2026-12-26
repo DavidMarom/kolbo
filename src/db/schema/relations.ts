@@ -8,6 +8,7 @@ import {
   variantOptionValues,
   variants,
 } from "./catalog";
+import { orderLines, orders } from "./orders";
 
 // Used by Drizzle's relational queries only. They add nothing to the database.
 export const productsRelations = relations(products, ({ many }) => ({
@@ -50,4 +51,12 @@ export const productCategoriesRelations = relations(productCategories, ({ one })
     fields: [productCategories.categoryId],
     references: [categories.id],
   }),
+}));
+
+export const ordersRelations = relations(orders, ({ many }) => ({
+  lines: many(orderLines),
+}));
+
+export const orderLinesRelations = relations(orderLines, ({ one }) => ({
+  order: one(orders, { fields: [orderLines.orderId], references: [orders.id] }),
 }));

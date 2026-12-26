@@ -13,6 +13,7 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
         <nav aria-label="ניהול החנות">
           <Link href="/admin/products">מוצרים</Link>
           <Link href="/admin/categories">קטגוריות</Link>
+          <Link href="/admin/shipping">משלוחים</Link>
           <Link href="/products" prefetch={false}>
             מעבר לחנות
           </Link>

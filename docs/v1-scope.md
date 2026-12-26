@@ -42,6 +42,9 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - **Customers** check out as guests only.
 - Required fields: full name, phone, email, and a delivery address unless the Shipping Method is self-pickup. Optional fields: an ID or company number (ת.ז./ח.פ.) for the Tax Document, and an order note.
 - The Merchant defines **Shipping Methods**: a name, a price and an optional total above which it's free. Self-pickup is one of them.
+- Phone numbers must be Israeli, and are stored as digits only. An ID or company number is checked by its check digit.
+- Going on from the details to the payment step saves an Order that is `pending payment`, with its prices fixed. If the Customer goes back and changes something, the same Order is replaced. The browser remembers it in a cookie for 24 hours, and the Cart stays until the Order is Paid.
+- Until payment is connected, the payment step says that nothing was ordered or charged.
 - Payment goes through Tranzila's hosted payment page, so card data never touches the Store. **Installments** are allowed up to a maximum the Merchant sets (default 1). Bit and wallets appear only if Tranzila's hosted page offers them with no extra code.
 
 ## Orders

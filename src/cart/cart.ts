@@ -1,6 +1,6 @@
 import { asc, inArray } from "drizzle-orm";
 import { summarizeVariants } from "@/catalog/summary";
-import { variantName } from "@/catalog/variants";
+import { joinOptions, variantOptions } from "@/catalog/variants";
 import { getDb } from "@/db";
 import { productOptions, productOptionValues, variants } from "@/db/schema";
 import type { CartLine } from "./lines";
@@ -36,13 +36,15 @@ export async function loadCart(cartLines: CartLine[]) {
     const variant = byId.get(variantId);
     if (!variant) return [];
     const { product, price, outOfStock } = variant;
+    const options = variantOptions(product, variant);
     return {
       variantId,
       quantity,
       productName: product.name,
       productSlug: product.slug,
+      options,
       /** Empty for a default Variant. */
-      variantName: variantName(product, variant),
+      variantName: joinOptions(options),
       // As on the Product's page: better the Product in another color than no picture at all.
       imageId: variant.imageId ?? summarizeVariants(product.variants).imageId,
       price,

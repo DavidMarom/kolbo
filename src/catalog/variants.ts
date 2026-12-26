@@ -241,14 +241,22 @@ export async function setVariantImage(
   });
 }
 
-/** Names a Variant by its option values, in the order of the options: "M / אדום". */
-export function variantName(
+/** The option values of a Variant, in the order of the options. Empty for a default Variant. */
+export function variantOptions(
   { options }: Pick<ProductDetails, "options">,
   { optionValues }: Pick<ProductDetails["variants"][number], "optionValues">,
-): string {
+): { name: string; value: string }[] {
   const ids = new Set(optionValues.map(({ optionValueId }) => optionValueId));
-  return options
-    .flatMap(({ values }) => values.filter(({ id }) => ids.has(id)))
-    .map(({ value }) => value)
-    .join(" / ");
+  return options.flatMap(({ name, values }) =>
+    values.filter(({ id }) => ids.has(id)).map(({ value }) => ({ name, value })),
+  );
+}
+
+/** Joins option values to one name: "M / אדום". */
+export function joinOptions(options: { value: string }[]): string {
+  return options.map(({ value }) => value).join(" / ");
+}
+
+export function variantName(...args: Parameters<typeof variantOptions>): string {
+  return joinOptions(variantOptions(...args));
 }

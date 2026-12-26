@@ -48,6 +48,11 @@ export function CartLines({ lines, total }: { lines: Line[]; total: number }) {
               {lines.some(({ outOfStock }) => outOfStock) && " מוצרים שאזלו לא נכללים בסכום."}
             </p>
           </div>
+          {lines.some(({ outOfStock }) => !outOfStock) && (
+            <Link href="/checkout" className={styles.checkout}>
+              המשך לפרטים ומשלוח
+            </Link>
+          )}
         </>
       )}
     </>
