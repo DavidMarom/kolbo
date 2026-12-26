@@ -17,20 +17,6 @@ const merchantId = () =>
     .notNull()
     .references(() => merchants.id, { onDelete: "cascade" });
 
-/** An emailed sign-in link that hasn't been used. The row is deleted when the link is used. */
-export const signInTokens = pgTable(
-  "sign_in_tokens",
-  {
-    id: id(),
-    merchantId: merchantId(),
-    /** SHA-256 of the token, so that reading the database doesn't let anyone sign in. */
-    tokenHash: text().notNull().unique("sign_in_tokens_token_hash_unique"),
-    expiresAt: timestamptz().notNull(),
-    createdAt: createdAt(),
-  },
-  (t) => [index("sign_in_tokens_merchant_id_idx").on(t.merchantId)],
-);
-
 /** A browser in which a Merchant is signed in. */
 export const sessions = pgTable(
   "sessions",

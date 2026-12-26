@@ -6,14 +6,14 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 
 - One Next.js (App Router, TypeScript) app serves both the storefront and the Admin Panel. Data is in Postgres through Drizzle (ADR-0005).
 - The main path is Docker plus Postgres. A one-click Vercel deploy is documented as another path. Don't assume a persistent disk.
-- The Store Operator sets these env variables: Postgres, Tranzila, Green Invoice, SMTP and `ADMIN_EMAIL`. S3-compatible storage is optional.
+- The Store Operator sets these env variables: Postgres, Tranzila, Green Invoice and `ADMIN_EMAIL`. S3-compatible storage is optional.
 - Images are stored in Postgres and served through a cached route. If S3 env variables are set, they're stored in the bucket instead.
-- Email goes out through generic SMTP.
+- Kolbo sends no email for now, so no SMTP setup is needed (decided 2026-12-26). When email is added, it goes out through generic SMTP.
 
 ## Admin Panel access
 
-- The first Merchant is the `ADMIN_EMAIL` address, which gets a sign-in link on first boot.
-- Sign-in is by magic link only, with no passwords.
+- The first Merchant is the `ADMIN_EMAIL` address.
+- For now, typing that address signs in, with no verification and no password. Anyone who knows the address can sign in, so real verification must be added before a Store is open to the internet.
 - Any Merchant can invite more Merchants. All have equal rights, with no roles.
 
 ## Catalog
@@ -53,11 +53,11 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - Cancelling a Paid Order cancels its Tax Document. A licensed dealer issues two documents: a credit invoice (חשבונית זיכוי) and a negative receipt (קבלה שלילית). An exempt dealer issues only a negative receipt.
 - An **Allocation Number** (מספר הקצאה) applies to a licensed dealer's tax invoice/receipt of at least 5,000 ILS before VAT when the Customer is a business. Green Invoice requests it automatically if the Merchant's account is connected to the Tax Authority and the document carries the Customer's company number. The connection expires every 3 months.
 - A missing Allocation Number never blocks the Order or the Tax Document. If the request fails, the Merchant is alerted in the Admin Panel.
-- If Green Invoice fails, the Order stays Paid and the Tax Document stays `pending`, retried automatically. After N failures the Merchant is alerted in the Admin Panel. The confirmation email goes out without the document link, and a second email carries it once it's issued.
+- If Green Invoice fails, the Order stays Paid and the Tax Document stays `pending`, retried automatically. After N failures the Merchant is alerted in the Admin Panel. Once email is added, the confirmation email goes out without the document link, and a second email carries it once it's issued.
 
 ## Notifications
 
-Email only:
+Deferred until email is added. Then, by email only:
 - An order confirmation to the Customer, with the Tax Document link.
 - A new-Order alert to the Merchant.
 
