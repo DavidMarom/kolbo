@@ -2,6 +2,10 @@ import { drizzle, type PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
 
+// On Vercel many copies of the app run at once, each with its own connections. Closing the ones not
+// in use keeps them from adding up.
+const IDLE_SECONDS = 5;
+
 export type Database = PostgresJsDatabase<typeof schema>;
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
@@ -18,7 +22,7 @@ export function getDb(): Database {
     if (!url) {
       throw new Error("DATABASE_URL is not set. See .env.example.");
     }
-    globalForDb.kolboDb = drizzle(postgres(url), { schema, casing: "snake_case" });
+    globalForDb.kolboDb = drizzle(postgres(url, { idle_timeout: IDLE_SECONDS }), { schema, casing: "snake_case" });
   }
   return globalForDb.kolboDb;
 }

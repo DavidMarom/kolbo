@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN_EMAIL } from "./config";
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./config";
 
 /** A picture of one color, made by the browser. Noise makes the file as heavy as a real photo. */
 async function picture(page: Page, width: number, height: number, noise = false) {
@@ -31,6 +31,7 @@ async function picture(page: Page, width: number, height: number, noise = false)
 test("a Merchant edits a Product, changes its image and deletes it", async ({ page }) => {
   await page.goto("/admin/sign-in");
   await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: "כניסה" }).click();
   await page.getByRole("link", { name: "הוספת מוצר" }).click();
 

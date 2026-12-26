@@ -2,7 +2,7 @@
 import { spawn } from "node:child_process";
 import { cpSync } from "node:fs";
 import setupDatabase from "../global-setup.ts";
-import { ADMIN_EMAIL, E2E_DATABASE_URL, STORE_PORT, STORE_URL } from "./config.ts";
+import { ADMIN_EMAIL, ADMIN_PASSWORD, E2E_DATABASE_URL, STORE_PORT, STORE_URL } from "./config.ts";
 
 process.env.TEST_DATABASE_URL = E2E_DATABASE_URL;
 await setupDatabase(); // Also points DATABASE_URL at the new database.
@@ -16,6 +16,7 @@ const store = spawn("node", [".next/standalone/server.js"], {
     PORT: `${STORE_PORT}`,
     APP_URL: STORE_URL,
     ADMIN_EMAIL,
+    ADMIN_PASSWORD,
   },
 });
 store.on("exit", (code) => process.exit(code ?? 1));

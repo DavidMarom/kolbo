@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN_EMAIL, STORE_URL } from "./config";
+import { ADMIN_EMAIL, ADMIN_PASSWORD, STORE_URL } from "./config";
 
 test("a Customer fills in details and shipping, and nothing says they paid", async ({
   page,
@@ -7,6 +7,7 @@ test("a Customer fills in details and shipping, and nothing says they paid", asy
 }) => {
   await page.goto("/admin/sign-in");
   await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: "כניסה" }).click();
   await expect(page.getByRole("link", { name: "הוספת מוצר" })).toBeVisible();
   await page.goto("/admin/products/new");

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN_EMAIL } from "./config";
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./config";
 
 test("a Merchant sets the Store's name and logo, and removes them", async ({ page }) => {
   const header = page.getByRole("banner");
@@ -15,6 +15,7 @@ test("a Merchant sets the Store's name and logo, and removes them", async ({ pag
 
   await page.goto("/admin/sign-in");
   await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: "כניסה" }).click();
   await page.getByRole("link", { name: "הגדרות" }).click();
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN_EMAIL, STORE_URL } from "./config";
+import { ADMIN_EMAIL, ADMIN_PASSWORD, STORE_URL } from "./config";
 
 test("a Merchant signs in, adds a Product, and it appears in the storefront", async ({
   page,
@@ -10,16 +10,18 @@ test("a Merchant signs in, adds a Product, and it appears in the storefront", as
     await expect(page).toHaveURL("/admin/sign-in");
   });
 
-  await test.step("an address other than ADMIN_EMAIL is refused", async () => {
-    await page.getByLabel("כתובת מייל").fill("stranger@example.com");
+  await test.step("a wrong password is refused", async () => {
+    await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+    await page.getByLabel("סיסמה").fill("wrong-horse-battery");
     await page.getByRole("button", { name: "כניסה" }).click();
-    await expect(page.getByText("הכתובת הזו לא מוגדרת")).toBeVisible();
+    await expect(page.getByText("כתובת המייל או הסיסמה לא נכונות")).toBeVisible();
     await page.goto("/admin/products");
     await expect(page).toHaveURL("/admin/sign-in");
   });
 
-  await test.step("ADMIN_EMAIL signs in", async () => {
+  await test.step("ADMIN_EMAIL and ADMIN_PASSWORD sign in", async () => {
     await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+    await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
     await page.getByRole("button", { name: "כניסה" }).click();
     await expect(page.getByRole("heading", { name: "מוצרים" })).toBeVisible();
     await expect(page.getByText("עדיין אין מוצרים בחנות.")).toBeVisible();

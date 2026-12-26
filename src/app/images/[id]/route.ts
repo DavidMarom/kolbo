@@ -6,7 +6,8 @@ export async function GET(_request: Request, { params }: RouteContext<"/images/[
   return new Response(new Uint8Array(image.data), {
     headers: {
       "Content-Type": image.contentType,
-      "Cache-Control": "public, max-age=31536000, immutable",
+      // Vercel's CDN keeps a response only if it has s-maxage.
+      "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
     },
   });

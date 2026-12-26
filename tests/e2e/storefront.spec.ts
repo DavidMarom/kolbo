@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN_EMAIL } from "./config";
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./config";
 
 test("the homepage features the newest Product, and works on a phone", async ({ page }) => {
   await page.goto("/admin/sign-in");
   await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: "כניסה" }).click();
   await page.getByRole("link", { name: "קטגוריות" }).click();
   await page.getByRole("link", { name: "הוספת קטגוריה" }).click();
