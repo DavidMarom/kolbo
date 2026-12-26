@@ -1,0 +1,214 @@
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.fields {
+  display: grid;
+  flex: 2 1 20rem;
+  gap: 2rem;
+  min-inline-size: 0;
+}
+
+.fields > h2,
+.fields > p,
+.fields > dl {
+  margin: 0;
+}
+
+.fields fieldset {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fields fieldset[hidden] {
+  display: none;
+}
+
+.fields legend {
+  margin-block-end: 0.75rem;
+  padding: 0;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.method {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 2.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #71717a;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.method:has(:checked) {
+  border-color: #1d4ed8;
+  box-shadow: inset 0 0 0 1px #1d4ed8;
+}
+
+.method input {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+}
+
+.method > span:last-child {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.method .hint,
+.lines .hint {
+  display: block;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  border: 1px solid #71717a;
+  border-radius: 0.375rem;
+}
+
+/* Numbers and email addresses are typed left to right, but still line up with the Hebrew labels. */
+.field input[dir="ltr"] {
+  text-align: right;
+}
+
+.field [aria-invalid="true"] {
+  border-color: #b91c1c;
+}
+
+.hint,
+.fieldError {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.hint {
+  color: #52525b;
+}
+
+.fieldError {
+  color: #b91c1c;
+}
+
+.error,
+.notice {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-inline-start: 4px solid;
+}
+
+.error {
+  background: #fef2f2;
+  border-color: #b91c1c;
+}
+
+.notice {
+  margin-block-end: 2rem;
+  background: #fffbeb;
+  border-color: #b45309;
+}
+
+.summary {
+  flex: 1 1 17rem;
+  padding: 1rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+}
+
+.summary h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.lines {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li,
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.totals {
+  display: grid;
+  gap: 0.25rem;
+  margin-block: 1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid #d4d4d8;
+}
+
+.totals dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.grandTotal {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1.5rem;
+}
+
+.details dt {
+  color: #52525b;
+}
+
+.details dd {
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  white-space: pre-line;
+}
+
+.primary {
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding-inline: 1.5rem;
+  color: #fff;
+  font: inherit;
+  background: #1d4ed8;
+  border: 1px solid #1d4ed8;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
