@@ -19,7 +19,8 @@ export default async function DeleteProductPage({
     <>
       <h1>מחיקת מוצר</h1>
       <p>
-        למחוק את &quot;{product.name}&quot;? המוצר והתמונה שלו יימחקו מהחנות, ואי אפשר לשחזר אותם.
+        למחוק את &quot;{product.name}&quot;? המוצר, הווריאנטים והתמונות שלו יימחקו מהחנות, ואי אפשר
+        לשחזר אותם.
       </p>
       <form action={removeProduct.bind(null, product.id)} className={styles.actions}>
         <button className={styles.danger}>מחיקת המוצר</button>

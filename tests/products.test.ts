@@ -56,25 +56,24 @@ describe("parseProduct", () => {
   const values: ProductFormValues = {
     name: "כובע",
     description: "",
-    price: "50",
-    compareAtPrice: "",
     slug: "",
-    outOfStock: false,
+    categoryIds: [],
+    variant: { price: "50", compareAtPrice: "", outOfStock: false },
   };
+  const variant = values.variant!;
 
   it("accepts a name and a price alone", () => {
     expect(parseProduct(values).input).toMatchObject({
-      price: 5000,
-      compareAtPrice: null,
+      variant: { price: 5000, compareAtPrice: null },
       slug: undefined,
     });
   });
 
   it.each([
     ["name", { name: "" }],
-    ["price", { price: "" }],
-    ["compareAtPrice", { compareAtPrice: "50" }],
-    ["compareAtPrice", { compareAtPrice: "abc" }],
+    ["price", { variant: { ...variant, price: "" } }],
+    ["compareAtPrice", { variant: { ...variant, compareAtPrice: "50" } }],
+    ["compareAtPrice", { variant: { ...variant, compareAtPrice: "abc" } }],
     ["slug", { slug: "!!!" }],
   ])("reports an error on %s for %j", (field, change) => {
     expect(Object.keys(parseProduct({ ...values, ...change }).errors ?? {})).toEqual([field]);
@@ -115,9 +114,8 @@ const input = {
   name: "כובע",
   description: "",
   slug: undefined,
-  price: 5000,
-  compareAtPrice: 7000,
-  outOfStock: true,
+  categoryIds: [],
+  variant: { price: 5000, compareAtPrice: 7000, outOfStock: true },
 };
 
 describe("createProduct", () => {
@@ -145,9 +143,8 @@ describe("updateProduct", () => {
     name: "כובע קש",
     description: "לקיץ",
     slug: "כובע",
-    price: 6000,
-    compareAtPrice: null,
-    outOfStock: false,
+    categoryIds: [],
+    variant: { price: 6000, compareAtPrice: null, outOfStock: false },
   };
 
   it("changes the Product and its default Variant", async () => {

@@ -1,24 +1,17 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { decodeSlug } from "@/app/slug-param";
 import { imageUrl } from "@/catalog/images";
 import { findProductBySlug } from "@/catalog/products";
-import { Price } from "../price";
 import styles from "../products.module.css";
+import { VariantPicker } from "../variant-picker";
 
 // The page and its metadata share one query.
 const getProduct = cache(async (params: PageProps<"/products/[slug]">["params"]) => {
   const { slug } = await params;
-  let decoded: string;
-  try {
-    // Next.js passes a Hebrew slug percent-encoded, as it is in the address.
-    decoded = decodeURIComponent(slug);
-  } catch {
-    notFound();
-  }
-  return (await findProductBySlug(decoded)) ?? notFound();
+  return (await findProductBySlug(decodeSlug(slug))) ?? notFound();
 });
 
 export async function generateMetadata({
@@ -29,20 +22,40 @@ export async function generateMetadata({
 }
 
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
-  const { name, description, variants } = await getProduct(params);
-  const [variant] = variants;
+  const { name, description, variants, options, productCategories } = await getProduct(params);
   return (
     <main>
-      <p>
-        <Link href="/products">לכל המוצרים</Link>
-      </p>
+      <nav aria-label="קטגוריות">
+        <ul className={styles.categories}>
+          <li>
+            <Link href="/products">כל המוצרים</Link>
+          </li>
+          {productCategories.map(({ category }) => (
+            <li key={category.id}>
+              <Link href={`/categories/${category.slug}`}>{category.name}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
       <h1>{name}</h1>
-      {variant?.imageId && (
-        <div className={`${styles.image} ${styles.productImage}`}>
-          <Image src={imageUrl(variant.imageId)} alt={name} fill unoptimized loading="eager" />
-        </div>
-      )}
-      {variant && <Price variant={variant} />}
+      <VariantPicker
+        productName={name}
+        options={options.map(({ id, name, values }) => ({
+          id,
+          name,
+          values: values.map(({ id, value }) => ({ id, value })),
+        }))}
+        variants={variants.map(
+          ({ id, price, compareAtPrice, outOfStock, imageId, optionValues }) => ({
+            id,
+            price,
+            compareAtPrice,
+            outOfStock,
+            imageUrl: imageId ? imageUrl(imageId) : undefined,
+            valueIds: optionValues.map(({ optionValueId }) => optionValueId),
+          }),
+        )}
+      />
       {description && <p className={styles.description}>{description}</p>}
     </main>
   );

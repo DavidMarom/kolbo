@@ -1,11 +1,53 @@
 import { relations } from "drizzle-orm";
-import { products, variants } from "./catalog";
+import {
+  categories,
+  productCategories,
+  productOptions,
+  productOptionValues,
+  products,
+  variantOptionValues,
+  variants,
+} from "./catalog";
 
 // Used by Drizzle's relational queries only. They add nothing to the database.
 export const productsRelations = relations(products, ({ many }) => ({
   variants: many(variants),
+  options: many(productOptions),
+  productCategories: many(productCategories),
 }));
 
-export const variantsRelations = relations(variants, ({ one }) => ({
+export const variantsRelations = relations(variants, ({ one, many }) => ({
   product: one(products, { fields: [variants.productId], references: [products.id] }),
+  optionValues: many(variantOptionValues),
+}));
+
+export const variantOptionValuesRelations = relations(variantOptionValues, ({ one }) => ({
+  variant: one(variants, {
+    fields: [variantOptionValues.variantId],
+    references: [variants.id],
+  }),
+}));
+
+export const productOptionsRelations = relations(productOptions, ({ one, many }) => ({
+  product: one(products, { fields: [productOptions.productId], references: [products.id] }),
+  values: many(productOptionValues),
+}));
+
+export const productOptionValuesRelations = relations(productOptionValues, ({ one }) => ({
+  option: one(productOptions, {
+    fields: [productOptionValues.optionId],
+    references: [productOptions.id],
+  }),
+}));
+
+export const categoriesRelations = relations(categories, ({ many }) => ({
+  productCategories: many(productCategories),
+}));
+
+export const productCategoriesRelations = relations(productCategories, ({ one }) => ({
+  product: one(products, { fields: [productCategories.productId], references: [products.id] }),
+  category: one(categories, {
+    fields: [productCategories.categoryId],
+    references: [categories.id],
+  }),
 }));
