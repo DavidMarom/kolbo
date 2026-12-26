@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -128 726 330" width="726" height="330">
+  <!-- The word "כלבו". Each letter is three parallel stripes. -->
+  <g fill="none" stroke-width="24">
+    <g transform="translate(0)">
+      <path d="M-14 30L4 30A22 22 0 0 1 26 52L26 202" stroke="#E2502B"/>
+      <path d="M-14 0L4 0A52 52 0 0 1 56 52L56 202" stroke="#F2A32C"/>
+      <path d="M-14 -30L4 -30A82 82 0 0 1 86 52L86 202" stroke="#6B2D1C"/>
+    </g>
+    <g transform="translate(132)">
+      <path d="M-10 30L42 30A40 40 0 0 1 82 70L82 118" stroke="#E2502B"/>
+      <path d="M-10 0L42 0A70 70 0 0 1 112 70L112 118" stroke="#F2A32C"/>
+      <path d="M-10 -30L42 -30A100 100 0 0 1 142 70L142 118" stroke="#6B2D1C"/>
+      <path d="M-10 190L182 190" stroke="#E2502B"/>
+      <path d="M-10 160L182 160" stroke="#F2A32C"/>
+      <path d="M-10 130L182 130" stroke="#6B2D1C"/>
+    </g>
+    <g transform="translate(348)">
+      <path d="M-30 -128L-30 -44A74 74 0 0 0 44 30L62 30A30 30 0 0 1 92 60L92 84A46 46 0 0 1 46 130L4 130" stroke="#E2502B"/>
+      <path d="M0 -128L0 -44A44 44 0 0 0 44 0L62 0A60 60 0 0 1 122 60L122 84A76 76 0 0 1 46 160L4 160" stroke="#F2A32C"/>
+      <path d="M30 -128L30 -44A14 14 0 0 0 44 -30L62 -30A90 90 0 0 1 152 60L152 84A106 106 0 0 1 46 190L4 190" stroke="#6B2D1C"/>
+    </g>
+    <g transform="translate(548)">
+      <path d="M-10 30L42 30A50 50 0 0 1 92 80L92 80A50 50 0 0 1 42 130L-10 130" stroke="#E2502B"/>
+      <path d="M-10 0L42 0A80 80 0 0 1 122 80L122 80A80 80 0 0 1 42 160L-10 160" stroke="#F2A32C"/>
+      <path d="M-10 -30L42 -30A110 110 0 0 1 152 80L152 80A110 110 0 0 1 42 190L-10 190" stroke="#6B2D1C"/>
+    </g>
+  </g>
+</svg>

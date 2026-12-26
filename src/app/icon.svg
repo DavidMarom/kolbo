@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<!-- The letter כ of the logo. -->
+<rect width="64" height="64" rx="13" fill="#FBE3B5"/>
+<g fill="none" stroke-width="7">
+  <path d="M10 7.5H28A24.5 24.5 0 0 1 28 56.5H10" stroke="#6B2D1C"/>
+  <path d="M10 14.5H28A17.5 17.5 0 0 1 28 49.5H10" stroke="#F2A32C"/>
+  <path d="M10 21.5H28A10.5 10.5 0 0 1 28 42.5H10" stroke="#E2502B"/>
+</g>
+</svg>

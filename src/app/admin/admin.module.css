@@ -4,12 +4,45 @@
   align-items: center;
   padding: 0.75rem 1rem;
   border-block-end: 1px solid #d4d4d8;
+  gap: 0.75rem 1.5rem;
+}
+
+.logoLink {
+  flex: none;
+}
+
+.logo,
+.logoLarge {
+  display: block;
+  inline-size: auto;
+}
+
+.logo {
+  block-size: 2.25rem;
+}
+
+.logoLarge {
+  block-size: 5rem;
+  margin-block-end: 2rem;
 }
 
 .header nav {
+  flex: 1;
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
+}
+
+/* On a phone the links go under the logo and the sign-out button. */
+@media (max-width: 40rem) {
+  .header {
+    flex-wrap: wrap;
+  }
+
+  .header nav {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 
 .narrow {
