@@ -4,7 +4,7 @@ import { slugify } from "./slug";
 type Field = "name" | "description" | "price" | "compareAtPrice" | "slug";
 
 export type ProductFormValues = Record<Field, string> & { outOfStock: boolean };
-export type ProductFormErrors = Partial<Record<Field, string>>;
+export type ProductFormErrors = Partial<Record<Field | "image", string>>;
 
 export type ProductInput = {
   name: string;

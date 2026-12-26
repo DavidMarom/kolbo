@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireMerchant } from "@/auth/session";
-import { ProductForm } from "./product-form";
+import { saveProduct } from "../actions";
+import { ProductForm } from "../product-form";
 
 export const metadata: Metadata = { title: "הוספת מוצר" };
 
@@ -9,7 +10,7 @@ export default async function NewProductPage() {
   return (
     <>
       <h1>הוספת מוצר</h1>
-      <ProductForm />
+      <ProductForm action={saveProduct.bind(null, null)} />
     </>
   );
 }

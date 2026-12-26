@@ -7,7 +7,7 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - One Next.js (App Router, TypeScript) app serves both the storefront and the Admin Panel. Data is in Postgres through Drizzle (ADR-0005).
 - The main path is Docker plus Postgres. A one-click Vercel deploy is documented as another path. Don't assume a persistent disk.
 - The Store Operator sets these env variables: Postgres, Tranzila, Green Invoice and `ADMIN_EMAIL`. S3-compatible storage is optional.
-- Images are stored in Postgres and served through a cached route. If S3 env variables are set, they're stored in the bucket instead.
+- Images are stored in Postgres and served through a cached route. If S3 env variables are set, they're stored in the bucket instead (the bucket isn't built yet).
 - Kolbo sends no email for now, so no SMTP setup is needed (decided 2026-12-26). When email is added, it goes out through generic SMTP.
 
 ## Admin Panel access
