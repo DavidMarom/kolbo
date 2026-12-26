@@ -2,16 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { joinOptions } from "@/catalog/variants";
-import { getPendingOrder } from "@/checkout/cookie";
+import { getCheckoutOrder, getPendingOrder } from "@/checkout/cookie";
 import styles from "../checkout.module.css";
 import { OrderSummary } from "../order-summary";
 import { PaymentStep } from "./payment-step";
 
 export const metadata: Metadata = { title: "סיכום ותשלום" };
 
-export default async function PaymentPage() {
+export default async function PaymentPage({ searchParams }: PageProps<"/checkout/payment">) {
   const order = await getPendingOrder();
-  if (!order) redirect("/checkout");
+  if (!order) {
+    // A Paid Order can't be paid again, for example from another tab.
+    const status = (await getCheckoutOrder())?.status;
+    redirect(status === "paid" || status === "fulfilled" ? "/checkout/complete" : "/checkout");
+  }
+  const { failed } = await searchParams;
 
   const address = [
     order.deliveryStreet,
@@ -22,7 +27,11 @@ export default async function PaymentPage() {
   return (
     <main>
       <h1>סיכום ותשלום</h1>
-      <PaymentStep />
+      {failed && (
+        <p role="alert" className={styles.error}>
+          <strong>התשלום לא עבר.</strong> אפשר לנסות שוב, או לשלם בכרטיס אחר.
+        </p>
+      )}
       <div className={styles.layout}>
         <section className={styles.fields} aria-labelledby="details">
           <h2 id="details">הפרטים שלך</h2>
@@ -61,6 +70,8 @@ export default async function PaymentPage() {
           <p>
             <Link href="/checkout">שינוי הפרטים או המשלוח</Link>
           </p>
+          <h2 id="payment">תשלום</h2>
+          <PaymentStep order={order} />
         </section>
         <section className={styles.summary} aria-labelledby="summary">
           <h2 id="summary">מה בהזמנה</h2>

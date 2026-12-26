@@ -47,13 +47,14 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - The Merchant defines **Shipping Methods**: a name, a price and an optional total above which it's free. Self-pickup is one of them.
 - Phone numbers must be Israeli, and are stored as digits only. An ID or company number is checked by its check digit.
 - Going on from the details to the payment step saves an Order that is `pending payment`, with its prices fixed. If the Customer goes back and changes something, the same Order is replaced. The browser remembers it in a cookie for 24 hours, and the Cart stays until the Order is Paid.
-- Until payment is connected, the payment step says that nothing was ordered or charged.
-- Payment goes through Tranzila's hosted payment page, so card data never touches the Store. **Installments** are allowed up to a maximum the Merchant sets (default 1). Bit and wallets appear only if Tranzila's hosted page offers them with no extra code.
+- Until all of Tranzila's env variables are set, the rest of the checkout works, and the payment step shows an error in place of the payment form (decided 2026-12-26).
+- Payment goes through Tranzila's hosted payment page, so card data never touches the Store. **Installments** are allowed up to a maximum the Merchant sets (default 1, and the only one until that setting is built). Bit and wallets appear only if Tranzila's hosted page offers them with no extra code.
 
 ## Orders
 
 - An **Order** moves through `pending payment → paid → fulfilled`, or ends in `cancelled`.
-- Only Tranzila's server-to-server notification marks an Order **Paid**. The browser redirect only displays the result.
+- Only Tranzila's server-to-server notification marks an Order **Paid**, and only after the Store finds the transaction through Tranzila's API: a successful charge of exactly the Order's total, not used before. The browser redirect only displays the result.
+- A charge that doesn't pay for its Order (a second one, or one for an Order that changed or was cancelled) is recorded and shown to the Merchant, who refunds it at Tranzila.
 - An Order still `pending payment` after 24 hours is cancelled as **Abandoned**. Nothing is refunded and there is no Tax Document to cancel. The app checks for these itself, when it starts, every 5 minutes, and when the Merchant opens the Orders screen. On Vercel, which can't run a timer, only the last of these applies.
 - The Merchant sees all Orders in the Admin Panel, newest first and filtered by status, and marks a Paid Order as Fulfilled. That can't be undone.
 - Cancelling a Paid Order refunds it in full through Tranzila and cancels its Tax Document (see [Tax Documents](#tax-documents)). There are no partial refunds.
@@ -106,5 +107,5 @@ Green Invoice ([API reference](https://developers.morning.co/api)):
 
 The public docs don't settle these:
 
-- Tranzila: how to verify that a notification really came from Tranzila, which ID from the hosted page a refund refers to, and whether a refund works without a card token and expiry date.
+- Tranzila: how to verify that a notification really came from Tranzila (until they answer, each one is checked through the API, whose [response fields](https://docs.tranzila.com/docs/reports/tranzila-transaction-reports-api/gettransactions) are documented only for a sibling endpoint), which ID from the hosted page a refund refers to, and whether a refund works without a card token and expiry date.
 - Green Invoice: how to issue a negative receipt through the API, and how to avoid issuing a document twice when a request times out.

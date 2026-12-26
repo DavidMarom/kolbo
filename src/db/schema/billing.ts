@@ -49,15 +49,16 @@ export const payments = pgTable(
     /** The Tranzila terminal (מסוף) that handled the transaction. */
     providerTerminal: text(),
     /**
-     * Tranzila's transaction_id. GUESS: it's unique per terminal and kind, so a notification that
-     * Tranzila resends is refused instead of being recorded twice.
+     * What Tranzila's API finds the transaction by, which is its index and not the transaction_id of
+     * the notification. GUESS: it's unique per terminal and kind, so a notification that Tranzila
+     * resends is refused instead of being recorded twice.
      */
     providerTransactionId: text(),
-    /** Tranzila's index, a second identifier of the transaction. */
+    /** Tranzila's index. A refund probably has to send it as reference_txn_id. */
     providerIndex: text(),
     /** Tranzila's ConfirmationCode. A refund or a void of the charge has to send it. */
     authorizationNumber: text(),
-    /** The provider's last response, for support. Clear it when the Order is Anonymized. */
+    /** What the provider said about it, for support. Clear it when the Order is Anonymized. */
     providerResponse: jsonb(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

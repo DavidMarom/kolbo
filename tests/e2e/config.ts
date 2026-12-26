@@ -1,5 +1,8 @@
 export const STORE_PORT = 3100;
 export const STORE_URL = `http://localhost:${STORE_PORT}`;
+// The same Store with the Tranzila variables set, and a stand-in for its API.
+export const PAYING_STORE_PORT = 3101;
+export const PAYING_STORE_URL = `http://localhost:${PAYING_STORE_PORT}`;
 export const ADMIN_EMAIL = "merchant@example.com";
 export const ADMIN_PASSWORD = "correct-horse-battery";
 export const E2E_DATABASE_URL =

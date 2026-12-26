@@ -80,9 +80,10 @@ test("a Customer fills in details and shipping, and nothing says they paid", asy
     await next.click();
   });
 
-  await test.step("the payment step shows the Order and says it isn't complete", async () => {
+  await test.step("the payment step shows the Order and has an error in place of payment", async () => {
     await expect(customer).toHaveURL(/\/checkout\/payment$/);
-    await expect(customer.getByText("ההזמנה עדיין לא הושלמה ולא בוצע חיוב.")).toBeVisible();
+    await expect(customer.getByRole("alert").first()).toContainText("אי אפשר לשלם באתר כרגע");
+    await expect(customer.locator("iframe")).toHaveCount(0);
     await expect(customer.getByText("0501234567")).toBeVisible();
     await expect(customer.getByText("הרצל 1, חיפה")).toBeVisible();
     await expect(summary).toContainText("150.00");
