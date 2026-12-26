@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "../admin.module.css";
+import { KolboLogo } from "../kolbo-logo";
 import { signOutAction } from "./actions";
 
 export const metadata: Metadata = { title: "ניהול החנות" };
@@ -10,6 +11,9 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
   return (
     <>
       <header className={styles.header}>
+        <Link href="/admin/orders" className={styles.logoLink}>
+          <KolboLogo />
+        </Link>
         <nav aria-label="ניהול החנות">
           <Link href="/admin/orders">הזמנות</Link>
           <Link href="/admin/products">מוצרים</Link>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { isSignInConfigured } from "@/auth/sign-in";
 import styles from "../admin.module.css";
+import { KolboLogo } from "../kolbo-logo";
 import { submitSignIn } from "./actions";
 
 export const metadata: Metadata = { title: "כניסה לניהול החנות" };
@@ -9,6 +10,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/admin/sig
   const { status } = await searchParams;
   return (
     <main className={styles.narrow}>
+      <KolboLogo large />
       <h1>כניסה לניהול החנות</h1>
       {!isSignInConfigured() ? (
         <p role="alert" className={styles.error}>

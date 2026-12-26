@@ -31,6 +31,7 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 
 - **Pages**: static content pages. Ship templates for About, Contact, Terms (תקנון) and an accessibility statement (הצהרת נגישות).
 - The Merchant sets the **Store Name** and the logo in the Admin Panel's settings screen. Both are optional. The logo takes the place of the name in the header, and the name stays in the footer, the browser tab and as the logo's alt text. With no name, the storefront shows "כלבו".
+- Kolbo's own logo is in the Admin Panel and on its sign-in page, not in the storefront. Its favicon is on every page.
 - **Theme Settings**: logo, Theme, colors, fonts.
 - The Merchant picks one of three **Themes** in the settings screen, and it applies to the whole storefront for every Customer (decided 2026-12-26). Quiet (שקט) is the default. Colorful (צבעוני) has strong colors and Category tiles. Catalog (קטלוג) puts the Categories beside the Products and the ones on sale at the top of the homepage.
 - Until colors and fonts can be set, each Theme sets them with the CSS variables at the top of `src/app/(store)/store.module.css`.
