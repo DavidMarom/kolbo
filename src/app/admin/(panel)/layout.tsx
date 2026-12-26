@@ -11,6 +11,7 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
     <>
       <header className={styles.header}>
         <nav aria-label="ניהול החנות">
+          <Link href="/admin/orders">הזמנות</Link>
           <Link href="/admin/products">מוצרים</Link>
           <Link href="/admin/categories">קטגוריות</Link>
           <Link href="/admin/shipping">משלוחים</Link>

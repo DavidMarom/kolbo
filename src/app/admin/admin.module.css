@@ -265,3 +265,99 @@
   opacity: 0.5;
   cursor: default;
 }
+
+.warning {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  background: #fffbeb;
+  border-inline-start: 4px solid #b45309;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 1rem;
+}
+
+.filters a {
+  padding: 0.25rem 0.75rem;
+  color: #1d4ed8;
+  text-decoration: none;
+  border: 1px solid #a1a1aa;
+  border-radius: 999px;
+}
+
+.filters [aria-current] {
+  color: #fff;
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-block-start: 1rem;
+}
+
+.status {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.875rem;
+  background: #f4f4f5;
+  border-radius: 999px;
+}
+
+.status[data-status="pending_payment"] {
+  color: #78350f;
+  background: #fef3c7;
+}
+
+.status[data-status="paid"] {
+  color: #1e3a8a;
+  background: #dbeafe;
+}
+
+.status[data-status="fulfilled"] {
+  color: #14532d;
+  background: #dcfce7;
+}
+
+.orderDetails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+
+.details dt {
+  color: #52525b;
+}
+
+.details dd {
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  white-space: pre-line;
+}
+
+.grandTotal {
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+/* On a phone the button wraps to right above the details. */
+.titleRow + .orderDetails {
+  margin-block-start: 1rem;
+}

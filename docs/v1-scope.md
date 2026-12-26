@@ -51,7 +51,8 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 
 - An **Order** moves through `pending payment → paid → fulfilled`, or ends in `cancelled`.
 - Only Tranzila's server-to-server notification marks an Order **Paid**. The browser redirect only displays the result.
-- An Order still `pending payment` after 24 hours is cancelled as **Abandoned**. Nothing is refunded and there is no Tax Document to cancel.
+- An Order still `pending payment` after 24 hours is cancelled as **Abandoned**. Nothing is refunded and there is no Tax Document to cancel. The app checks for these itself, when it starts, every 5 minutes, and when the Merchant opens the Orders screen.
+- The Merchant sees all Orders in the Admin Panel, newest first and filtered by status, and marks a Paid Order as Fulfilled. That can't be undone.
 - Cancelling a Paid Order refunds it in full through Tranzila and cancels its Tax Document (see [Tax Documents](#tax-documents)). There are no partial refunds.
 - Each Order has a sequential **Order Number** (#1001…). A Customer can check an Order's status with the Order Number plus their phone number.
 

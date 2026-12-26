@@ -2,9 +2,9 @@
 import { spawn } from "node:child_process";
 import { cpSync } from "node:fs";
 import setupDatabase from "../global-setup.ts";
-import { ADMIN_EMAIL, STORE_PORT, STORE_URL } from "./config.ts";
+import { ADMIN_EMAIL, E2E_DATABASE_URL, STORE_PORT, STORE_URL } from "./config.ts";
 
-process.env.TEST_DATABASE_URL ??= "postgres://kolbo:kolbo@localhost:5432/kolbo_e2e_test";
+process.env.TEST_DATABASE_URL = E2E_DATABASE_URL;
 await setupDatabase(); // Also points DATABASE_URL at the new database.
 
 // The same server that the Docker image runs. The build leaves static files out of it.

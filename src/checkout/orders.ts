@@ -3,11 +3,17 @@ import type { Cart } from "@/cart/cart";
 import { getDb } from "@/db";
 import { orderLines, orders, type shippingMethods } from "@/db/schema";
 import { isUuid } from "@/db/uuid";
+import { isWithinPaymentTime } from "@/orders/abandon";
 import type { CheckoutDetails } from "./checkout-input";
 import { shippingPrice } from "./shipping-price";
 
 const isPending = (id: string) =>
-  and(eq(orders.id, id), eq(orders.status, "pending_payment"), isNull(orders.anonymizedAt));
+  and(
+    eq(orders.id, id),
+    eq(orders.status, "pending_payment"),
+    isWithinPaymentTime(),
+    isNull(orders.anonymizedAt),
+  );
 
 /**
  * Saves what the Customer chose as an Order that is pending payment, and returns its id. Prices are
