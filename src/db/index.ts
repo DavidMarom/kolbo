@@ -3,6 +3,7 @@ import postgres from "postgres";
 import * as schema from "./schema";
 
 export type Database = PostgresJsDatabase<typeof schema>;
+export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 // Kept on globalThis so that hot reloads in development reuse one connection pool.
 const globalForDb = globalThis as typeof globalThis & { kolboDb?: Database };

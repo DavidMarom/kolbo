@@ -2,7 +2,7 @@
 
 An open-source, Hebrew-only, self-hosted e-commerce platform. One deployment runs one Store, which the Merchant manages through the Admin Panel.
 
-Kolbo is at an early stage. So far a Merchant can sign in to the Admin Panel and add, edit and delete Products without options, each with an image, and they appear in the storefront. Images are kept in Postgres, so a database backup includes them. There is no checkout yet. See [docs/v1-scope.md](docs/v1-scope.md) for what v1 will include.
+Kolbo is at an early stage. So far a Merchant can sign in to the Admin Panel and add, edit and delete Products, give them options such as size and color, and set a price, an image and an Out of Stock state for each Variant. Products are grouped into Categories, and all of it appears in the storefront. Images are kept in Postgres, so a database backup includes them. There is no checkout yet. See [docs/v1-scope.md](docs/v1-scope.md) for what v1 will include.
 
 ## Run it with Docker
 

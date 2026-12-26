@@ -44,6 +44,10 @@ _Avoid_: item, SKU, listing
 One purchasable version of a Product: one combination of its option values (for example, size M in red), with its own price and optional image. A Product with no options has exactly one default Variant. Customers always buy Variants, never Products.
 _Avoid_: SKU, option, model
 
+**Option**:
+Something a Product comes in several of, such as size or color, with its list of values. The Merchant defines the Options of each Product, and every combination of their values is a Variant.
+_Avoid_: attribute, property
+
 **Category**:
 A flat, named group of Products for browsing. A Product can be in several Categories, and Categories don't nest.
 _Avoid_: collection, tag, department

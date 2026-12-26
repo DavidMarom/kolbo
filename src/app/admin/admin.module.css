@@ -166,3 +166,101 @@
   text-align: start;
   border-block-end: 1px solid #d4d4d8;
 }
+
+.wideForm {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.wideForm > .field {
+  max-inline-size: 36rem;
+}
+
+/* The Variants table is wider than a phone. */
+.scroll {
+  overflow-x: auto;
+}
+
+.scroll .field {
+  min-inline-size: 8rem;
+}
+
+.panel {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 36rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+}
+
+.panel > h2,
+.panel > p,
+.panel > ul {
+  margin: 0;
+}
+
+.panel > h2 {
+  font-size: 1.125rem;
+}
+
+.panel + .form {
+  margin-block-start: 1.5rem;
+}
+
+.panel legend,
+.checkboxList legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.panel legend {
+  padding-inline: 0.5rem;
+}
+
+.checkboxList {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.values {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.values li,
+.addRow {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.values input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  border: 1px solid #71717a;
+  border-radius: 0.375rem;
+}
+
+.addRow button {
+  white-space: nowrap;
+}
+
+.imageLink {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
