@@ -4,6 +4,8 @@ import { isUuid } from "@/db/uuid";
 export type CartLine = { variantId: string; quantity: number };
 
 export const MAX_QUANTITY = 99;
+/** The most of a Variant that one Customer can order, for its stock. Not for Out of Stock ones. */
+export const orderLimit = (stock: number | null) => Math.min(stock || MAX_QUANTITY, MAX_QUANTITY);
 /** Keeps the cookie well under the 4 KB that browsers accept. */
 export const MAX_LINES = 50;
 

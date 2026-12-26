@@ -62,7 +62,16 @@ export function CartLines({ lines, total }: { lines: Line[]; total: number }) {
 }
 
 function CartLineItem({ line, onRemoved }: { line: Line; onRemoved: (name: string) => void }) {
-  const { variantId, productName, productSlug, variantName, imageUrl, price, outOfStock } = line;
+  const {
+    variantId,
+    productName,
+    productSlug,
+    variantName,
+    imageUrl,
+    price,
+    outOfStock,
+    isLowered,
+  } = line;
   const [quantity, setQuantity] = useOptimistic(line.quantity);
   const name = variantName ? `${productName}, ${variantName}` : productName;
   return (
@@ -86,6 +95,7 @@ function CartLineItem({ line, onRemoved }: { line: Line; onRemoved: (name: strin
             <QuantityField
               itemName={name}
               quantity={quantity}
+              max={line.maxQuantity}
               onChange={(next) =>
                 startTransition(async () => {
                   setQuantity(next);
@@ -94,6 +104,7 @@ function CartLineItem({ line, onRemoved }: { line: Line; onRemoved: (name: strin
               }
             />
             <strong>{formatPrice(price * quantity)}</strong>
+            {isLowered && <p className={styles.error}>הכמות עודכנה, כי אין במלאי מספיק יחידות.</p>}
           </>
         )}
         <button

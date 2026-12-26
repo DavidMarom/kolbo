@@ -175,7 +175,7 @@ describe("a pending Order", () => {
       description: "",
       slug: undefined,
       categoryIds: [],
-      variant: { price: 5000, compareAtPrice: null, outOfStock: false },
+      variant: { price: 5000, compareAtPrice: null },
     }))!;
     await saveOptions(productId, [{ name: "מידה", values: [{ value: "S" }, { value: "M" }] }]);
     const [small, medium] = (await findProduct(productId))!.variants;
@@ -196,10 +196,7 @@ describe("a pending Order", () => {
   it("keeps the names, prices and shipping as they were", async () => {
     const { productId, small, courier, cartOf } = await setup();
     const id = await savePendingOrder(undefined, await cartOf(2, 0), details, courier);
-    await updateVariants(
-      productId,
-      new Map([[small.id, { price: 9900, compareAtPrice: null, outOfStock: false }]]),
-    );
+    await updateVariants(productId, new Map([[small.id, { price: 9900, compareAtPrice: null }]]));
     await deleteProduct(productId);
     await deleteShippingMethod(courier.id);
     expect(await findPendingOrder(id)).toMatchObject({
@@ -226,7 +223,7 @@ describe("a pending Order", () => {
     const { productId, small, medium, courier, cartOf } = await setup();
     await updateVariants(
       productId,
-      new Map([[small.id, { price: 5000, compareAtPrice: null, outOfStock: true }]]),
+      new Map([[small.id, { price: 5000, compareAtPrice: null, stock: 0 }]]),
     );
     const id = await savePendingOrder(undefined, await cartOf(9, 1), details, courier);
     const order = (await findPendingOrder(id))!;

@@ -7,23 +7,28 @@ import { CheckboxList } from "../checkbox-list";
 import { Field } from "../field";
 import type { ProductFormState } from "./actions";
 import { ImageField, type PickedImage } from "./image-field";
+import { StockFields, useStock, type SavedStock } from "./stock-fields";
 
 type Props = {
   action: (previous: ProductFormState | null, formData: FormData) => Promise<ProductFormState>;
   /** The saved Product, when editing one. */
   initialValues?: ProductFormValues;
+  savedStock?: SavedStock;
   savedImageUrl?: string;
   categories: { id: string; name: string }[];
 };
 
-export function ProductForm({ action, initialValues, savedImageUrl, categories }: Props) {
+export function ProductForm(props: Props) {
+  const { action, initialValues, savedStock, savedImageUrl, categories } = props;
   // Kept outside the form's own fields, which React clears after each attempt to save.
   const [image, setImage] = useState<PickedImage>();
   const [imageBusy, setImageBusy] = useState(false);
+  const stock = useStock(savedStock);
   const [state, submit, pending] = useActionState(
     (previous: ProductFormState | null, formData: FormData) => {
       if (image) formData.set("image", image);
       else if (image === null) formData.set("removeImage", "on");
+      stock.writeTo(formData);
       return action(previous, formData);
     },
     null,
@@ -60,7 +65,15 @@ export function ProductForm({ action, initialValues, savedImageUrl, categories }
             onBusy={setImageBusy}
             error={errors?.image}
           />
-          <Field label="מחיר בשקלים, כולל מע״מ" error={errors?.price}>
+          <Field
+            label="מחיר בשקלים, כולל מע״מ"
+            hint={
+              stock.options.length > 0
+                ? "המחיר והתמונה הם לכל השילובים. אחרי השמירה אפשר לשנות אותם לכל שילוב בנפרד."
+                : undefined
+            }
+            error={errors?.price}
+          >
             {(props) => (
               <input
                 {...props}
@@ -87,17 +100,9 @@ export function ProductForm({ action, initialValues, savedImageUrl, categories }
               />
             )}
           </Field>
-          <label className={styles.checkbox}>
-            <input
-              key={String(variant?.outOfStock)}
-              type="checkbox"
-              name="outOfStock"
-              defaultChecked={variant?.outOfStock}
-            />
-            אזל מהמלאי
-          </label>
         </>
       )}
+      <StockFields stock={stock} error={errors?.options} />
       <CheckboxList
         legend="קטגוריות"
         name="categoryIds"

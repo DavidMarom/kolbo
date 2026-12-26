@@ -5,6 +5,7 @@ import { requireMerchant } from "@/auth/session";
 import { imageUrl } from "@/catalog/images";
 import { priceToInput } from "@/catalog/price";
 import { findProduct } from "@/catalog/products";
+import { stockToInput } from "@/catalog/stock-input";
 import { variantName } from "@/catalog/variants";
 import styles from "../../../../admin.module.css";
 import { saveVariants } from "../../actions";
@@ -37,7 +38,7 @@ export default async function VariantsPage({
       </div>
       {(options || image) && (
         <p role="status" className={styles.notice}>
-          {options ? "האפשרויות נשמרו. עכשיו אפשר לעדכן מחיר, תמונה ומלאי." : "התמונה נשמרה."}
+          {options ? "האפשרויות נשמרו. עכשיו אפשר לעדכן מחיר, תמונה וכמות." : "התמונה נשמרה."}
         </p>
       )}
       <VariantsForm
@@ -48,7 +49,7 @@ export default async function VariantsPage({
           price: priceToInput(variant.price),
           compareAtPrice:
             variant.compareAtPrice === null ? "" : priceToInput(variant.compareAtPrice),
-          outOfStock: variant.outOfStock,
+          stock: stockToInput(variant.stock),
           imageUrl: variant.imageId ? imageUrl(variant.imageId) : undefined,
           imageHref: `/admin/products/${product.id}/variants/${variant.id}`,
         }))}

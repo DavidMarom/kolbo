@@ -28,7 +28,13 @@
 
 .quantity {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+}
+
+.stockLimit {
+  margin-inline-start: 0.75rem;
+  font-size: 0.875rem;
 }
 
 .quantity label {

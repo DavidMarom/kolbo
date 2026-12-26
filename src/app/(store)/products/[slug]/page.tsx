@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { decodeSlug } from "@/app/slug-param";
 import { imageUrl } from "@/catalog/images";
+import { orderLimit } from "@/cart/lines";
 import { findProductBySlug } from "@/catalog/products";
 import styles from "../products.module.css";
 import { VariantPicker } from "../variant-picker";
@@ -33,11 +34,12 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           values: values.map(({ id, value }) => ({ id, value })),
         }))}
         variants={variants.map(
-          ({ id, price, compareAtPrice, outOfStock, imageId, optionValues }) => ({
+          ({ id, price, compareAtPrice, stock, outOfStock, imageId, optionValues }) => ({
             id,
             price,
             compareAtPrice,
             outOfStock,
+            maxQuantity: orderLimit(stock),
             imageUrl: imageId ? imageUrl(imageId) : undefined,
             valueIds: optionValues.map(({ optionValueId }) => optionValueId),
           }),

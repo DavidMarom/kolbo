@@ -24,10 +24,12 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
         <p role="status" className={styles.notice}>
           המוצר &quot;{savedProduct.name}&quot; {added ? "נוסף ומופיע בחנות" : "עודכן"}.{" "}
           <Link href={`/products/${savedProduct.slug}`}>לצפייה בחנות</Link>
-          {added && (
+          {added && savedProduct.variants.length > 1 && (
             <>
               {" · "}
-              <Link href={`/admin/products/${savedProduct.id}/options`}>הוספת מידות או צבעים</Link>
+              <Link href={`/admin/products/${savedProduct.id}/variants`}>
+                מחיר ותמונה לכל שילוב
+              </Link>
             </>
           )}
         </p>
@@ -46,7 +48,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
               <th scope="col">תמונה</th>
               <th scope="col">שם</th>
               <th scope="col">מחיר</th>
-              <th scope="col">מצב</th>
+              <th scope="col">מלאי</th>
               <th scope="col">קטגוריות</th>
               <th scope="col">פעולות</th>
             </tr>
@@ -78,7 +80,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
                   </td>
                   <td>
                     {outOfStock === 0
-                      ? "זמין"
+                      ? describeStock(variants)
                       : outOfStock === variants.length
                         ? "אזל מהמלאי"
                         : `אזלו ${outOfStock} מתוך ${variants.length}`}
@@ -105,4 +107,10 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
       )}
     </>
   );
+}
+
+/** How many are left of all the Variants together, if each of them has a limit. */
+function describeStock(variants: { stock: number | null }[]): string {
+  if (variants.some(({ stock }) => stock === null)) return "בלי הגבלה";
+  return `${variants.reduce((sum, { stock }) => sum + stock!, 0)} במלאי`;
 }

@@ -36,8 +36,13 @@ export async function addToCartAction(
   if (variant.outOfStock) return refuse("המוצר אזל מהמלאי בינתיים, ולכן לא נוסף לעגלה.");
 
   const before = await readExistingLines();
-  const lines = addLine(before, { variantId, quantity });
-  if (!lines) return refuse(`אפשר לשים בעגלה עד ${MAX_LINES} מוצרים שונים.`);
+  const added = addLine(before, { variantId, quantity });
+  if (!added) return refuse(`אפשר לשים בעגלה עד ${MAX_LINES} מוצרים שונים.`);
+  const lines = added.map((line) =>
+    line.variantId === variantId
+      ? { variantId, quantity: Math.min(line.quantity, variant.maxQuantity) }
+      : line,
+  );
   await writeCartCookie(lines);
 
   const inCart = lines.find((line) => line.variantId === variantId)!.quantity;
@@ -46,15 +51,20 @@ export async function addToCartAction(
     variantId,
     added: true,
     message:
-      wanted > MAX_QUANTITY
-        ? `אפשר להזמין עד ${MAX_QUANTITY} יחידות מכל מוצר, וזו הכמות שבעגלה עכשיו.`
-        : `נוסף לעגלה. הכמות בעגלה: ${inCart}.`,
+      wanted > variant.maxQuantity && variant.maxQuantity < MAX_QUANTITY
+        ? `במלאי יש רק ${variant.maxQuantity}, וזו הכמות שבעגלה עכשיו.`
+        : wanted > MAX_QUANTITY
+          ? `אפשר להזמין עד ${MAX_QUANTITY} יחידות מכל מוצר, וזו הכמות שבעגלה עכשיו.`
+          : `נוסף לעגלה. הכמות בעגלה: ${inCart}.`,
   };
 }
 
 export async function setQuantityAction(variantId: string, quantity: number) {
   const valid = parseQuantity(String(quantity));
-  if (valid) await writeCartCookie(setQuantity(await readExistingLines(), variantId, valid));
+  if (!valid) return;
+  const { lines } = await loadCart([{ variantId, quantity: valid }]);
+  const allowed = lines[0]?.quantity ?? valid;
+  await writeCartCookie(setQuantity(await readExistingLines(), variantId, allowed));
 }
 
 export async function removeFromCartAction(variantId: string) {

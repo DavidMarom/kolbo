@@ -19,7 +19,10 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 ## Catalog
 
 - A **Product** is a physical item. Its option values (for example Size × Color) produce one **Variant** per combination. A Product with no options has one default Variant.
-- Each Variant has its own price (VAT included), an optional **Compare-at Price**, an optional image and an **Out of Stock** toggle. No quantities are tracked.
+- Each Variant has its own price (VAT included), an optional **Compare-at Price**, an optional image and an optional **Stock** (decided 2026-12-26). A Stock of 0 is **Out of Stock**, and an empty one is sold with no limit.
+- The Product form offers color and size, each of them optional, with a Stock for every combination. A Product with neither has one Stock. Other options are added on the options page.
+- Stock goes down when an Order is Paid, not when it's made, so an unpaid Order holds nothing back. If two Customers pay for the last one, both Orders are Paid, the Stock stops at 0, and the Order shows the Merchant how many are missing.
+- Stock that the Merchant didn't change in a form isn't saved with it, so a sale made meanwhile isn't undone.
 - **Categories** are flat, and a Product can be in several.
 - Slugs for Products, Categories and Pages are in Hebrew. They're generated automatically from the name and the Merchant can edit them. Route prefixes are in English (`/products/חולצה-כחולה`).
 - Storefront search is a case-insensitive substring match on Product names and descriptions.
@@ -38,6 +41,7 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 
 - The **Cart** is kept in a cookie in the Customer's browser, for 30 days from its last change. Nothing about it is stored in the database.
 - It holds up to 50 different Variants and up to 99 of each. It always shows current prices.
+- A Customer can't order more than the Stock. If it goes down below what is in the Cart, the quantity is lowered and the Cart says so.
 - A Variant that goes Out of Stock stays in the Cart, marked and left out of the total. One that is deleted disappears from it.
 
 ## Checkout
@@ -81,7 +85,7 @@ Deferred until email is added. Then, by email only:
 
 ## Not in v1
 
-Digital products and services, coupon codes, Customer accounts, nested Categories, stock quantities, partial refunds, blog posts, SMS/WhatsApp, Merchant roles, other payment or invoicing providers, shipping-company integrations, i18n or LTR, Hebrew-aware search, a drag-and-drop page builder, and a plugin system.
+Digital products and services, coupon codes, Customer accounts, nested Categories, partial refunds, blog posts, SMS/WhatsApp, Merchant roles, other payment or invoicing providers, shipping-company integrations, i18n or LTR, Hebrew-aware search, a drag-and-drop page builder, and a plugin system.
 
 ## Provider integration
 

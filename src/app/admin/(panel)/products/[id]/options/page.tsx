@@ -20,7 +20,7 @@ export default async function OptionsPage({ params }: PageProps<"/admin/products
       </p>
       <h1>אפשרויות: {product.name}</h1>
       <p>
-        לכל שילוב של ערכים נוצר וריאנט עם מחיר, תמונה ומלאי משלו. למשל מידה (S, M) וצבע (אדום, כחול)
+        לכל שילוב של ערכים נוצר וריאנט עם מחיר, תמונה וכמות משלו. למשל מידה (S, M) וצבע (אדום, כחול)
         יוצרים ארבעה וריאנטים.
       </p>
       <OptionsForm

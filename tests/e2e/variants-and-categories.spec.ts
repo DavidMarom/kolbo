@@ -27,7 +27,8 @@ test("a Merchant adds options and a Category, and a Customer chooses a Variant",
     await expect(page.getByLabel("בגדי ים")).toBeChecked();
     await page.getByLabel("מחיר בשקלים").fill("100");
     await page.getByRole("button", { name: "שמירת המוצר" }).click();
-    await page.getByRole("link", { name: "הוספת מידות או צבעים" }).click();
+    await page.getByRole("link", { name: "עריכה: בגד ים" }).click();
+    await page.getByRole("link", { name: "הוספת אפשרות אחרת" }).click();
   });
 
   await test.step("options make a Variant for each combination", async () => {
@@ -68,10 +69,10 @@ test("a Merchant adds options and a Category, and a Customer chooses a Variant",
   await test.step("a wrong price is explained, and the Variants are saved", async () => {
     const price = page.getByLabel("מחיר: M / כחול", { exact: true });
     await price.fill("12,0");
-    await page.getByLabel("אזל מהמלאי: S / אדום").check();
+    await page.getByLabel("כמות: S / אדום").fill("0");
     await page.getByRole("button", { name: "שמירת הווריאנטים" }).click();
     await expect(price).toHaveAccessibleDescription(/49\.90/);
-    await expect(page.getByLabel("אזל מהמלאי: S / אדום")).toBeChecked();
+    await expect(page.getByLabel("כמות: S / אדום")).toHaveValue("0");
     await price.fill("120");
     await page.getByRole("button", { name: "שמירת הווריאנטים" }).click();
     await expect(page.getByRole("status")).toContainText("עודכן");

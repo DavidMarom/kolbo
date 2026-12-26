@@ -58,7 +58,8 @@ describe("parseProduct", () => {
     description: "",
     slug: "",
     categoryIds: [],
-    variant: { price: "50", compareAtPrice: "", outOfStock: false },
+    variant: { price: "50", compareAtPrice: "" },
+    stock: null,
   };
   const variant = values.variant!;
 
@@ -74,6 +75,7 @@ describe("parseProduct", () => {
     ["price", { variant: { ...variant, price: "" } }],
     ["compareAtPrice", { variant: { ...variant, compareAtPrice: "50" } }],
     ["compareAtPrice", { variant: { ...variant, compareAtPrice: "abc" } }],
+    ["options", { stock: { options: "[]", stocks: '["-1"]' } }],
     ["slug", { slug: "!!!" }],
   ])("reports an error on %s for %j", (field, change) => {
     expect(Object.keys(parseProduct({ ...values, ...change }).errors ?? {})).toEqual([field]);
@@ -115,7 +117,7 @@ const input = {
   description: "",
   slug: undefined,
   categoryIds: [],
-  variant: { price: 5000, compareAtPrice: 7000, outOfStock: true },
+  variant: { price: 5000, compareAtPrice: 7000, stock: 0 },
 };
 
 describe("createProduct", () => {
@@ -144,7 +146,7 @@ describe("updateProduct", () => {
     description: "לקיץ",
     slug: "כובע",
     categoryIds: [],
-    variant: { price: 6000, compareAtPrice: null, outOfStock: false },
+    variant: { price: 6000, compareAtPrice: null, stock: 8 },
   };
 
   it("changes the Product and its default Variant", async () => {
@@ -154,7 +156,7 @@ describe("updateProduct", () => {
       name: "כובע קש",
       description: "לקיץ",
       slug: "כובע",
-      variants: [{ price: 6000, compareAtPrice: null, outOfStock: false }],
+      variants: [{ price: 6000, compareAtPrice: null, stock: 8, outOfStock: false }],
     });
   });
 
