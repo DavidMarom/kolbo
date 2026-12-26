@@ -1,0 +1,172 @@
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-block: 1rem;
+}
+
+/* On its own row, so that the button stays in place when the message appears. */
+.add [role="status"] {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.primary {
+  min-block-size: 2.75rem;
+  padding-inline: 1.5rem;
+  color: #fff;
+  font: inherit;
+  background: #1d4ed8;
+  border: 1px solid #1d4ed8;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+}
+
+.quantity label {
+  margin-inline-end: 0.75rem;
+}
+
+.quantity button,
+.quantity input {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #71717a;
+}
+
+.quantity button {
+  cursor: pointer;
+}
+
+.quantity [aria-disabled="true"] {
+  color: #a1a1aa;
+  cursor: default;
+}
+
+.quantity input {
+  border-inline-width: 0;
+}
+
+.quantity button:first-of-type {
+  border-start-start-radius: 0.375rem;
+  border-end-start-radius: 0.375rem;
+}
+
+.quantity button:last-of-type {
+  border-start-end-radius: 0.375rem;
+  border-end-end-radius: 0.375rem;
+}
+
+/* Keeps the focus ring above the next control. */
+.quantity :focus-visible {
+  position: relative;
+}
+
+.removed:empty {
+  margin: 0;
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding-block: 1rem;
+  border-block-end: 1px solid #d4d4d8;
+}
+
+.image {
+  position: relative;
+  flex: none;
+  inline-size: 5rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #f4f4f5;
+  border-radius: 0.375rem;
+}
+
+.image img {
+  object-fit: contain;
+}
+
+.details {
+  flex: 1 1 10rem;
+}
+
+.details h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.details p {
+  margin: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.controls p {
+  margin: 0;
+}
+
+.controls strong {
+  min-inline-size: 6rem;
+}
+
+.remove {
+  min-block-size: 2.75rem;
+  padding: 0;
+  color: #b91c1c;
+  font: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.total {
+  margin-block-start: 1.5rem;
+  font-size: 1.25rem;
+}
+
+.total p {
+  margin: 0;
+}
+
+.total .hint {
+  color: #52525b;
+  font-size: 0.875rem;
+}
+
+.error {
+  color: #b91c1c;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

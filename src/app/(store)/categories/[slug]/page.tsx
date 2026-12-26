@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { CategoryNav } from "@/app/products/category-nav";
-import { ProductGrid } from "@/app/products/product-grid";
+import { CategoryNav } from "@/app/(store)/products/category-nav";
+import { ProductGrid } from "@/app/(store)/products/product-grid";
 import { decodeSlug } from "@/app/slug-param";
 import { findCategoryBySlug } from "@/catalog/categories";
 import { listProducts } from "@/catalog/products";
