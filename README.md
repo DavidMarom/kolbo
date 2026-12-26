@@ -2,7 +2,7 @@
 
 An open-source, Hebrew-only, self-hosted e-commerce platform. One deployment runs one Store, which the Merchant manages through the Admin Panel.
 
-Kolbo is at an early stage. So far a Merchant can sign in to the Admin Panel and add, edit and delete Products, give them options such as size and color, and set a price, an image and an Out of Stock state for each Variant. Products are grouped into Categories, and all of it appears in the storefront, where Customers can collect Variants in a Cart. Images are kept in Postgres, so a database backup includes them. The Merchant sets up Shipping Methods, and a Customer goes on from the Cart to fill in their details, choose one and see a summary. Payment isn't connected yet, so a purchase can't be completed. See [docs/v1-scope.md](docs/v1-scope.md) for what v1 will include.
+Kolbo is at an early stage. So far a Merchant can sign in to the Admin Panel and add, edit and delete Products, give them options such as size and color, and set a price, an image and an Out of Stock state for each Variant. Products are grouped into Categories, and all of it appears in the storefront, where Customers can collect Variants in a Cart. Images are kept in Postgres, so a database backup includes them. The Merchant sets up Shipping Methods, and a Customer goes on from the Cart to fill in their details, choose one and see a summary. Payment isn't connected yet, so a purchase can't be completed. The Merchant sees every Order and its details in the Admin Panel, and one that stays unpaid for 24 hours is cancelled. See [docs/v1-scope.md](docs/v1-scope.md) for what v1 will include.
 
 ## Run it with Docker
 
@@ -16,6 +16,8 @@ docker compose up --build
 Open <http://localhost:3000>. To check the database connection, open <http://localhost:3000/api/health>, which answers `{"status":"ok"}`.
 
 The app applies pending database migrations each time it starts. Data is kept in the `db-data` Docker volume. `docker compose down` keeps it, and `docker compose down --volumes` deletes it.
+
+While it runs, the app cancels Orders that stayed unpaid for 24 hours. It checks when it starts and every 5 minutes, so there is no scheduled job to set up.
 
 Before you run a real Store:
 
