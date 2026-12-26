@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isSignInConfigured } from "@/auth/sign-in";
 import styles from "../admin.module.css";
 import { submitSignIn } from "./actions";
 
@@ -9,15 +10,33 @@ export default async function SignInPage({ searchParams }: PageProps<"/admin/sig
   return (
     <main className={styles.narrow}>
       <h1>כניסה לניהול החנות</h1>
-      {status === "unknown" && (
+      {!isSignInConfigured() ? (
         <p role="alert" className={styles.error}>
-          הכתובת הזו לא מוגדרת ככתובת של מנהל החנות.
+          אי אפשר להיכנס עדיין. צריך להגדיר בשרת את <bdi>ADMIN_EMAIL</bdi> ואת{" "}
+          <bdi>ADMIN_PASSWORD</bdi>, סיסמה של 12 תווים לפחות.
         </p>
+      ) : (
+        status === "unknown" && (
+          <p role="alert" className={styles.error}>
+            כתובת המייל או הסיסמה לא נכונות.
+          </p>
+        )
       )}
       <form action={submitSignIn} className={styles.form}>
         <div className={styles.field}>
           <label htmlFor="email">כתובת מייל</label>
           <input id="email" name="email" type="email" dir="ltr" autoComplete="email" required />
+        </div>
+        <div className={styles.field}>
+          <label htmlFor="password">סיסמה</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            dir="ltr"
+            autoComplete="current-password"
+            required
+          />
         </div>
         <button className={styles.primary}>כניסה</button>
       </form>

@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN_EMAIL, STORE_URL } from "./config";
+import { ADMIN_EMAIL, ADMIN_PASSWORD, STORE_URL } from "./config";
 
 test("a Customer fills a Cart, changes it and empties it", async ({ page, browser }) => {
   await page.goto("/admin/sign-in");
   await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: "כניסה" }).click();
   await expect(page.getByRole("link", { name: "הוספת מוצר" })).toBeVisible();
   for (const [name, price] of [

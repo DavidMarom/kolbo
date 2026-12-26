@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { isHttps } from "@/https";
 import { loadCart } from "./cart";
 import { parseLines, serializeLines, type CartLine } from "./lines";
 
@@ -23,7 +24,7 @@ export async function writeCartCookie(lines: CartLine[]) {
     maxAge: MAX_AGE_SECONDS,
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.APP_URL?.startsWith("https://") ?? false,
+    secure: isHttps(),
   });
 }
 

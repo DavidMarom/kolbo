@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import postgres from "postgres";
-import { ADMIN_EMAIL, E2E_DATABASE_URL, STORE_URL } from "./config";
+import { ADMIN_EMAIL, ADMIN_PASSWORD, E2E_DATABASE_URL, STORE_URL } from "./config";
 
 test("the Merchant sees an Order, fulfills it once Paid, and unpaid ones are cancelled", async ({
   page,
@@ -10,6 +10,7 @@ test("the Merchant sees an Order, fulfills it once Paid, and unpaid ones are can
   await page.goto("/admin/orders");
   await expect(page).toHaveURL(/\/admin\/sign-in$/);
   await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: "כניסה" }).click();
   await expect(page.getByRole("link", { name: "הוספת מוצר" })).toBeVisible();
   await page.goto("/admin/products/new");

@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { isHttps } from "@/https";
 import { ABANDON_AFTER_SECONDS } from "@/orders/abandon";
 import { findPendingOrder } from "./orders";
 
@@ -17,6 +18,6 @@ export async function rememberPendingOrder(id: string) {
     maxAge: ABANDON_AFTER_SECONDS,
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.APP_URL?.startsWith("https://") ?? false,
+    secure: isHttps(),
   });
 }

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { isHttps } from "@/https";
 import { endSession, findSessionMerchant } from "./sign-in";
 
 const COOKIE = "kolbo_session";
@@ -13,7 +14,7 @@ export async function setSessionCookie(session: { token: string; expiresAt: Date
     expires: session.expiresAt,
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.APP_URL?.startsWith("https://") ?? false,
+    secure: isHttps(),
   });
 }
 

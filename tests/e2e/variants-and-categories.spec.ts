@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN_EMAIL } from "./config";
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./config";
 
 test("a Merchant adds options and a Category, and a Customer chooses a Variant", async ({
   page,
 }) => {
   await page.goto("/admin/sign-in");
   await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: "כניסה" }).click();
 
   await test.step("a Category is added", async () => {

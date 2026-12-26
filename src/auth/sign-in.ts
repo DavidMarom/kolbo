@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { and, eq, gt, lte } from "drizzle-orm";
 import { getDb } from "@/db";
 import { merchants, sessions } from "@/db/schema";
@@ -5,16 +6,36 @@ import { createToken, hashToken } from "./tokens";
 
 const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
 
+/**
+ * ADMIN_PASSWORD is the only thing that keeps strangers out, and nothing limits how many guesses they
+ * make. A shorter one is refused, so that guessing stays hopeless.
+ */
+const MIN_PASSWORD_LENGTH = 12;
+
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
-/**
- * Opens a session for the first Merchant, whose address is ADMIN_EMAIL. Returns undefined for any
- * other address. Nothing proves that the address belongs to whoever typed it, so anyone who knows
- * it can sign in.
- */
-export async function signIn(typedEmail: string) {
+function readCredentials() {
   const email = normalizeEmail(process.env.ADMIN_EMAIL ?? "");
-  if (!email || normalizeEmail(typedEmail) !== email) return undefined;
+  const password = process.env.ADMIN_PASSWORD ?? "";
+  return email && password.length >= MIN_PASSWORD_LENGTH ? { email, password } : undefined;
+}
+
+/** Whether ADMIN_EMAIL and a long enough ADMIN_PASSWORD are set. Until then nobody can sign in. */
+export const isSignInConfigured = () => readCredentials() !== undefined;
+
+// Hashing first gives both sides the same length, which timingSafeEqual() needs.
+const isSamePassword = (a: string, b: string) =>
+  timingSafeEqual(Buffer.from(hashToken(a)), Buffer.from(hashToken(b)));
+
+/**
+ * Opens a session for the first Merchant, who signs in with ADMIN_EMAIL and ADMIN_PASSWORD. Returns
+ * undefined for anything else.
+ */
+export async function signIn(typedEmail: string, typedPassword: string) {
+  const credentials = readCredentials();
+  if (!credentials || !isSamePassword(typedPassword, credentials.password)) return undefined;
+  const { email } = credentials;
+  if (normalizeEmail(typedEmail) !== email) return undefined;
 
   return getDb().transaction(async (tx) => {
     await tx.insert(merchants).values({ email }).onConflictDoNothing();
