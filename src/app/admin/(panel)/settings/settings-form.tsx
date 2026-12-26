@@ -6,6 +6,7 @@ import styles from "../../admin.module.css";
 import { Field } from "../field";
 import { ImageField, type PickedImage } from "../products/image-field";
 import type { SettingsFormState } from "./actions";
+import { ThemeField } from "./theme-field";
 
 type Props = {
   action: (previous: SettingsFormState | null, formData: FormData) => Promise<SettingsFormState>;
@@ -56,6 +57,8 @@ export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName 
         onBusy={setLogoBusy}
         error={errors?.logo}
       />
+      {/* The key applies the choice again after React clears the form. */}
+      <ThemeField key={values.theme} theme={values.theme} error={errors?.theme} />
       <button className={styles.primary} disabled={pending || logoBusy}>
         {pending ? "שומר…" : "שמירת ההגדרות"}
       </button>

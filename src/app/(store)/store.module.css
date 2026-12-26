@@ -1,6 +1,8 @@
 /*
- * The look of the storefront. Every color and font is a variable here, so that a fork, and later the
- * Theme Settings, can change the look in one place.
+ * The look of the storefront. Every color, font and corner is a variable here, so that a fork, and
+ * later the Theme Settings, can change the look in one place. These are the values of the quiet
+ * Theme, and the other Themes replace them below. Where a Theme also has another layout, its rules are
+ * at the end of each module, under [data-theme].
  */
 .store {
   --ink: #2b1a2e;
@@ -12,8 +14,25 @@
   --control-line: #857988;
   --danger: #b3261e;
   --notice: #f6edd8;
+  --header: var(--paper);
+  --on-header: var(--ink);
+  --footer: var(--ink);
+  --button: var(--ink);
+  --chosen: var(--paper);
+  --on-chosen: var(--ink);
+  --chosen-line: var(--ink);
+  --image-blend: multiply; /* A photo on a white background blends into the color behind it. */
   --body-font: "Assistant Variable", Arial, sans-serif;
   --title-font: "Frank Ruhl Libre Variable", "Times New Roman", serif;
+  --title-weight: 400;
+  --name-weight: 400;
+  --price-weight: 400;
+  --button-weight: 400;
+  --h1-size: clamp(2.25rem, 5vw, 3.25rem);
+  --button-radius: 0;
+  --field-radius: 0;
+  --box-radius: 0;
+  --main-start: 2.5rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --max-width: 90rem;
 
@@ -26,11 +45,66 @@
   background: var(--paper);
 }
 
+.store[data-theme="colorful"] {
+  --ink: #1b1464;
+  --muted: #5b568a;
+  --tint: #f1eeff;
+  --hero: #ffb3cf;
+  --line: #d9d5ee;
+  --control-line: var(--ink);
+  --danger: #d10f38;
+  --notice: #ffe066;
+  --header: #2b2be0;
+  --on-header: #fff;
+  --footer: #2b2be0;
+  --button: #2b2be0;
+  --chosen: var(--ink);
+  --on-chosen: #fff;
+  --image-blend: normal;
+  --body-font: "Rubik Variable", Arial, sans-serif;
+  --title-font: var(--body-font);
+  --title-weight: 900;
+  --name-weight: 500;
+  --price-weight: 700;
+  --button-weight: 700;
+  --h1-size: clamp(2.5rem, 5.5vw, 3.75rem);
+  --button-radius: 99px;
+  --field-radius: 0.875rem;
+  --box-radius: 1.75rem;
+}
+
+.store[data-theme="catalog"] {
+  --ink: #17211f;
+  --muted: #56605e;
+  --tint: #eff4f3;
+  --hero: #fbe3a4;
+  --line: #d5dbd9;
+  --control-line: #6b7674;
+  --notice: #fbe3a4;
+  --header: #0c4a4e;
+  --on-header: #fff;
+  --footer: #0c4a4e;
+  --button: #0c4a4e;
+  --chosen: #d8ecea;
+  --chosen-line: #0c4a4e;
+  --image-blend: normal;
+  --body-font: "IBM Plex Sans Hebrew", Arial, sans-serif;
+  --title-font: var(--body-font);
+  --title-weight: 700;
+  --name-weight: 500;
+  --price-weight: 700;
+  --button-weight: 700;
+  --h1-size: clamp(1.75rem, 3vw, 2rem);
+  --button-radius: 0.375rem;
+  --field-radius: 0.375rem;
+  --main-start: 1.75rem;
+}
+
 .store main {
   flex: 1;
   inline-size: 100%;
   max-inline-size: var(--max-width);
-  padding: 2.5rem var(--gutter) 4rem;
+  padding: var(--main-start) var(--gutter) 4rem;
 }
 
 /* Its hero reaches the edges of the screen, so its parts bring their own padding. */
@@ -42,14 +116,14 @@
 .store h1,
 .store h2,
 .store h3 {
-  font-weight: 400;
+  font-weight: var(--title-weight);
   font-family: var(--title-font);
   line-height: 1.15;
 }
 
 .store h1 {
   margin-block: 0 1.5rem;
-  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  font-size: var(--h1-size);
 }
 
 .store a {
@@ -62,14 +136,19 @@
   outline-offset: 3px;
 }
 
+/* Its color reaches the edges of the screen, and what's in it lines up with the page. */
 .header {
   display: flex;
   align-items: center;
   gap: 0.5rem 2.5rem;
-  inline-size: 100%;
-  max-inline-size: var(--max-width);
-  margin-inline: auto;
-  padding: 0.75rem var(--gutter);
+  padding-block: 0.75rem;
+  padding-inline: calc(max(0px, (100% - var(--max-width)) / 2) + var(--gutter));
+  color: var(--on-header);
+  background: var(--header);
+}
+
+.header :focus-visible {
+  outline-color: var(--on-header);
 }
 
 .header a {
@@ -85,6 +164,7 @@
 }
 
 .header .name {
+  font-weight: var(--title-weight);
   font-size: 2.25rem;
   font-family: var(--title-font);
   line-height: 1;
@@ -113,7 +193,7 @@
 
 .footer {
   color: var(--paper);
-  background: var(--ink);
+  background: var(--footer);
 }
 
 .footer p {
@@ -131,10 +211,12 @@
   padding-inline: 2rem;
   color: var(--paper);
   font: inherit;
+  font-weight: var(--button-weight);
   font-size: 1.125rem;
   text-decoration: none;
-  background: var(--ink);
-  border: 1px solid var(--ink);
+  background: var(--button);
+  border: 1px solid var(--button);
+  border-radius: var(--button-radius);
   cursor: pointer;
 }
 
@@ -174,4 +256,27 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+
+/* A logo is made for a white background, so it keeps one on a colored header. */
+.store:is([data-theme="colorful"], [data-theme="catalog"]) .logo {
+  padding: 0.25rem 0.5rem;
+  background: var(--paper);
+  border-radius: 0.375rem;
+}
+
+[data-theme="colorful"] .header nav {
+  font-weight: 500;
+}
+
+[data-theme="colorful"] .header .cart {
+  padding-inline: 1rem;
+  color: var(--ink);
+  font-weight: 700;
+  background: #ffe066;
+  border-radius: 99px;
+}
+
+[data-theme="catalog"] .header .cart {
+  font-weight: 600;
 }

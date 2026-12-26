@@ -3,7 +3,7 @@ import Link from "next/link";
 import { imageUrl } from "@/catalog/images";
 import type { listProducts } from "@/catalog/products";
 import { summarizeVariants } from "@/catalog/summary";
-import { Price } from "./price";
+import { Price, SaleBadge } from "./price";
 import styles from "./products.module.css";
 
 type Props = {
@@ -26,6 +26,7 @@ export function ProductGrid({ products, heading: Heading = "h2" }: Props) {
               ) : (
                 <span aria-hidden="true">{[...name][0]}</span>
               )}
+              {!from && variant?.compareAtPrice && <SaleBadge />}
             </div>
             <Heading>
               <Link href={`/products/${slug}`}>{name}</Link>

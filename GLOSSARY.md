@@ -71,8 +71,12 @@ The name the Merchant gives the Store (שם החנות), shown in the storefront
 _Avoid_: site title, brand
 
 **Theme Settings**:
-The Store-wide look the Merchant controls: logo, colors, fonts.
-_Avoid_: theme, template, skin
+The Store-wide look the Merchant controls: logo, Theme, colors, fonts.
+_Avoid_: appearance, branding
+
+**Theme**:
+One of the ready-made looks of the storefront that come with Kolbo (ערכת עיצוב): quiet (שקט), colorful (צבעוני) or catalog (קטלוג). It sets the colors, the fonts and the layout, and never what the Store sells. A new Store has the quiet one.
+_Avoid_: template, skin, design
 
 **Section**:
 One configurable block of the homepage (for example, a hero, featured products, categories or text). The Merchant reorders Sections and sets each one up in the Admin Panel.
