@@ -356,3 +356,8 @@
   font-weight: 700;
   font-size: 1.125rem;
 }
+
+/* On a phone the button wraps to right above the details. */
+.titleRow + .orderDetails {
+  margin-block-start: 1rem;
+}
