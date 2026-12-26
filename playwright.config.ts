@@ -3,6 +3,8 @@ import { STORE_URL } from "./tests/e2e/config";
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  // Test files share one Store, so they run one at a time.
+  workers: 1,
   forbidOnly: !!process.env.CI,
   use: {
     ...devices["Desktop Chrome"],

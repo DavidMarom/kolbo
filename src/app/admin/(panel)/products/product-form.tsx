@@ -1,16 +1,36 @@
 "use client";
 
-import { useActionState, useId, type ReactNode } from "react";
-import styles from "../../../admin.module.css";
-import { addProduct } from "./actions";
+import { useActionState, useId, useState, type ReactNode } from "react";
+import type { ProductFormValues } from "@/catalog/product-input";
+import styles from "../../admin.module.css";
+import type { ProductFormState } from "./actions";
+import { ImageField, type PickedImage } from "./image-field";
 
-export function ProductForm() {
-  const [state, action, pending] = useActionState(addProduct, null);
-  const { values, errors } = state ?? {};
+type Props = {
+  action: (previous: ProductFormState | null, formData: FormData) => Promise<ProductFormState>;
+  /** The saved Product, when editing one. */
+  initialValues?: ProductFormValues;
+  savedImageUrl?: string;
+};
+
+export function ProductForm({ action, initialValues, savedImageUrl }: Props) {
+  // Kept outside the form's own fields, which React clears after each attempt to save.
+  const [image, setImage] = useState<PickedImage>();
+  const [imageBusy, setImageBusy] = useState(false);
+  const [state, submit, pending] = useActionState(
+    (previous: ProductFormState | null, formData: FormData) => {
+      if (image) formData.set("image", image);
+      else if (image === null) formData.set("removeImage", "on");
+      return action(previous, formData);
+    },
+    null,
+  );
+  const values = state?.values ?? initialValues;
+  const errors = state?.errors;
 
   // noValidate: the server's messages are in Hebrew, and the browser's might not be.
   return (
-    <form action={action} noValidate className={styles.form}>
+    <form action={submit} noValidate className={styles.form}>
       {errors && (
         <p role="alert" className={styles.error}>
           המוצר לא נשמר. יש לתקן את השדות המסומנים.
@@ -24,6 +44,14 @@ export function ProductForm() {
           <textarea {...props} name="description" rows={5} defaultValue={values?.description} />
         )}
       </Field>
+      <ImageField
+        savedUrl={savedImageUrl}
+        picked={image}
+        onPick={setImage}
+        busy={imageBusy}
+        onBusy={setImageBusy}
+        error={errors?.image}
+      />
       <Field label="מחיר בשקלים, כולל מע״מ" error={errors?.price}>
         {(props) => (
           <input
@@ -53,7 +81,11 @@ export function ProductForm() {
       </Field>
       <Field
         label="כתובת המוצר בחנות (לא חובה)"
-        hint="למשל חולצה-כחולה. אם השדה ריק, הכתובת נוצרת משם המוצר."
+        hint={
+          initialValues
+            ? "אחרי שינוי הכתובת, קישורים ישנים למוצר יפסיקו לעבוד."
+            : "למשל חולצה-כחולה. אם השדה ריק, הכתובת נוצרת משם המוצר."
+        }
         error={errors?.slug}
       >
         {(props) => <input {...props} name="slug" defaultValue={values?.slug} />}
@@ -67,7 +99,7 @@ export function ProductForm() {
         />
         אזל מהמלאי
       </label>
-      <button className={styles.primary} disabled={pending}>
+      <button className={styles.primary} disabled={pending || imageBusy}>
         {pending ? "שומר…" : "שמירת המוצר"}
       </button>
     </form>

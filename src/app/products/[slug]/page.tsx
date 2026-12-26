@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { imageUrl } from "@/catalog/images";
 import { findProductBySlug } from "@/catalog/products";
 import { Price } from "../price";
 import styles from "../products.module.css";
@@ -35,6 +37,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
         <Link href="/products">לכל המוצרים</Link>
       </p>
       <h1>{name}</h1>
+      {variant?.imageId && (
+        <div className={`${styles.image} ${styles.productImage}`}>
+          <Image src={imageUrl(variant.imageId)} alt={name} fill unoptimized loading="eager" />
+        </div>
+      )}
       {variant && <Price variant={variant} />}
       {description && <p className={styles.description}>{description}</p>}
     </main>
