@@ -1,25 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN_EMAIL, MAIL_PORT, STORE_URL } from "./config";
+import { ADMIN_EMAIL, STORE_URL } from "./config";
 
-type Email = { to: string[]; raw: string };
-
-async function readEmails(): Promise<Email[]> {
-  return (await fetch(`http://127.0.0.1:${MAIL_PORT}`)).json();
-}
-
-/** The sign-in link of the only email the Merchant got: the one sent on first boot. */
-async function firstBootLink() {
-  await expect.poll(async () => (await readEmails()).length).toBe(1);
-  const [email] = await readEmails();
-  expect(email!.to).toEqual([ADMIN_EMAIL]);
-  // Undo quoted-printable: soft line breaks, then "=3D".
-  const text = email!.raw.replace(/=\r?\n/g, "").replaceAll("=3D", "=");
-  const link = /http\S+\/admin\/sign-in\/confirm\?token=[\w-]+/.exec(text)?.[0];
-  expect(link).toMatch(new RegExp(`^${STORE_URL}/`));
-  return link!;
-}
-
-test("a Merchant signs in by email, adds a Product, and it appears in the storefront", async ({
+test("a Merchant signs in, adds a Product, and it appears in the storefront", async ({
   page,
   browser,
 }) => {
@@ -28,20 +10,19 @@ test("a Merchant signs in by email, adds a Product, and it appears in the storef
     await expect(page).toHaveURL("/admin/sign-in");
   });
 
-  const link = await firstBootLink();
-  await test.step("the emailed link signs in", async () => {
-    await page.goto(link);
+  await test.step("an address other than ADMIN_EMAIL is refused", async () => {
+    await page.getByLabel("כתובת מייל").fill("stranger@example.com");
+    await page.getByRole("button", { name: "כניסה" }).click();
+    await expect(page.getByText("הכתובת הזו לא מוגדרת")).toBeVisible();
+    await page.goto("/admin/products");
+    await expect(page).toHaveURL("/admin/sign-in");
+  });
+
+  await test.step("ADMIN_EMAIL signs in", async () => {
+    await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
     await page.getByRole("button", { name: "כניסה" }).click();
     await expect(page.getByRole("heading", { name: "מוצרים" })).toBeVisible();
     await expect(page.getByText("עדיין אין מוצרים בחנות.")).toBeVisible();
-  });
-
-  await test.step("the link works only once", async () => {
-    const other = await browser.newPage({ baseURL: STORE_URL });
-    await other.goto(link);
-    await other.getByRole("button", { name: "כניסה" }).click();
-    await expect(other.getByText("הקישור כבר נוצל או שפג תוקפו")).toBeVisible();
-    await other.close();
   });
 
   await test.step("a mistake is explained and nothing typed is lost", async () => {

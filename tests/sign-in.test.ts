@@ -1,79 +1,49 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import {
-  endSession,
-  findSessionMerchant,
-  requestSignInLink,
-  signInWithToken,
-  welcomeFirstMerchant,
-} from "@/auth/sign-in";
+import { endSession, findSessionMerchant, signIn } from "@/auth/sign-in";
 import { getDb } from "@/db";
-import { merchants, sessions, signInTokens } from "@/db/schema";
-import { sendEmail } from "@/email/send";
+import { merchants, sessions } from "@/db/schema";
 import { resetDb } from "./db";
-
-vi.mock("@/email/send", () => ({ sendEmail: vi.fn() }));
-const send = vi.mocked(sendEmail);
 
 beforeEach(async () => {
   vi.stubEnv("ADMIN_EMAIL", "Dana@Example.com");
-  vi.stubEnv("APP_URL", "https://store.example");
-  send.mockReset();
   await resetDb();
 });
 
-function lastToken() {
-  const url = /https:\S+/.exec(send.mock.lastCall![0].text)![0];
-  expect(url).toMatch(/^https:\/\/store\.example\/admin\/sign-in\/confirm\?token=/);
-  return new URL(url).searchParams.get("token")!;
-}
-
-const allowResend = () => getDb().update(signInTokens).set({ createdAt: new Date(0) });
-
-test("only the first boot emails ADMIN_EMAIL a link", async () => {
-  await welcomeFirstMerchant();
-  await welcomeFirstMerchant();
-  expect(send).toHaveBeenCalledTimes(1);
-  expect(send.mock.lastCall![0].to).toBe("dana@example.com");
-});
-
-test("a link signs in once, until the Merchant signs out", async () => {
-  await requestSignInLink(" DANA@example.com ");
-  const token = lastToken();
-  const results = await Promise.all([signInWithToken(token), signInWithToken(token)]);
-  const [session] = results.filter((result) => result !== undefined);
-  expect(results).toContain(undefined);
-
+test("ADMIN_EMAIL signs in, until the Merchant signs out", async () => {
+  const session = await signIn(" DANA@example.com ");
   expect(await findSessionMerchant(session!.token)).toMatchObject({ email: "dana@example.com" });
   await endSession(session!.token);
   expect(await findSessionMerchant(session!.token)).toBeUndefined();
 });
 
-test("expired links and sessions are refused", async () => {
-  await requestSignInLink("dana@example.com");
-  await getDb().update(signInTokens).set({ expiresAt: new Date() });
-  expect(await signInWithToken(lastToken())).toBeUndefined();
+test("signing in again, even at the same time, keeps one Merchant", async () => {
+  const results = await Promise.all([signIn("dana@example.com"), signIn("dana@example.com")]);
+  expect(results).not.toContain(undefined);
+  expect(await getDb().$count(merchants)).toBe(1);
+  expect(await getDb().$count(sessions)).toBe(2);
+});
 
-  await allowResend();
-  await requestSignInLink("dana@example.com");
-  const session = await signInWithToken(lastToken());
+test("expired sessions are refused", async () => {
+  const session = await signIn("dana@example.com");
   await getDb().update(sessions).set({ expiresAt: new Date() });
   expect(await findSessionMerchant(session!.token)).toBeUndefined();
 });
 
-test("an address that isn't a Merchant's gets nothing", async () => {
-  await requestSignInLink("stranger@example.com");
-  expect(send).not.toHaveBeenCalled();
-  expect(await getDb().$count(merchants)).toBe(1);
+test("any other address is refused", async () => {
+  expect(await signIn("stranger@example.com")).toBeUndefined();
+  expect(await signIn("")).toBeUndefined();
+  expect(await getDb().$count(merchants)).toBe(0);
 });
 
-test("links are sent at most once a minute, but a failed email can be retried", async () => {
-  send.mockRejectedValueOnce(new Error("SMTP is down"));
-  await expect(requestSignInLink("dana@example.com")).rejects.toThrow("SMTP is down");
-  await requestSignInLink("dana@example.com");
-  await requestSignInLink("dana@example.com");
-  expect(send).toHaveBeenCalledTimes(2);
+test("after ADMIN_EMAIL changes, the old address is refused", async () => {
+  await signIn("dana@example.com");
+  vi.stubEnv("ADMIN_EMAIL", "noa@example.com");
+  expect(await signIn("dana@example.com")).toBeUndefined();
+  expect(await signIn("noa@example.com")).toBeDefined();
+});
 
-  await allowResend();
-  await requestSignInLink("dana@example.com");
-  expect(send).toHaveBeenCalledTimes(3);
+test("nobody signs in while ADMIN_EMAIL is empty", async () => {
+  vi.stubEnv("ADMIN_EMAIL", " ");
+  expect(await signIn("")).toBeUndefined();
+  expect(await signIn(" ")).toBeUndefined();
 });

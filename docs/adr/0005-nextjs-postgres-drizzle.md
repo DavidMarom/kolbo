@@ -5,4 +5,4 @@ Kolbo is a single Next.js (App Router, TypeScript) app that serves both the stor
 ## Consequences
 
 - No persistent disk can be assumed. Images are stored in Postgres by default, and in an S3-compatible bucket when its env variables are set.
-- Email goes out over generic SMTP, so no particular email provider is required.
+- Kolbo sends no email for now. When it does, email goes out over generic SMTP, so no particular email provider is required.
