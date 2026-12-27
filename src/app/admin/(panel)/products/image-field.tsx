@@ -8,11 +8,10 @@ import { shrinkImage } from "./shrink-image";
 /** The image the Merchant picked: undefined keeps the saved one, null removes it. */
 export type PickedImage = File | null | undefined;
 
+export const IMAGE_TYPES = "image/jpeg,image/png,image/webp";
+export const UNREADABLE_IMAGE = "לא הצלחנו לקרוא את הקובץ. אפשר להעלות JPG, PNG או WebP.";
+
 type Props = {
-  label?: string;
-  alt?: string;
-  /** Added before the hint about the file itself. */
-  hint?: string;
   savedUrl: string | undefined;
   picked: PickedImage;
   onPick: (image: PickedImage) => void;
@@ -23,9 +22,6 @@ type Props = {
 };
 
 export function ImageField({
-  label = "תמונה (לא חובה)",
-  alt = "תמונת המוצר",
-  hint,
   savedUrl,
   picked,
   onPick,
@@ -34,46 +30,27 @@ export function ImageField({
   error,
 }: Props) {
   const id = useId();
-  const [unreadable, setUnreadable] = useState(false);
-  const pickedUrl = useObjectUrl(picked);
-  const url = picked === undefined ? savedUrl : pickedUrl;
-  const message = unreadable ? "לא הצלחנו לקרוא את הקובץ. אפשר להעלות JPG, PNG או WebP." : error;
-
-  async function pick(input: HTMLInputElement) {
-    const file = input.files?.[0];
-    // The form sends the prepared image instead of this file. Clearing it lets the Merchant pick the
-    // same file again.
-    input.value = "";
-    if (!file) return;
-    onBusy(true);
-    try {
-      const image = await shrinkImage(file);
-      setUnreadable(!image);
-      if (image) onPick(image);
-    } finally {
-      onBusy(false);
-    }
-  }
+  const { url, unreadable, pick, remove } = useImagePicker({ savedUrl, picked, onPick, onBusy });
+  const message = unreadable ? UNREADABLE_IMAGE : error;
 
   return (
     <div className={styles.field}>
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>תמונה (לא חובה)</label>
       {url && (
         <div className={styles.imagePreview}>
-          <Image src={url} alt={alt} fill unoptimized />
+          <Image src={url} alt="תמונת המוצר" fill unoptimized />
         </div>
       )}
       <input
         id={id}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept={IMAGE_TYPES}
         disabled={busy}
         aria-invalid={!!message}
         aria-describedby={message ? `${id}-hint ${id}-error` : `${id}-hint`}
         onChange={(event) => pick(event.currentTarget)}
       />
       <p id={`${id}-hint`} className={styles.hint}>
-        {hint && `${hint} `}
         {url ? "בחירת קובץ תחליף את התמונה." : "JPG, PNG או WebP. תמונה גדולה תוקטן אוטומטית."}
       </p>
       {message && (
@@ -86,16 +63,49 @@ export function ImageField({
           type="button"
           className={styles.secondary}
           disabled={busy}
-          onClick={() => {
-            setUnreadable(false);
-            onPick(null);
-          }}
+          onClick={remove}
         >
           הסרת התמונה
         </button>
       )}
     </div>
   );
+}
+
+/** Picking, replacing and removing an image, for any field that shows one. */
+export function useImagePicker({
+  savedUrl,
+  picked,
+  onPick,
+  onBusy,
+}: Pick<Props, "savedUrl" | "picked" | "onPick" | "onBusy">) {
+  const [unreadable, setUnreadable] = useState(false);
+  const pickedUrl = useObjectUrl(picked);
+
+  /** Returns whether an image was picked. */
+  async function pick(input: HTMLInputElement): Promise<boolean> {
+    const file = input.files?.[0];
+    // The form sends the prepared image instead of this file. Clearing it lets the Merchant pick the
+    // same file again.
+    input.value = "";
+    if (!file) return false;
+    onBusy(true);
+    try {
+      const image = await shrinkImage(file);
+      setUnreadable(!image);
+      if (image) onPick(image);
+      return !!image;
+    } finally {
+      onBusy(false);
+    }
+  }
+
+  function remove() {
+    setUnreadable(false);
+    onPick(null);
+  }
+
+  return { url: picked === undefined ? savedUrl : pickedUrl, unreadable, pick, remove };
 }
 
 /** An address for showing a file that hasn't been uploaded yet. */

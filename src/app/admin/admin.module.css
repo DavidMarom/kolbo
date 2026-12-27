@@ -73,7 +73,8 @@
   gap: 0.25rem;
 }
 
-.field label {
+.field label,
+.field > strong {
   font-weight: 600;
 }
 
@@ -156,6 +157,7 @@
 }
 
 .imagePreview,
+.logoButton,
 .imageChoice,
 .thumbnail {
   position: relative;
@@ -165,8 +167,93 @@
   border-radius: 0.375rem;
 }
 
-.imagePreview {
+.imagePreview,
+.logoButton {
   inline-size: 12rem;
+}
+
+.logoButton {
+  padding: 0;
+  font: inherit;
+  color: #52525b;
+  border: 1px solid #d4d4d8;
+  cursor: pointer;
+}
+
+.logoButton:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.pencil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(24 24 27 / 45%);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.pencil svg {
+  box-sizing: content-box;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  padding: 0.625rem;
+  color: #18181b;
+  background: #fff;
+  border-radius: 999px;
+}
+
+.logoButton:hover .pencil,
+.logoButton:focus-visible .pencil {
+  opacity: 1;
+}
+
+/* A touch screen has no hover, so the pencil always shows, in a corner that leaves the logo clear. */
+@media (hover: none) {
+  .pencil {
+    place-items: end;
+    padding: 0.5rem;
+    background: none;
+    opacity: 1;
+  }
+
+  .pencil svg {
+    border: 1px solid #a1a1aa;
+  }
+}
+
+.dialog {
+  inline-size: min(28rem, calc(100% - 2rem));
+  padding: 0;
+  color: inherit;
+  border: 0;
+  border-radius: 0.5rem;
+}
+
+.dialog::backdrop {
+  background: rgb(24 24 27 / 50%);
+}
+
+/* Fills the dialog, so that a click on the dialog itself is a click outside it. */
+.dialogBody {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.dialogBody h2,
+.dialogBody p {
+  margin: 0;
+}
+
+.dialogBody h2 {
+  font-size: 1.25rem;
+}
+
+.dialogBody .imagePreview {
+  justify-self: center;
 }
 
 .thumbnail {
@@ -174,6 +261,7 @@
 }
 
 .imagePreview img,
+.logoButton img,
 .imageChoice img,
 .thumbnail img {
   object-fit: contain;
@@ -307,7 +395,8 @@
 }
 
 .primary:disabled,
-.secondary:disabled {
+.secondary:disabled,
+.danger:disabled {
   opacity: 0.5;
   cursor: default;
 }
