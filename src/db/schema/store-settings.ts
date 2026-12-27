@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { check, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { DEFAULT_THEME, themes } from "../../store/themes";
+import { products } from "./catalog";
 import { images } from "./images";
 
 /** What the Merchant sets for the whole Store. It has one row, or none before the first save. */
@@ -12,6 +13,8 @@ export const storeSettings = pgTable(
     name: text(),
     logoImageId: uuid().references(() => images.id, { onDelete: "set null" }),
     theme: text({ enum: themes }).notNull().default(DEFAULT_THEME),
+    /** The Featured Product. Null means the newest one. */
+    featuredProductId: uuid().references(() => products.id, { onDelete: "set null" }),
     /** Customer service, as the Merchant typed them. The footer shows each one that is set. */
     supportPhone: text(),
     supportEmail: text(),

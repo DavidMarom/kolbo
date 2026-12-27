@@ -1,6 +1,7 @@
+import { isUuid } from "@/db/uuid";
 import { isTheme, type Theme } from "./themes";
 
-const fields = ["name", "theme", "supportPhone", "supportEmail", "terms"] as const;
+const fields = ["name", "theme", "featuredProductId", "supportPhone", "supportEmail", "terms"] as const;
 
 type SettingsField = (typeof fields)[number];
 export type SettingsFormValues = Record<SettingsField, string>;
@@ -10,6 +11,8 @@ export type SettingsFormErrors = Partial<Record<SettingsField | "logo", string>>
 export type SettingsInput = {
   name: string | null;
   theme: Theme;
+  /** Null for the newest Product. */
+  featuredProductId: string | null;
   supportPhone: string | null;
   supportEmail: string | null;
   terms: string | null;
@@ -37,7 +40,7 @@ export function parseSettings(
   values: SettingsFormValues,
 ):
   { input: SettingsInput; errors?: undefined } | { input?: undefined; errors: SettingsFormErrors } {
-  const { name, theme, supportPhone, supportEmail, terms } = values;
+  const { name, theme, featuredProductId, supportPhone, supportEmail, terms } = values;
   const errors: SettingsFormErrors = {};
   if (name.length > 60) errors.name = "שם החנות יכול להכיל עד 60 תווים.";
   if (supportPhone && !isSupportPhone(supportPhone)) {
@@ -58,6 +61,7 @@ export function parseSettings(
     input: {
       name: name || null,
       theme,
+      featuredProductId: isUuid(featuredProductId) ? featuredProductId : null,
       supportPhone: supportPhone || null,
       supportEmail: supportEmail || null,
       terms: terms || null,

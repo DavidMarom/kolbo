@@ -4,7 +4,7 @@ import { cache } from "react";
 import type { ImageChange } from "@/catalog/image-input";
 import { addImage, deleteUnusedImages } from "@/catalog/images";
 import { getDb } from "@/db";
-import { storeSettings } from "@/db/schema";
+import { products, storeSettings } from "@/db/schema";
 import type { SettingsInput } from "./settings-input";
 import { DEFAULT_THEME } from "./themes";
 
@@ -18,6 +18,7 @@ export async function findStoreSettings() {
       name: storeSettings.name,
       logoImageId: storeSettings.logoImageId,
       theme: storeSettings.theme,
+      featuredProductId: storeSettings.featuredProductId,
       supportPhone: storeSettings.supportPhone,
       supportEmail: storeSettings.supportEmail,
       terms: storeSettings.terms,
@@ -28,6 +29,7 @@ export async function findStoreSettings() {
       name: null,
       logoImageId: null,
       theme: DEFAULT_THEME,
+      featuredProductId: null,
       supportPhone: null,
       supportEmail: null,
       terms: null,
@@ -44,6 +46,15 @@ export const getStore = cache(async () => {
 
 export async function updateStoreSettings(input: SettingsInput, logo?: ImageChange) {
   await getDb().transaction(async (tx) => {
+    // Goes back to the newest Product if the chosen one was deleted while the form was open. Locked
+    // before the settings, in the same order as deleting a Product does.
+    const [featured] = input.featuredProductId
+      ? await tx
+          .select({ id: products.id })
+          .from(products)
+          .where(eq(products.id, input.featuredProductId))
+          .for("key share")
+      : [];
     await tx.insert(storeSettings).values({ id: 1 }).onConflictDoNothing();
     // Locked, so that two saves at once can't leave behind an image that nothing uses.
     const [previous] = await tx.select().from(storeSettings).for("update");
@@ -51,6 +62,7 @@ export async function updateStoreSettings(input: SettingsInput, logo?: ImageChan
       .update(storeSettings)
       .set({
         ...input,
+        featuredProductId: featured?.id ?? null,
         logoImageId: logo ? await addImage(tx, logo) : logo, // Drizzle skips undefined.
       })
       .where(eq(storeSettings.id, 1));

@@ -17,7 +17,7 @@ const DEALS_SHOWN = 2;
 /** Built from the catalog alone, until the Merchant can arrange Sections. */
 export default async function HomePage() {
   await connection();
-  const [products, { name, theme }] = await Promise.all([listProducts(), getStore()]);
+  const [products, { name, theme, featuredProductId }] = await Promise.all([listProducts(), getStore()]);
   const title = <h1 className={store.visuallyHidden}>{name}</h1>;
   const empty = products.length === 0 && (
     <p className={styles.empty}>עדיין אין מוצרים בחנות.</p>
@@ -42,15 +42,17 @@ export default async function HomePage() {
     );
   }
 
-  // The newest Product that has something to show and can be bought.
-  const featured = summarize(products).find(
+  // The Merchant's choice, or the newest Product, out of those with an image that can be bought.
+  const candidates = summarize(products).filter(
     ({ imageId, variant }) => imageId && variant && !variant.outOfStock,
   );
+  const chosen = candidates.find(({ id }) => id === featuredProductId);
+  const featured = chosen ?? candidates[0];
   const others = products.filter(({ id }) => id !== featured?.id).slice(0, PRODUCTS_SHOWN);
   return (
     <main className={store.home}>
       {title}
-      {featured && <Hero product={featured} />}
+      {featured && <Hero product={featured} label={chosen ? "מומלץ בחנות" : "חדש בחנות"} />}
       {theme === "colorful" ? (
         <CategoryTiles products={products} />
       ) : (
@@ -78,7 +80,9 @@ type Products = Awaited<ReturnType<typeof listProducts>>;
 const summarize = (products: Products) =>
   products.map((product) => ({ ...product, ...summarizeVariants(product.variants) }));
 
-function Hero({ product }: { product: ReturnType<typeof summarize>[number] }) {
+type HeroProps = { product: ReturnType<typeof summarize>[number]; label: string };
+
+function Hero({ product, label }: HeroProps) {
   const { name, slug, imageId, variant, from } = product;
   return (
     <section className={styles.hero} aria-labelledby="featured">
@@ -87,7 +91,7 @@ function Hero({ product }: { product: ReturnType<typeof summarize>[number] }) {
         <Image src={imageUrl(imageId!)} alt="" fill unoptimized loading="eager" />
       </div>
       <div className={styles.heroText}>
-        <p>חדש בחנות</p>
+        <p>{label}</p>
         <h2 id="featured">{name}</h2>
         <Price variant={variant!} from={from} />
         <Link
