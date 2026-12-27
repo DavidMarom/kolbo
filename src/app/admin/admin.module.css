@@ -564,10 +564,24 @@
   cursor: pointer;
 }
 
+/* Looks like a link. */
 .themeColors button {
+  justify-self: start;
+  padding: 0.25rem 0;
+  color: #1d4ed8;
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
   cursor: pointer;
+}
+
+.themeColors [aria-disabled="true"] {
+  color: #71717a;
+  text-decoration: none;
+  cursor: default;
 }
 
 .theme:has(:checked) {

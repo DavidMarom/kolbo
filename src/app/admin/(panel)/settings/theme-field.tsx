@@ -85,11 +85,14 @@ function ThemeOption({ theme, values }: { theme: Theme; values: SettingsFormValu
             {roleLabels[role]}
           </label>
         ))}
-        {Object.keys(changed).length > 0 && (
-          <button type="button" onClick={() => setColors(defaults)}>
-            חזרה לצבעים המקוריים
-          </button>
-        )}
+        {/* Not `disabled`, which would drop the keyboard focus right after a click. */}
+        <button
+          type="button"
+          aria-disabled={Object.keys(changed).length === 0}
+          onClick={() => setColors(defaults)}
+        >
+          שחזר לברירת מחדל
+        </button>
       </div>
     </div>
   );
