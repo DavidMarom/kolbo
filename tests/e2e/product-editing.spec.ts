@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./config";
+import { pickImage } from "./pick-image";
 
 /** A picture of one color, made by the browser. Noise makes the file as heavy as a real photo. */
 async function picture(page: Page, width: number, height: number, noise = false) {
@@ -36,11 +37,12 @@ test("a Merchant edits a Product, changes its image and deletes it", async ({ pa
   await page.getByRole("link", { name: "הוספת מוצר" }).click();
 
   const form = page.locator("form", { has: page.getByLabel("שם המוצר") });
-  const image = form.getByRole("img", { name: "תמונת המוצר" });
+  const editImage = form.getByRole("button", { name: "עריכת התמונה" });
+  const image = editImage.locator("img");
   const save = page.getByRole("button", { name: "שמירת המוצר" });
 
   await test.step("a file that isn't an image is explained", async () => {
-    await form.getByLabel("תמונה").setInputFiles({
+    await pickImage(page, {
       name: "notes.png",
       mimeType: "image/png",
       buffer: Buffer.from("not an image"),
@@ -51,7 +53,7 @@ test("a Merchant edits a Product, changes its image and deletes it", async ({ pa
   await test.step("a large photo is shrunk, and survives a mistake in another field", async () => {
     const photo = await picture(page, 3000, 2000, true);
     expect(photo.buffer.length).toBeGreaterThan(10_000_000);
-    await form.getByLabel("תמונה").setInputFiles(photo);
+    await pickImage(page, photo);
     await expect(image).toBeVisible();
     await page.getByLabel("שם המוצר").fill("ספל");
     await save.click();
@@ -78,7 +80,7 @@ test("a Merchant edits a Product, changes its image and deletes it", async ({ pa
     await page.getByRole("link", { name: "עריכה: ספל" }).click();
     await expect(page.getByLabel("מחיר בשקלים")).toHaveValue("35.00");
     await page.getByLabel("מחיר בשקלים").fill("40");
-    await form.getByLabel("תמונה").setInputFiles(await picture(page, 300, 300));
+    await pickImage(page, await picture(page, 300, 300));
     await expect(image).toHaveAttribute("src", /^blob:/);
     await save.click();
     await expect(page.getByRole("status")).toContainText("עודכן");
@@ -90,6 +92,7 @@ test("a Merchant edits a Product, changes its image and deletes it", async ({ pa
   await test.step("the image is removed", async () => {
     await page.goto("/admin/products");
     await page.getByRole("link", { name: "עריכה: ספל" }).click();
+    await editImage.click();
     await page.getByRole("button", { name: "הסרת התמונה" }).click();
     await expect(image).toBeHidden();
     await save.click();

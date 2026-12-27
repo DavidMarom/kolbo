@@ -157,7 +157,7 @@
 }
 
 .imagePreview,
-.logoButton,
+.imageButton,
 .imageChoice,
 .thumbnail {
   position: relative;
@@ -168,11 +168,11 @@
 }
 
 .imagePreview,
-.logoButton {
+.imageButton {
   inline-size: 12rem;
 }
 
-.logoButton {
+.imageButton {
   padding: 0;
   font: inherit;
   color: #52525b;
@@ -180,7 +180,7 @@
   cursor: pointer;
 }
 
-.logoButton:focus-visible {
+.imageButton:focus-visible {
   outline: 2px solid #1d4ed8;
   outline-offset: 2px;
 }
@@ -205,12 +205,12 @@
   border-radius: 999px;
 }
 
-.logoButton:hover .pencil,
-.logoButton:focus-visible .pencil {
+.imageButton:hover .pencil,
+.imageButton:focus-visible .pencil {
   opacity: 1;
 }
 
-/* A touch screen has no hover, so the pencil always shows, in a corner that leaves the logo clear. */
+/* A touch screen has no hover, so the pencil always shows, in a corner that leaves the image clear. */
 @media (hover: none) {
   .pencil {
     place-items: end;
@@ -261,7 +261,7 @@
 }
 
 .imagePreview img,
-.logoButton img,
+.imageButton img,
 .imageChoice img,
 .thumbnail img {
   object-fit: contain;

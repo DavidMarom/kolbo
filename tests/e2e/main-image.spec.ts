@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./config";
+import { pickImage } from "./pick-image";
 
 /** A picture of a shirt in one color, made by the browser. */
 async function picture(page: Page, color: string) {
@@ -41,8 +42,8 @@ test("a Merchant chooses the Main Image of a Product with several images", async
     ["אדום", "#b3261e"],
   ] as const) {
     await page.getByRole("link", { name: `הוספת תמונה: ${name}` }).click();
-    await page.getByLabel("תמונה (לא חובה)").setInputFiles(await picture(page, color));
-    await expect(page.getByRole("img", { name: "תמונת המוצר" })).toBeVisible();
+    await pickImage(page, await picture(page, color));
+    await expect(page.getByRole("button", { name: "עריכת התמונה" })).toBeVisible();
     await page.getByRole("button", { name: "שמירת התמונה" }).click();
     await expect(page.getByRole("status")).toContainText("התמונה נשמרה");
   }

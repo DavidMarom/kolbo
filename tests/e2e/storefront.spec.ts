@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./config";
+import { pickImage } from "./pick-image";
 
 test("the homepage features the newest Product, and works on a phone", async ({ page }) => {
   await page.goto("/admin/sign-in");
@@ -22,10 +23,8 @@ test("the homepage features the newest Product, and works on a phone", async ({ 
     await page.getByLabel("מחיר בשקלים").fill("60");
     await page.getByLabel("כלי בית").check();
     if (image) {
-      await page
-        .getByLabel("תמונה (לא חובה)")
-        .setInputFiles({ name: "jug.png", mimeType: "image/png", buffer: png });
-      await expect(page.getByRole("img", { name: "תמונת המוצר" })).toBeVisible();
+      await pickImage(page, { name: "jug.png", mimeType: "image/png", buffer: png });
+      await expect(page.getByRole("button", { name: "עריכת התמונה" })).toBeVisible();
     }
     await page.getByRole("button", { name: "שמירת המוצר" }).click();
     await expect(page.getByRole("status")).toBeVisible();
@@ -60,10 +59,8 @@ test("a Merchant chooses the Featured Product", async ({ page }) => {
     await page.getByLabel("שם המוצר").fill(name);
     await page.getByLabel("מחיר בשקלים").fill("60");
     if (name !== "כד בלי תמונה") {
-      await page
-        .getByLabel("תמונה (לא חובה)")
-        .setInputFiles({ name: "jug.png", mimeType: "image/png", buffer: png });
-      await expect(page.getByRole("img", { name: "תמונת המוצר" })).toBeVisible();
+      await pickImage(page, { name: "jug.png", mimeType: "image/png", buffer: png });
+      await expect(page.getByRole("button", { name: "עריכת התמונה" })).toBeVisible();
     }
     await page.getByRole("button", { name: "שמירת המוצר" }).click();
     await expect(page.getByRole("status")).toBeVisible();

@@ -4,9 +4,8 @@ import { useActionState, useState } from "react";
 import type { SettingsFormValues } from "@/store/settings-input";
 import styles from "../../admin.module.css";
 import { Field } from "../field";
-import type { PickedImage } from "../products/image-field";
+import { ImageField, type PickedImage } from "../products/image-field";
 import type { SettingsFormState } from "./actions";
-import { LogoField } from "./logo-field";
 import { ThemeField } from "./theme-field";
 
 type Props = {
@@ -49,7 +48,14 @@ export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName,
       >
         {(props) => <input {...props} name="name" defaultValue={values.name} />}
       </Field>
-      <LogoField
+      <ImageField
+        texts={{
+          label: "לוגו (לא חובה)",
+          title: "הלוגו של החנות",
+          add: "הוספת לוגו",
+          edit: "עריכת הלוגו",
+          hint: "יופיע בראש החנות במקום השם. כדאי להעלות לוגו בלי שוליים, על רקע לבן או שקוף.",
+        }}
         savedUrl={savedLogoUrl}
         picked={logo}
         onPick={setLogo}

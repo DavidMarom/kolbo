@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./config";
+import { pickImage } from "./pick-image";
 
 test("a Merchant adds options and a Category, and a Customer chooses a Variant", async ({
   page,
@@ -56,10 +57,8 @@ test("a Merchant adds options and a Category, and a Customer chooses a Variant",
   await test.step("one image is given to every red Variant", async () => {
     await page.getByRole("link", { name: "הוספת תמונה: S / אדום" }).click();
     const png = await page.screenshot({ clip: { x: 0, y: 0, width: 50, height: 50 } });
-    await page
-      .getByLabel("תמונה (לא חובה)")
-      .setInputFiles({ name: "red.png", mimeType: "image/png", buffer: png });
-    await expect(page.getByRole("img", { name: "תמונת המוצר" })).toBeVisible();
+    await pickImage(page, { name: "red.png", mimeType: "image/png", buffer: png });
+    await expect(page.getByRole("button", { name: "עריכת התמונה" })).toBeVisible();
     await page.getByLabel("לכל הווריאנטים עם צבע: אדום").check();
     await page.getByRole("button", { name: "שמירת התמונה" }).click();
     await expect(page.getByRole("status")).toContainText("התמונה נשמרה");
