@@ -68,6 +68,11 @@
   max-inline-size: 36rem;
 }
 
+/* For a long form whose fields are separate subjects. */
+.spacious {
+  gap: 3rem;
+}
+
 .field {
   display: grid;
   gap: 0.25rem;

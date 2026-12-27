@@ -35,7 +35,7 @@ export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName,
 
   // noValidate: the server's messages are in Hebrew, and the browser's might not be.
   return (
-    <form action={submit} noValidate className={styles.form}>
+    <form action={submit} noValidate className={`${styles.form} ${styles.spacious}`}>
       {errors && (
         <p role="alert" className={styles.error}>
           ההגדרות לא נשמרו. יש לתקן את השדות המסומנים.
