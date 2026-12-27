@@ -61,8 +61,15 @@
     {
       "idx": 8,
       "version": "7",
-      "when": 1798352514853,
-      "tag": "0008_main_image",
+      "when": 1798351904530,
+      "tag": "0008_featured_product",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798352916245,
+      "tag": "0009_main_image",
       "breakpoints": true
     }
   ]

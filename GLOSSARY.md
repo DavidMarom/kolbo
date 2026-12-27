@@ -86,6 +86,10 @@ _Avoid_: appearance, branding
 One of the ready-made looks of the storefront that come with Kolbo (ערכת עיצוב): quiet (שקט), colorful (צבעוני) or catalog (קטלוג). It sets the colors, the fonts and the layout, and never what the Store sells. A new Store has the quiet one.
 _Avoid_: template, skin, design
 
+**Featured Product**:
+The one Product in the big image at the top of the homepage: the newest, or one that the Merchant chooses.
+_Avoid_: hero product, promoted product
+
 **Section**:
 One configurable block of the homepage (for example, a hero, featured products, categories or text). The Merchant reorders Sections and sets each one up in the Admin Panel.
 _Avoid_: block, widget, component

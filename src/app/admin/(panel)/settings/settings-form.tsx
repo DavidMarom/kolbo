@@ -14,9 +14,11 @@ type Props = {
   savedLogoUrl: string | undefined;
   /** The name that the storefront shows when the field is empty. */
   defaultName: string;
+  /** What can be the Featured Product. Newest first. */
+  products: { id: string; label: string }[];
 };
 
-export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName }: Props) {
+export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName, products }: Props) {
   // Kept outside the form's own fields, which React clears after each attempt to save.
   const [logo, setLogo] = useState<PickedImage>();
   const [logoBusy, setLogoBusy] = useState(false);
@@ -59,6 +61,28 @@ export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName 
       />
       {/* The key applies the choice again after React clears the form. */}
       <ThemeField key={values.theme} theme={values.theme} error={errors?.theme} />
+      <Field
+        label="המוצר בתמונה הגדולה בעמוד הבית"
+        hint="אם למוצר שנבחר אין תמונה או שהוא אזל מהמלאי, יופיע במקומו המוצר האחרון שעלה ואפשר לקנות. בערכת העיצוב ״קטלוג״ אין תמונה גדולה."
+        error={errors?.featuredProductId}
+      >
+        {(props) => (
+          <select
+            {...props}
+            // Applies the choice again after React clears the form.
+            key={values.featuredProductId}
+            name="featuredProductId"
+            defaultValue={values.featuredProductId}
+          >
+            <option value="">המוצר האחרון שעלה</option>
+            {products.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
       <Field
         label="טלפון של שירות הלקוחות (לא חובה)"
         hint="יופיע בתחתית החנות."

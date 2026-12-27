@@ -1,0 +1,2 @@
+ALTER TABLE "store_settings" ADD COLUMN "featured_product_id" uuid;--> statement-breakpoint
+ALTER TABLE "store_settings" ADD CONSTRAINT "store_settings_featured_product_id_products_id_fk" FOREIGN KEY ("featured_product_id") REFERENCES "public"."products"("id") ON DELETE set null ON UPDATE no action;

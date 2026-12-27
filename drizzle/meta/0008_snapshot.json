@@ -1,5 +1,5 @@
 {
-  "id": "261644de-4c3e-409e-aa61-f3171b78eb98",
+  "id": "8e897683-a15b-4436-b62c-90de7f2ce3f9",
   "prevId": "562dcd23-23b2-4937-b7af-06c34f5c91c3",
   "version": "7",
   "dialect": "postgresql",
@@ -309,12 +309,6 @@
           "notNull": true,
           "default": "''"
         },
-        "main_image_id": {
-          "name": "main_image_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -330,38 +324,8 @@
           "default": "now()"
         }
       },
-      "indexes": {
-        "products_main_image_id_idx": {
-          "name": "products_main_image_id_idx",
-          "columns": [
-            {
-              "expression": "main_image_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "products_main_image_id_images_id_fk": {
-          "name": "products_main_image_id_images_id_fk",
-          "tableFrom": "products",
-          "tableTo": "images",
-          "columnsFrom": [
-            "main_image_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
+      "indexes": {},
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
         "products_slug_unique": {
@@ -1785,6 +1749,12 @@
           "notNull": true,
           "default": "'quiet'"
         },
+        "featured_product_id": {
+          "name": "featured_product_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "support_phone": {
           "name": "support_phone",
           "type": "text",
@@ -1812,6 +1782,19 @@
           "tableTo": "images",
           "columnsFrom": [
             "logo_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "store_settings_featured_product_id_products_id_fk": {
+          "name": "store_settings_featured_product_id_products_id_fk",
+          "tableFrom": "store_settings",
+          "tableTo": "products",
+          "columnsFrom": [
+            "featured_product_id"
           ],
           "columnsTo": [
             "id"

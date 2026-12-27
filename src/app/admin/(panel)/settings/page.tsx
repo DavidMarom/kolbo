@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { requireMerchant } from "@/auth/session";
 import { imageUrl } from "@/catalog/images";
+import { listProducts } from "@/catalog/products";
+import { summarizeVariants } from "@/catalog/summary";
 import { DEFAULT_STORE_NAME, findStoreSettings } from "@/store/settings";
 import styles from "../../admin.module.css";
 import { saveSettings } from "./actions";
@@ -10,11 +12,13 @@ export const metadata: Metadata = { title: "הגדרות החנות" };
 
 export default async function SettingsPage({ searchParams }: PageProps<"/admin/settings">) {
   await requireMerchant();
-  const [{ saved }, settings] = await Promise.all([
+  const [{ saved }, settings, products] = await Promise.all([
     searchParams,
     findStoreSettings(),
+    listProducts(),
   ]);
-  const { name, logoImageId, theme, supportPhone, supportEmail, terms } = settings;
+  const { name, logoImageId, theme, featuredProductId, supportPhone, supportEmail, terms } =
+    settings;
 
   return (
     <>
@@ -33,12 +37,18 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
         initialValues={{
           name: name ?? "",
           theme,
+          featuredProductId: featuredProductId ?? "",
           supportPhone: supportPhone ?? "",
           supportEmail: supportEmail ?? "",
           terms: terms ?? "",
         }}
         savedLogoUrl={logoImageId ? imageUrl(logoImageId) : undefined}
         defaultName={DEFAULT_STORE_NAME}
+        products={products.map(({ id, name, variants }) => {
+          const { imageId, variant } = summarizeVariants(variants);
+          const problem = !imageId ? "אין תמונה" : variant?.outOfStock && "אזל מהמלאי";
+          return { id, label: problem ? `${name} (${problem})` : name };
+        })}
       />
     </>
   );
