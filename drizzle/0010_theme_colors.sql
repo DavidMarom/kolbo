@@ -1,0 +1,1 @@
+ALTER TABLE "store_settings" ADD COLUMN "theme_colors" jsonb DEFAULT '{}'::jsonb NOT NULL;

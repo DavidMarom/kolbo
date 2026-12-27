@@ -530,6 +530,43 @@
   padding: 0.75rem;
   border: 1px solid #71717a;
   border-radius: 0.5rem;
+}
+
+.theme > label {
+  display: grid;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.themeColors {
+  display: grid;
+  gap: 0.5rem;
+  align-self: end;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid #d4d4d8;
+}
+
+.themeColors label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.themeColors input {
+  flex: none;
+  inline-size: 2.75rem;
+  block-size: 2rem;
+  padding: 0.125rem;
+  background: #fff;
+  border: 1px solid #71717a;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.themeColors button {
+  font: inherit;
+  font-size: 0.9375rem;
   cursor: pointer;
 }
 

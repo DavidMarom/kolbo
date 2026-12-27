@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
-import { check, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
-import { DEFAULT_THEME, themes } from "../../store/themes";
+import { check, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { DEFAULT_THEME, themes, type ThemeColors } from "../../store/themes";
 import { products } from "./catalog";
 import { images } from "./images";
 
@@ -13,6 +13,8 @@ export const storeSettings = pgTable(
     name: text(),
     logoImageId: uuid().references(() => images.id, { onDelete: "set null" }),
     theme: text({ enum: themes }).notNull().default(DEFAULT_THEME),
+    /** The colors that the Merchant changed, of every Theme and not only the chosen one. */
+    themeColors: jsonb().$type<ThemeColors>().notNull().default({}),
     /** The Featured Product. Null means the newest one. */
     featuredProductId: uuid().references(() => products.id, { onDelete: "set null" }),
     /** Customer service, as the Merchant typed them. The footer shows each one that is set. */

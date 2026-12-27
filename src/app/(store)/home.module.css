@@ -2,7 +2,20 @@
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: var(--hero);
+  color: var(--on-secondary);
+  background: var(--secondary);
+}
+
+/* The Merchant chooses the color behind them, so what's on it has to follow. */
+.hero,
+.deal {
+  --muted: var(--muted-on-secondary);
+  --danger: var(--danger-on-secondary);
+}
+
+.hero .heroLink:focus-visible,
+.deal a:focus-visible {
+  outline-color: var(--on-secondary);
 }
 
 /* A photo fills the square. */
@@ -15,7 +28,7 @@
 
 .heroImage img {
   object-fit: cover;
-  mix-blend-mode: var(--image-blend);
+  mix-blend-mode: var(--own-hero-blend, var(--image-blend));
 }
 
 .heroText {
@@ -167,15 +180,16 @@
 
 /* The muted color is too weak on pink. */
 [data-theme="colorful"] .heroText del {
-  color: var(--ink);
+  color: var(--on-secondary);
 }
 
 [data-theme="colorful"] .heroLink {
   grid-area: link;
   align-self: start;
   margin: 0 0 2.5rem;
-  background: var(--ink);
-  border-color: var(--ink);
+  --on-primary: var(--own-on-primary, var(--paper));
+  background: var(--own-primary, var(--ink));
+  border-color: var(--own-primary, var(--ink));
 }
 
 [data-theme="colorful"] .heroImage {
@@ -227,21 +241,22 @@
 }
 
 .tiles a:nth-child(4n + 1) {
-  color: #fff;
-  background: #e5123f;
+  color: var(--own-tile-text, #fff);
+  background: var(--own-secondary-tint, #e5123f);
 }
 
 .tiles a:nth-child(4n + 2) {
-  background: #ffe066;
+  color: var(--own-on-secondary, var(--ink));
+  background: var(--accent);
 }
 
 .tiles a:nth-child(4n + 3) {
-  color: #fff;
-  background: #2b2be0;
+  color: var(--on-primary);
+  background: var(--primary);
 }
 
 .tiles a:nth-child(4n) {
-  background: #c9ecff;
+  background: var(--own-primary-tint, #c9ecff);
 }
 
 .tileImage {
@@ -280,7 +295,8 @@
   gap: 1.25rem;
   min-inline-size: 0;
   padding: 0.75rem 1.5rem;
-  background: var(--hero);
+  color: var(--on-secondary);
+  background: var(--secondary);
 }
 
 .dealImage {

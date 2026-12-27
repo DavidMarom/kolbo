@@ -1,16 +1,41 @@
 import { isUuid } from "@/db/uuid";
-import { isTheme, type Theme } from "./themes";
+import {
+  colorRoles,
+  defaultColors,
+  isColor,
+  isTheme,
+  themes,
+  type ColorRole,
+  type Theme,
+  type ThemeColors,
+} from "./themes";
 
-const fields = ["name", "theme", "featuredProductId", "supportPhone", "supportEmail", "terms"] as const;
+type ColorField = `${Theme}-${ColorRole}`;
+
+/** The form field of one color of one Theme. */
+export function colorField(theme: Theme, role: ColorRole): ColorField {
+  return `${theme}-${role}`;
+}
+
+const fields = [
+  "name",
+  "theme",
+  ...themes.flatMap((theme) => colorRoles.map((role) => colorField(theme, role))),
+  "featuredProductId",
+  "supportPhone",
+  "supportEmail",
+  "terms",
+] as const;
 
 type SettingsField = (typeof fields)[number];
 export type SettingsFormValues = Record<SettingsField, string>;
-export type SettingsFormErrors = Partial<Record<SettingsField | "logo", string>>;
+export type SettingsFormErrors = Partial<Record<SettingsField | "logo" | "colors", string>>;
 
 /** What the Merchant left empty is null. */
 export type SettingsInput = {
   name: string | null;
   theme: Theme;
+  themeColors: ThemeColors;
   /** Null for the newest Product. */
   featuredProductId: string | null;
   supportPhone: string | null;
@@ -27,6 +52,33 @@ export function readSettingsForm(formData: FormData): SettingsFormValues {
     return typeof value === "string" ? value.replaceAll("\r\n", "\n").trim() : "";
   };
   return Object.fromEntries(fields.map((field) => [field, text(field)])) as SettingsFormValues;
+}
+
+/** The colors as the form shows them, with the Theme's own where the Merchant changed nothing. */
+export function colorValues(themeColors: ThemeColors): Record<ColorField, string> {
+  return Object.fromEntries(
+    themes.flatMap((theme) =>
+      colorRoles.map((role) => [
+        colorField(theme, role),
+        themeColors[theme]?.[role] ?? defaultColors[theme][role],
+      ]),
+    ),
+  ) as Record<ColorField, string>;
+}
+
+/** Keeps only the colors that differ from the Theme's own. Undefined if one isn't a color. */
+function parseColors(values: SettingsFormValues): ThemeColors | undefined {
+  const themeColors: ThemeColors = {};
+  for (const theme of themes) {
+    for (const role of colorRoles) {
+      const color = values[colorField(theme, role)].toLowerCase();
+      if (!isColor(color)) return undefined;
+      if (color !== defaultColors[theme][role]) {
+        themeColors[theme] = { ...themeColors[theme], [role]: color };
+      }
+    }
+  }
+  return themeColors;
 }
 
 /** Also takes the short numbers that businesses have, such as *1234 and 1-800-123-456. */
@@ -55,12 +107,15 @@ export function parseSettings(
   if (terms.length > MAX_TERMS_LENGTH) {
     errors.terms = `תנאי השימוש יכולים להכיל עד ${MAX_TERMS_LENGTH.toLocaleString("he-IL")} תווים.`;
   }
+  const themeColors = parseColors(values);
+  if (!themeColors) errors.colors = "יש לבחור צבע ראשי וצבע משני לכל ערכת עיצוב.";
   if (!isTheme(theme)) return { errors: { ...errors, theme: "יש לבחור ערכת עיצוב." } };
-  if (Object.keys(errors).length > 0) return { errors };
+  if (!themeColors || Object.keys(errors).length > 0) return { errors };
   return {
     input: {
       name: name || null,
       theme,
+      themeColors,
       featuredProductId: isUuid(featuredProductId) ? featuredProductId : null,
       supportPhone: supportPhone || null,
       supportEmail: supportEmail || null,

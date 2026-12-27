@@ -4,6 +4,7 @@ import { imageUrl } from "@/catalog/images";
 import { listProducts } from "@/catalog/products";
 import { summarizeVariants } from "@/catalog/summary";
 import { DEFAULT_STORE_NAME, findStoreSettings } from "@/store/settings";
+import { colorValues } from "@/store/settings-input";
 import styles from "../../admin.module.css";
 import { saveSettings } from "./actions";
 import { SettingsForm } from "./settings-form";
@@ -17,8 +18,16 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
     findStoreSettings(),
     listProducts(),
   ]);
-  const { name, logoImageId, theme, featuredProductId, supportPhone, supportEmail, terms } =
-    settings;
+  const {
+    name,
+    logoImageId,
+    theme,
+    themeColors,
+    featuredProductId,
+    supportPhone,
+    supportEmail,
+    terms,
+  } = settings;
 
   return (
     <>
@@ -37,6 +46,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
         initialValues={{
           name: name ?? "",
           theme,
+          ...colorValues(themeColors),
           featuredProductId: featuredProductId ?? "",
           supportPhone: supportPhone ?? "",
           supportEmail: supportEmail ?? "",

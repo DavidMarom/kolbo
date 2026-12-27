@@ -3,12 +3,14 @@ import { createProduct, deleteProduct } from "@/catalog/products";
 import { getDb } from "@/db";
 import { images, storeSettings } from "@/db/schema";
 import { findStoreSettings, updateStoreSettings } from "@/store/settings";
-import { parseSettings, readSettingsForm } from "@/store/settings-input";
+import { colorValues, parseSettings, readSettingsForm } from "@/store/settings-input";
+import { colorVariables, defaultColors, textOn } from "@/store/themes";
 import { expectViolation, resetDb } from "./db";
 
 const empty = {
   name: null,
   theme: "quiet",
+  themeColors: {},
   featuredProductId: null,
   supportPhone: null,
   supportEmail: null,
@@ -17,6 +19,7 @@ const empty = {
 const emptyForm = {
   name: "",
   theme: "quiet",
+  ...colorValues({}),
   featuredProductId: "",
   supportPhone: "",
   supportEmail: "",
@@ -43,6 +46,19 @@ describe("parseSettings", () => {
     });
   });
 
+  it("keeps only the colors that differ from the Theme's own", () => {
+    const values = { ...emptyForm, "catalog-primary": "#AA0000", "quiet-secondary": "#00ff00" };
+    const themeColors = { quiet: { secondary: "#00ff00" }, catalog: { primary: "#aa0000" } };
+    expect(parseSettings(values).input).toEqual({ ...empty, themeColors });
+    expect(parseSettings({ ...emptyForm, ...colorValues(themeColors) }).input).toEqual({
+      ...empty,
+      themeColors,
+    });
+    for (const color of ["", "red", "#fff", "#ffffff;"]) {
+      expect(parseSettings({ ...emptyForm, "quiet-primary": color }).errors).toHaveProperty("colors");
+    }
+  });
+
   it("takes the phone numbers a business can have, and refuses what isn't one", () => {
     for (const supportPhone of ["03-1234567", "+972 50 123 4567", "*1234", "1-800-123-456"]) {
       expect(parseSettings({ ...emptyForm, supportPhone }).input).toEqual({ ...empty, supportPhone });
@@ -64,6 +80,27 @@ describe("parseSettings", () => {
     const formData = new FormData();
     formData.set("terms", " כללי\r\n\r\nמשלוחים ");
     expect(readSettingsForm(formData).terms).toBe("כללי\n\nמשלוחים");
+  });
+});
+
+describe("the colors of a Theme", () => {
+  it("get text that can be read on them", () => {
+    expect(textOn("#ffffff")).toBe("#000000");
+    expect(textOn("#ffe066")).toBe("#000000");
+    expect(textOn("#767676")).toBe("#ffffff"); // The lightest gray that white can be read on.
+    expect(textOn("#777777")).toBe("#000000");
+    for (const { primary } of Object.values(defaultColors)) expect(textOn(primary)).toBe("#ffffff");
+  });
+
+  it("change only the Theme they were chosen for", () => {
+    const themeColors = { quiet: { primary: "#ffe066" } };
+    expect(colorVariables("quiet", themeColors)).toMatchObject({
+      "--primary": "#ffe066",
+      "--on-primary": "#000000",
+      "--primary-line": "#000000",
+      "--secondary": defaultColors.quiet.secondary,
+    });
+    expect(colorVariables("catalog", themeColors)).toEqual(colorVariables("catalog", {}));
   });
 });
 
@@ -127,6 +164,17 @@ describe("the settings of the Store", () => {
       getDb().update(storeSettings).set({ theme: "neon" as "quiet" }),
       "store_settings_theme_valid",
     );
+  });
+
+  it("keep the colors of every Theme", async () => {
+    const input = {
+      ...empty,
+      themeColors: { quiet: { primary: "#aa0000" }, catalog: { secondary: "#00ff00" } },
+    };
+    await updateStoreSettings(input);
+    expect(await findStoreSettings()).toEqual({ ...input, logoImageId: null });
+    await updateStoreSettings(empty);
+    expect((await findStoreSettings()).themeColors).toEqual({});
   });
 
   it("keep the terms and the customer service details", async () => {

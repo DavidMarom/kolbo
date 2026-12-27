@@ -3,21 +3,25 @@
  * later the Theme Settings, can change the look in one place. These are the values of the quiet
  * Theme, and the other Themes replace them below. Where a Theme also has another layout, its rules are
  * at the end of each module, under [data-theme].
+ *
+ * The Merchant can change two colors of each Theme, so those come from src/store/themes.ts, as
+ * --primary and --secondary. When one was changed, the --own variables replace the Theme's other
+ * strong colors, so that they don't clash.
  */
 .store {
   --ink: #2b1a2e;
   --muted: #6d6170;
   --paper: #fff;
   --tint: #f2eff2;
-  --hero: #dfe4ee;
   --line: #d9d2da;
   --control-line: #857988;
   --danger: #b3261e;
   --notice: #f6edd8;
   --header: var(--paper);
   --on-header: var(--ink);
-  --footer: var(--ink);
-  --button: var(--ink);
+  --on-secondary: var(--own-on-secondary, var(--ink));
+  --muted-on-secondary: var(--own-on-secondary, var(--muted));
+  --danger-on-secondary: var(--own-on-secondary, var(--danger));
   --chosen: var(--paper);
   --on-chosen: var(--ink);
   --chosen-line: var(--ink);
@@ -49,15 +53,13 @@
   --ink: #1b1464;
   --muted: #5b568a;
   --tint: #f1eeff;
-  --hero: #ffb3cf;
   --line: #d9d5ee;
   --control-line: var(--ink);
   --danger: #d10f38;
   --notice: #ffe066;
-  --header: #2b2be0;
-  --on-header: #fff;
-  --footer: #2b2be0;
-  --button: #2b2be0;
+  --header: var(--primary);
+  --on-header: var(--on-primary);
+  --accent: var(--own-accent, #ffe066);
   --chosen: var(--ink);
   --on-chosen: #fff;
   --image-blend: normal;
@@ -77,16 +79,13 @@
   --ink: #17211f;
   --muted: #56605e;
   --tint: #eff4f3;
-  --hero: #fbe3a4;
   --line: #d5dbd9;
   --control-line: #6b7674;
   --notice: #fbe3a4;
-  --header: #0c4a4e;
-  --on-header: #fff;
-  --footer: #0c4a4e;
-  --button: #0c4a4e;
-  --chosen: #d8ecea;
-  --chosen-line: #0c4a4e;
+  --header: var(--primary);
+  --on-header: var(--on-primary);
+  --chosen: var(--own-primary-tint, #d8ecea);
+  --chosen-line: var(--primary-line);
   --image-blend: normal;
   --body-font: "IBM Plex Sans Hebrew", Arial, sans-serif;
   --title-font: var(--body-font);
@@ -192,12 +191,12 @@
 }
 
 .footer {
-  color: var(--paper);
-  background: var(--footer);
+  color: var(--on-primary);
+  background: var(--primary);
 }
 
 .footer :focus-visible {
-  outline-color: var(--paper);
+  outline-color: var(--on-primary);
 }
 
 .footer > div {
@@ -245,19 +244,19 @@
   justify-content: center;
   min-block-size: 3.25rem;
   padding-inline: 2rem;
-  color: var(--paper);
+  color: var(--on-primary);
   font: inherit;
   font-weight: var(--button-weight);
   font-size: 1.125rem;
   text-decoration: none;
-  background: var(--button);
-  border: 1px solid var(--button);
+  background: var(--primary);
+  border: 1px solid var(--primary-line);
   border-radius: var(--button-radius);
   cursor: pointer;
 }
 
 .store a.primary {
-  color: var(--paper);
+  color: var(--on-primary);
 }
 
 .primary:hover {
@@ -307,9 +306,9 @@
 
 [data-theme="colorful"] .header .cart {
   padding-inline: 1rem;
-  color: var(--ink);
+  color: var(--own-on-secondary, var(--ink));
   font-weight: 700;
-  background: #ffe066;
+  background: var(--accent);
   border-radius: 99px;
 }
 

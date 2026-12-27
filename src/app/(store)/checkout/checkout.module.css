@@ -57,7 +57,7 @@
 
 .method input {
   flex: none;
-  accent-color: var(--button);
+  accent-color: var(--primary-line);
   inline-size: 1.25rem;
   block-size: 1.25rem;
   margin: 0;
