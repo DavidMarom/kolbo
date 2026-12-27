@@ -61,6 +61,7 @@ test("a Merchant sets the Store's name and logo, and removes them", async ({ pag
 
     // The pencil shows on hover, and closing the dialog changes nothing.
     const pencil = editLogo.locator("span");
+    await page.mouse.move(0, 0); // The click on save can leave the mouse over the logo.
     await expect(pencil).toHaveCSS("opacity", "0");
     await editLogo.hover();
     await expect(pencil).toHaveCSS("opacity", "1");
