@@ -6,7 +6,7 @@ import { imageUrl } from "@/catalog/images";
 import { priceToInput } from "@/catalog/price";
 import { findProduct } from "@/catalog/products";
 import { stockToInput } from "@/catalog/stock-input";
-import { variantName } from "@/catalog/variants";
+import { productImages, variantName } from "@/catalog/variants";
 import styles from "../../../../admin.module.css";
 import { saveVariants } from "../../actions";
 import { VariantsForm } from "./variants-form";
@@ -39,6 +39,12 @@ export default async function VariantsPage({
       {(options || image) && (
         <p role="status" className={styles.notice}>
           {options ? "האפשרויות נשמרו. עכשיו אפשר לעדכן מחיר, תמונה וכמות." : "התמונה נשמרה."}
+        </p>
+      )}
+      {productImages(product).length > 1 && (
+        <p className={styles.hint}>
+          את התמונה הראשית של המוצר בוחרים{" "}
+          <Link href={`/admin/products/${product.id}#main-image`}>בעמוד עריכת המוצר</Link>.
         </p>
       )}
       <VariantsForm

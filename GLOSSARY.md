@@ -44,6 +44,10 @@ _Avoid_: item, SKU, listing
 One purchasable version of a Product: one combination of its option values (for example, size M in red), with its own price and optional image. A Product with no options has exactly one default Variant. Customers always buy Variants, never Products.
 _Avoid_: SKU, option, model
 
+**Main Image**:
+The image that stands for a Product with several images (תמונה ראשית), in lists and when its page opens. It is always the image of one of its Variants: the one that the Merchant chooses, or the first.
+_Avoid_: cover, primary image, thumbnail
+
 **Option**:
 Something a Product comes in several of, such as size or color, with its list of values. The Merchant defines the Options of each Product, and every combination of their values is a Variant.
 _Avoid_: attribute, property

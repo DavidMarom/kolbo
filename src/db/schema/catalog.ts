@@ -21,10 +21,15 @@ export const products = pgTable(
     name: text().notNull(),
     slug: text().notNull().unique(),
     description: text().notNull().default(""),
+    /** The Main Image: one of the images of its Variants. Null means the first one. */
+    mainImageId: uuid().references(() => images.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [check("products_slug_not_empty", sql`${t.slug} <> ''`)],
+  (t) => [
+    index("products_main_image_id_idx").on(t.mainImageId),
+    check("products_slug_not_empty", sql`${t.slug} <> ''`),
+  ],
 );
 
 export const categories = pgTable(

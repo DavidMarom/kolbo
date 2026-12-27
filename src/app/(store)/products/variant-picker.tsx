@@ -21,16 +21,23 @@ type Props = {
   productName: string;
   options: { id: string; name: string; values: { id: string; value: string }[] }[];
   variants: PickerVariant[];
+  /** Undefined if the Merchant didn't choose a Main Image. */
+  mainImageUrl: string | undefined;
   /** What comes after the choice, such as the description. */
   children: ReactNode;
 };
 
 /** A Product: the image and price of one Variant, and a way to choose another and add it to the Cart. */
-export function VariantPicker({ productName, options, variants, children }: Props) {
+export function VariantPicker(props: Props) {
+  const { productName, options, variants, mainImageUrl, children } = props;
   const groupName = useId();
-  const [selected, setSelected] = useState(
-    () => (variants.find(({ outOfStock }) => !outOfStock) ?? variants[0])?.valueIds ?? [],
-  );
+  // Starts with the Main Image, unless what it shows can't be bought and something else can.
+  const [selected, setSelected] = useState(() => {
+    const available = variants.filter(({ outOfStock }) => !outOfStock);
+    const candidates = available.length > 0 ? available : variants;
+    const main = candidates.find(({ imageUrl }) => imageUrl && imageUrl === mainImageUrl);
+    return (main ?? candidates[0])?.valueIds ?? [];
+  });
   /** The Variant that has this value, and the selected values of the other options. */
   const withValue = (option: Props["options"][number], valueId: string) => {
     const own = new Set(option.values.map(({ id }) => id));
@@ -40,7 +47,8 @@ export function VariantPicker({ productName, options, variants, children }: Prop
   const variant = variants.find(({ valueIds }) => selected.every((id) => valueIds.includes(id)));
   if (!variant) return null;
   // Better the Product in another color than no picture at all.
-  const imageUrl = variant.imageUrl ?? variants.find(({ imageUrl }) => imageUrl)?.imageUrl;
+  const imageUrl =
+    variant.imageUrl ?? mainImageUrl ?? variants.find(({ imageUrl }) => imageUrl)?.imageUrl;
 
   return (
     <div className={styles.product}>

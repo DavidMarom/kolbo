@@ -54,8 +54,8 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
             </tr>
           </thead>
           <tbody>
-            {products.map(({ id, name, slug, variants, productCategories }) => {
-              const { variant, from, imageId } = summarizeVariants(variants);
+            {products.map(({ id, name, slug, variants, mainImageId, productCategories }) => {
+              const { variant, from, imageId } = summarizeVariants(variants, mainImageId);
               const outOfStock = variants.filter((variant) => variant.outOfStock).length;
               return (
                 <tr key={id}>

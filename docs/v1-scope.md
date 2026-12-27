@@ -20,6 +20,7 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 
 - A **Product** is a physical item. Its option values (for example Size × Color) produce one **Variant** per combination. A Product with no options has one default Variant.
 - Each Variant has its own price (VAT included), an optional **Compare-at Price**, an optional image and an optional **Stock** (decided 2026-12-26). A Stock of 0 is **Out of Stock**, and an empty one is sold with no limit.
+- When a Product's Variants have more than one image, the Merchant chooses the **Main Image** in the Product form (decided 2026-12-27). It shows on the homepage, in lists and for a Variant that has no image. The Product's page opens on a Variant that has it, unless all of those are Out of Stock and another can be bought. With no choice, it is the first image.
 - The Product form offers color and size, each of them optional, with a Stock for every combination. A Product with neither has one Stock. Other options are added on the options page.
 - Stock goes down when an Order is Paid, not when it's made, so an unpaid Order holds nothing back. If two Customers pay for the last one, both Orders are Paid, the Stock stops at 0, and the Order shows the Merchant how many are missing.
 - Stock that the Merchant didn't change in a form isn't saved with it, so a sale made meanwhile isn't undone.

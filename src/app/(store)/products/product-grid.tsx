@@ -15,8 +15,8 @@ type Props = {
 export function ProductGrid({ products, heading: Heading = "h2" }: Props) {
   return (
     <ul className={styles.grid}>
-      {products.map(({ id, name, slug, variants }) => {
-        const { variant, from, imageId } = summarizeVariants(variants);
+      {products.map(({ id, name, slug, variants, mainImageId }) => {
+        const { variant, from, imageId } = summarizeVariants(variants, mainImageId);
         return (
           <li key={id} className={styles.card}>
             <div className={styles.cardImage}>

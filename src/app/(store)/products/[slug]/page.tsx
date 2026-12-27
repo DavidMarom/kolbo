@@ -23,7 +23,8 @@ export async function generateMetadata({
 }
 
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
-  const { name, description, variants, options, productCategories } = await getProduct(params);
+  const { name, description, variants, mainImageId, options, productCategories } =
+    await getProduct(params);
   return (
     <main>
       <VariantPicker
@@ -33,6 +34,7 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           name,
           values: values.map(({ id, value }) => ({ id, value })),
         }))}
+        mainImageUrl={mainImageId ? imageUrl(mainImageId) : undefined}
         variants={variants.map(
           ({ id, price, compareAtPrice, stock, outOfStock, imageId, optionValues }) => ({
             id,

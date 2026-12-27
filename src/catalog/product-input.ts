@@ -14,6 +14,8 @@ export type ProductFormValues = {
   categoryIds: string[];
   /** The default Variant. Null for a Product with options, which has its own Variants form. */
   variant: VariantFormValues | null;
+  /** The id of the Main Image. Empty when the form doesn't offer a choice. */
+  mainImageId: string;
   /** The options and stocks as JSON. Null if the Merchant didn't change them. */
   stock: { options: string; stocks: string } | null;
 };
@@ -27,6 +29,8 @@ export type ProductInput = {
   slug: string | undefined;
   categoryIds: string[];
   variant: VariantInput | null;
+  /** Undefined to keep the Main Image as it is. */
+  mainImageId?: string;
   /** Undefined to keep the options and stocks as they are. */
   stock?: StockInput;
 };
@@ -47,6 +51,7 @@ export function readProductForm(formData: FormData): ProductFormValues {
           compareAtPrice: text("compareAtPrice"),
         }
       : null,
+    mainImageId: text("mainImageId"),
     stock: formData.has("options") ? { options: text("options"), stocks: text("stocks") } : null,
   };
 }
@@ -78,6 +83,7 @@ export function parseProduct(
       slug,
       categoryIds,
       variant: variant?.input ?? null,
+      mainImageId: values.mainImageId || undefined,
       stock: stock?.input,
     },
   };
