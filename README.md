@@ -2,7 +2,7 @@
 
 An open-source, Hebrew-only, self-hosted e-commerce platform. One deployment runs one Store, which the Merchant manages through the Admin Panel.
 
-Kolbo is at an early stage. So far a Merchant can sign in to the Admin Panel and add, edit and delete Products, give them options such as size and color, and set a price, an image and a stock for each Variant. Products are grouped into Categories, and all of it appears in the storefront, where Customers can collect Variants in a Cart. The homepage features the newest Product, or one that the Merchant chooses, and leads to the Categories. The Merchant can set the Store's name and logo. Images are kept in Postgres, so a database backup includes them. The Merchant sets up Shipping Methods, and a Customer goes on from the Cart to fill in their details, choose one and see a summary. They pay on Tranzila's hosted page, once the Store Operator [connects Tranzila](#connect-tranzila). The Merchant sees every Order and its details in the Admin Panel, and one that stays unpaid for 24 hours is cancelled. See [docs/v1-scope.md](docs/v1-scope.md) for what v1 will include.
+Kolbo is at an early stage. So far a Merchant can sign in to the Admin Panel and add, edit and delete Products, give them options such as size and color, and set a price, an image and a stock for each Variant. Products are grouped into Categories, and all of it appears in the storefront, where Customers can collect Variants in a Cart. The homepage features the newest Product, or one that the Merchant chooses, and leads to the Categories. The Merchant can set the Store's name and logo. Images are kept in Postgres, so a database backup includes them. The Merchant can also [download a Backup](#back-up-and-move-a-store) of the whole Store. The Merchant sets up Shipping Methods, and a Customer goes on from the Cart to fill in their details, choose one and see a summary. They pay on Tranzila's hosted page, once the Store Operator [connects Tranzila](#connect-tranzila). The Merchant sees every Order and its details in the Admin Panel, and one that stays unpaid for 24 hours is cancelled. See [docs/v1-scope.md](docs/v1-scope.md) for what v1 will include.
 
 ## Run it with Docker
 
@@ -63,6 +63,17 @@ Customers pay by card on [Tranzila](https://www.tranzila.com)'s hosted page, whi
 There is no address to set up at Tranzila, because Kolbo sends its own with each payment. If the terminal has the token module, Kolbo also locks the amount before the Customer pays (Tranzila calls it Handshake, and it may need turning on in the terminal's iFrame settings).
 
 Tranzila tells the Store about a payment with a call from its server, so the Store needs a public address. On `localhost` the payment page opens, but the browser may block the way back from it, and the Order stays unpaid. Kolbo marks an Order as Paid only after it finds the transaction through Tranzila's API, with the Order's exact total. If it can't, the Order's page in the Admin Panel says so, with the transaction's number, and the reason is in the app's log.
+
+## Back up and move a Store
+
+In the Admin Panel, open גיבוי and download the file. It holds everything in the database, including images, Orders and settings. It isn't encrypted and it has Customers' personal details, so keep it somewhere safe.
+
+To move to another server:
+
+1. Install the same version of Kolbo there, or a newer one, and set its environment variables. The file doesn't hold them.
+2. Sign in, open גיבוי and upload the file before you add anything. A Store that already has Products, Categories, Shipping Methods or Orders refuses it.
+
+On Vercel, a download or an import that takes more than 5 minutes is cut off. A cut-off import changes nothing. For a Store that large, or for scheduled backups, use `pg_dump` or your database host's own backups.
 
 ## Configuration
 

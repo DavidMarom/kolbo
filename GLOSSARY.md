@@ -34,6 +34,14 @@ _Avoid_: tax mode, VAT setting
 The private area of a Store where the Merchant customizes its design and manages its products and pages.
 _Avoid_: dashboard, back office, admin page
 
+**Backup**:
+One file with everything a Store has: its catalog, images, Orders, payments and settings (גיבוי). It holds Customers' personal details. It doesn't hold the environment configuration.
+_Avoid_: dump, snapshot, export (that's the action)
+
+**Restore**:
+Filling a new Store with everything in a Backup (ייבוא). A Store that already has Products, Categories, Shipping Methods or Orders refuses it.
+_Avoid_: import (in code), sync, merge
+
 ## Catalog & content
 
 **Product**:
