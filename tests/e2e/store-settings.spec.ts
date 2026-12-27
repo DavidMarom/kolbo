@@ -229,3 +229,53 @@ test("a Merchant switches between the Themes", async ({ page }) => {
     }
   });
 });
+
+test("a Merchant changes the two colors of a Theme, and takes them back", async ({ page }) => {
+  const colors = (name: string) => page.getByRole("group", { name: `הצבעים של ערכת ${name}` });
+  const primary = (name: string) => colors(name).getByLabel("צבע ראשי");
+  const reset = (name: string) =>
+    colors(name).getByRole("button", { name: "שחזר לברירת מחדל" });
+  const save = page.getByRole("button", { name: "שמירת ההגדרות" });
+  const footer = page.getByRole("contentinfo");
+
+  await page.goto("/admin/sign-in");
+  await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "כניסה" }).click();
+  await page.getByRole("link", { name: "הגדרות" }).click();
+  await expect(primary("שקט")).toHaveValue("#2b1a2e");
+  await expect(reset("שקט")).toBeDisabled();
+
+  await test.step("a mistake in another field keeps the colors", async () => {
+    await primary("שקט").fill("#ffe066");
+    await primary("קטלוג").fill("#aa0000");
+    await page.getByLabel("שם החנות").fill("א".repeat(61));
+    await save.click();
+    await expect(page.getByText("עד 60 תווים")).toBeVisible();
+    await expect(primary("שקט")).toHaveValue("#ffe066");
+    await expect(primary("קטלוג")).toHaveValue("#aa0000");
+    await page.getByLabel("שם החנות").fill("");
+  });
+
+  await test.step("the storefront shows the color, with text that can be read on it", async () => {
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("נשמרו");
+    await expect(primary("קטלוג")).toHaveValue("#aa0000");
+    await page.goto("/");
+    await expect(footer).toHaveCSS("background-color", "rgb(255, 224, 102)");
+    await expect(footer).toHaveCSS("color", "rgb(0, 0, 0)");
+  });
+
+  await test.step("the Theme's own colors can come back", async () => {
+    await page.goto("/admin/settings");
+    await expect(reset("צבעוני")).toBeDisabled();
+    await reset("שקט").click();
+    await expect(primary("שקט")).toHaveValue("#2b1a2e");
+    await reset("קטלוג").click();
+    await expect(reset("קטלוג")).toBeDisabled();
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("נשמרו");
+    await page.goto("/");
+    await expect(footer).toHaveCSS("background-color", "rgb(43, 26, 46)");
+  });
+});

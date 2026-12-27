@@ -64,7 +64,7 @@ export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName,
         error={errors?.logo}
       />
       {/* The key applies the choice again after React clears the form. */}
-      <ThemeField key={values.theme} theme={values.theme} error={errors?.theme} />
+      <ThemeField key={values.theme} values={values} error={errors?.theme ?? errors?.colors} />
       <Field
         label="המוצר בתמונה הגדולה בעמוד הבית"
         hint="אם למוצר שנבחר אין תמונה או שהוא אזל מהמלאי, יופיע במקומו המוצר האחרון שעלה ואפשר לקנות. בערכת העיצוב ״קטלוג״ אין תמונה גדולה."

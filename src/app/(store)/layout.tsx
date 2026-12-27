@@ -10,6 +10,7 @@ import Link from "next/link";
 import { getCart } from "@/cart/cookie";
 import { imageUrl } from "@/catalog/images";
 import { getStore } from "@/store/settings";
+import { colorVariables } from "@/store/themes";
 import { NavLink } from "./nav-link";
 import { getCategories } from "./products/category-nav";
 import styles from "./store.module.css";
@@ -26,9 +27,9 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
     getCategories(),
     getStore(),
   ]);
-  const { name, logoImageId, theme, supportPhone, supportEmail, terms } = store;
+  const { name, logoImageId, theme, themeColors, supportPhone, supportEmail, terms } = store;
   return (
-    <div className={styles.store} data-theme={theme}>
+    <div className={styles.store} data-theme={theme} style={colorVariables(theme, themeColors)}>
       <header className={styles.header}>
         <Link href="/" className={styles.name}>
           {logoImageId ? (

@@ -272,24 +272,24 @@
 }
 
 [data-theme="colorful"] :is(.cardImage, .productImage) {
-  background: #ffe066;
+  background: var(--accent);
   border-radius: var(--box-radius);
 }
 
 [data-theme="colorful"] .card:nth-child(4n + 2) .cardImage {
-  background: #d9d0ff;
+  background: var(--own-primary-tint, #d9d0ff);
 }
 
 [data-theme="colorful"] .card:nth-child(4n + 3) .cardImage {
-  background: #ffd0dc;
+  background: var(--own-secondary-tint, #ffd0dc);
 }
 
 [data-theme="colorful"] .card:nth-child(4n) .cardImage {
-  background: #c9ecff;
+  background: var(--own-primary-tint, #c9ecff);
 }
 
 [data-theme="colorful"] .productImage {
-  background: var(--hero);
+  background: var(--secondary);
 }
 
 [data-theme="colorful"] :is(.cardImage, .productImage) img {
@@ -368,9 +368,9 @@
 }
 
 [data-theme="catalog"] .categoryNav [aria-current] {
-  color: #fff;
+  color: var(--on-primary);
   font-weight: 600;
-  background: var(--button);
+  background: var(--primary);
 }
 
 /* Each Product draws its own border, over its neighbor's, so a row that isn't full looks right. */
@@ -519,7 +519,7 @@
     font-weight: 700;
     text-decoration: none;
     background: none;
-    box-shadow: inset 0 -4px 0 var(--button);
+    box-shadow: inset 0 -4px 0 var(--primary-line);
   }
 }
 
