@@ -57,6 +57,13 @@
       "when": 1798295392816,
       "tag": "0007_store_support_terms",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798351904530,
+      "tag": "0008_featured_product",
+      "breakpoints": true
     }
   ]
 }

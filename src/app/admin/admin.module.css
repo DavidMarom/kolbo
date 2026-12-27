@@ -73,12 +73,18 @@
 }
 
 .field input,
+.field select,
 .field textarea {
   inline-size: 100%;
   padding: 0.5rem 0.75rem;
   font: inherit;
   border: 1px solid #71717a;
   border-radius: 0.375rem;
+}
+
+/* Browsers paint it gray, like a button. */
+.field select {
+  background: #fff;
 }
 
 /* Prices and email addresses are typed left to right, but still line up with the Hebrew labels. */

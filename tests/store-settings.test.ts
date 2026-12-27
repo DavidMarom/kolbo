@@ -9,11 +9,19 @@ import { expectViolation, resetDb } from "./db";
 const empty = {
   name: null,
   theme: "quiet",
+  featuredProductId: null,
   supportPhone: null,
   supportEmail: null,
   terms: null,
 } as const;
-const emptyForm = { name: "", theme: "quiet", supportPhone: "", supportEmail: "", terms: "" };
+const emptyForm = {
+  name: "",
+  theme: "quiet",
+  featuredProductId: "",
+  supportPhone: "",
+  supportEmail: "",
+  terms: "",
+};
 const logo = { contentType: "image/png", data: Buffer.from("logo") };
 
 describe("parseSettings", () => {
@@ -132,6 +140,29 @@ describe("the settings of the Store", () => {
     expect(await findStoreSettings()).toEqual({ ...input, logoImageId: null });
     await updateStoreSettings(empty);
     expect(await findStoreSettings()).toEqual({ ...empty, logoImageId: null });
+  });
+
+  it("keep the Featured Product until it is deleted", async () => {
+    const product = await createProduct({
+      name: "ספל",
+      description: "",
+      slug: undefined,
+      categoryIds: [],
+      variant: { price: 100, compareAtPrice: null },
+    });
+    const featuredProductId = product!.id;
+    expect(parseSettings({ ...emptyForm, featuredProductId }).input).toEqual({
+      ...empty,
+      featuredProductId,
+    });
+    await updateStoreSettings({ ...empty, featuredProductId });
+    expect((await findStoreSettings()).featuredProductId).toBe(featuredProductId);
+    await deleteProduct(featuredProductId);
+    expect((await findStoreSettings()).featuredProductId).toBeNull();
+
+    // The form was still open when the Product was deleted.
+    await updateStoreSettings({ ...empty, name: "הבית", featuredProductId });
+    expect(await findStoreSettings()).toMatchObject({ name: "הבית", featuredProductId: null });
   });
 
   it("have one row at most", async () => {
