@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./config";
+import { pickImage } from "./pick-image";
 
 test("a Merchant sets the Store's name and logo, and removes them", async ({ page }) => {
   const header = page.getByRole("banner");
   const footer = page.getByRole("contentinfo");
   const save = page.getByRole("button", { name: "שמירת ההגדרות" });
   const saved = page.getByRole("status");
+  const editLogo = page.getByRole("button", { name: "עריכת הלוגו" });
 
   await test.step("without a name, the storefront says כלבו", async () => {
     await page.goto("/");
@@ -38,14 +40,36 @@ test("a Merchant sets the Store's name and logo, and removes them", async ({ pag
   await test.step("the logo takes the place of the name in the header", async () => {
     const png = await page.screenshot({ clip: { x: 0, y: 0, width: 600, height: 100 } });
     await page.goto("/admin/settings");
-    await page
-      .getByLabel("לוגו")
-      .setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: png });
-    await expect(page.getByRole("img", { name: "הלוגו" })).toBeVisible();
+    const dialog = page.getByRole("dialog", { name: "הלוגו של החנות" });
+    await page.getByRole("button", { name: "הוספת לוגו" }).click();
+    await expect(dialog.getByRole("button", { name: "הסרת התמונה" })).toHaveCount(0);
+    await pickImage(page, {
+      name: "logo.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("not an image"),
+    });
+    await expect(dialog.getByRole("alert")).toContainText("לא הצלחנו לקרוא את הקובץ");
+    await pickImage(page, { name: "logo.png", mimeType: "image/png", buffer: png });
+    await expect(dialog).toBeHidden();
+    await expect(editLogo.locator("img")).toHaveAttribute("src", /^blob:/);
+    await expect(page.getByText("אחרי השמירה")).toBeVisible();
     await save.click();
     await expect(saved).toContainText("נשמרו");
     await expect(page.getByLabel("שם החנות")).toHaveValue("הבית של דנה");
-    await expect(page.getByRole("img", { name: "הלוגו" })).toHaveAttribute("src", /^\/images\//);
+    await expect(editLogo.locator("img")).toHaveAttribute("src", /^\/images\//);
+    await expect(page.getByText("אחרי השמירה")).toBeHidden();
+
+    // The pencil shows on hover, and closing the dialog changes nothing.
+    const pencil = editLogo.locator("span");
+    await expect(pencil).toHaveCSS("opacity", "0");
+    await editLogo.hover();
+    await expect(pencil).toHaveCSS("opacity", "1");
+    await editLogo.click();
+    await expect(dialog.getByRole("img", { name: "הלוגו" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(editLogo).toBeFocused();
+    await expect(editLogo.locator("img")).toHaveAttribute("src", /^\/images\//);
 
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/");
@@ -60,7 +84,9 @@ test("a Merchant sets the Store's name and logo, and removes them", async ({ pag
   await test.step("both can be removed", async () => {
     await page.goto("/admin/settings");
     await page.getByLabel("שם החנות").fill("");
+    await editLogo.click();
     await page.getByRole("button", { name: "הסרת התמונה" }).click();
+    await expect(page.getByRole("button", { name: "הוספת לוגו" })).toBeVisible();
     await save.click();
     await expect(saved).toContainText("נשמרו");
     await page.goto("/");
@@ -149,10 +175,8 @@ test("a Merchant switches between the Themes", async ({ page }) => {
   await page.getByLabel("מחיר בשקלים").fill("80");
   await page.getByLabel("מחיר לפני הנחה").fill("100");
   const png = await page.screenshot({ clip: { x: 0, y: 0, width: 50, height: 50 } });
-  await page
-    .getByLabel("תמונה (לא חובה)")
-    .setInputFiles({ name: "vase.png", mimeType: "image/png", buffer: png });
-  await expect(page.getByRole("img", { name: "תמונת המוצר" })).toBeVisible();
+  await pickImage(page, { name: "vase.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByRole("button", { name: "עריכת התמונה" })).toBeVisible();
   await page.getByRole("button", { name: "שמירת המוצר" }).click();
   await expect(page.getByRole("status")).toBeVisible();
 

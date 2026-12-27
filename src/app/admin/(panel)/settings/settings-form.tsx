@@ -49,9 +49,13 @@ export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName,
         {(props) => <input {...props} name="name" defaultValue={values.name} />}
       </Field>
       <ImageField
-        label="לוגו (לא חובה)"
-        alt="הלוגו"
-        hint="יופיע בראש החנות במקום השם. כדאי להעלות לוגו בלי שוליים, על רקע לבן או שקוף."
+        texts={{
+          label: "לוגו (לא חובה)",
+          title: "הלוגו של החנות",
+          add: "הוספת לוגו",
+          edit: "עריכת הלוגו",
+          hint: "יופיע בראש החנות במקום השם. כדאי להעלות לוגו בלי שוליים, על רקע לבן או שקוף.",
+        }}
         savedUrl={savedLogoUrl}
         picked={logo}
         onPick={setLogo}
