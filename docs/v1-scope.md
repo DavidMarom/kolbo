@@ -16,6 +16,13 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - That Merchant signs in with the address and `ADMIN_PASSWORD`, which the Store Operator sets in env (decided 2026-12-26). It needs at least 12 characters, and until it is set nobody can sign in.
 - Any Merchant can invite more Merchants. All have equal rights, with no roles.
 
+## Backup
+
+- The Merchant can download a **Backup** of the whole Store as one file, and **Restore** it in a new Store on another server (decided 2026-12-27).
+- A Restore works only in a Store with no Products, Categories, Shipping Methods or Orders, so it never deletes them. It replaces the settings. It either succeeds as a whole or changes nothing.
+- A Backup from an older version of Kolbo can be restored, and one from a newer version is refused (ADR-0006).
+- The file isn't encrypted, and it holds Customers' personal details. The env variables aren't in it.
+
 ## Catalog
 
 - A **Product** is a physical item. Its option values (for example Size × Color) produce one **Variant** per combination. A Product with no options has one default Variant.
