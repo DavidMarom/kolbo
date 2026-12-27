@@ -76,7 +76,10 @@ export default async function HomePage() {
 type Products = Awaited<ReturnType<typeof listProducts>>;
 
 const summarize = (products: Products) =>
-  products.map((product) => ({ ...product, ...summarizeVariants(product.variants) }));
+  products.map((product) => ({
+    ...product,
+    ...summarizeVariants(product.variants, product.mainImageId),
+  }));
 
 function Hero({ product }: { product: ReturnType<typeof summarize>[number] }) {
   const { name, slug, imageId, variant, from } = product;

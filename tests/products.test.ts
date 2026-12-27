@@ -59,6 +59,7 @@ describe("parseProduct", () => {
     slug: "",
     categoryIds: [],
     variant: { price: "50", compareAtPrice: "" },
+    mainImageId: "",
     stock: null,
   };
   const variant = values.variant!;

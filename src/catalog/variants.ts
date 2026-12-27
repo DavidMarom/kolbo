@@ -3,6 +3,7 @@ import { getDb, type Transaction } from "@/db";
 import {
   productOptions,
   productOptionValues,
+  products,
   variantCombinationKey,
   variantOptionValues,
   variants,
@@ -258,6 +259,20 @@ export async function setVariantImage(
           ),
         ),
       );
+    // An image that takes the place of the Main Image everywhere is the main one from now on.
+    const [product] = await tx
+      .select({ mainImageId: products.mainImageId })
+      .from(products)
+      .where(eq(products.id, productId));
+    const hasMainImage = (variant: { imageId: string | null }) =>
+      product!.mainImageId !== null && variant.imageId === product!.mainImageId;
+    if (
+      imageId &&
+      targets.some(hasMainImage) &&
+      !all.some((variant) => hasMainImage(variant) && !targets.includes(variant))
+    ) {
+      await tx.update(products).set({ mainImageId: imageId }).where(eq(products.id, productId));
+    }
     await deleteUnusedImages(
       tx,
       targets.map(({ imageId }) => imageId),
@@ -275,6 +290,28 @@ export function variantOptions(
   return options.flatMap(({ name, values }) =>
     values.filter(({ id }) => ids.has(id)).map(({ value }) => ({ name, value })),
   );
+}
+
+/** The different images of a Product, each named by what its Variants have in common. */
+export function productImages(
+  product: Pick<ProductDetails, "options" | "variants">,
+): { id: string; name: string }[] {
+  const ids = new Set(product.variants.flatMap(({ imageId }) => imageId ?? []));
+  return [...ids].map((id) => {
+    const [first, ...others] = product.variants
+      .filter(({ imageId }) => imageId === id)
+      .map((variant) => variantOptions(product, variant));
+    const common = first!.filter(({ name, value }) =>
+      others.every((options) =>
+        options.some((option) => option.name === name && option.value === value),
+      ),
+    );
+    return {
+      id,
+      name:
+        common.length > 0 ? joinOptions(common) : `${joinOptions(first!)} ועוד ${others.length}`,
+    };
+  });
 }
 
 /** Joins option values to one name: "M / אדום". */

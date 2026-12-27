@@ -3,7 +3,13 @@ import { parseOptions, type OptionInput } from "@/catalog/option-input";
 import { createProduct, deleteProduct, findProduct, updateProduct } from "@/catalog/products";
 import { summarizeVariants } from "@/catalog/summary";
 import { readVariantsForm, writeVariantsForm } from "@/catalog/variant-input";
-import { saveOptions, setVariantImage, updateVariants, variantName } from "@/catalog/variants";
+import {
+  productImages,
+  saveOptions,
+  setVariantImage,
+  updateVariants,
+  variantName,
+} from "@/catalog/variants";
 import { getDb } from "@/db";
 import { images, variantOptionValues } from "@/db/schema";
 import { resetDb } from "./db";
@@ -90,6 +96,7 @@ test("a list shows the cheapest Variant that can be bought", () => {
     from: true,
     imageId: "image",
   });
+  expect(summarizeVariants([cheap, dear, variant], "main").imageId).toBe("main");
   expect(summarizeVariants([cheap, variant])).toMatchObject({ variant, from: false });
   expect(summarizeVariants([cheap])).toMatchObject({ variant: cheap, from: false });
 });
@@ -212,6 +219,43 @@ describe("a Product with options", () => {
     await saveOptions(id, [option("מידה", "S", "M"), option("צבע", "אדום", "כחול")]);
     return id;
   }
+
+  it("keeps the Main Image that the Merchant chose, also when it is replaced", async () => {
+    const id = await shirt();
+    const variants = await variantsOf(id);
+    const blue = (await findProduct(id))!.options[1]!.values[1]!.id;
+    const { id: blueId, imageId: first } = variants.get("S / כחול")!;
+    await setVariantImage(id, blueId, png, blue);
+    const blueImage = (await variantsOf(id)).get("S / כחול")!.imageId!;
+    expect(productImages((await findProduct(id))!)).toEqual([
+      { id: first, name: "אדום" },
+      { id: blueImage, name: "כחול" },
+    ]);
+
+    const mainImage = async () => (await findProduct(id))!.mainImageId;
+    const choose = (mainImageId: string) =>
+      updateProduct(id, { ...input, variant: null, mainImageId });
+    await choose(first!); // The default already.
+    expect(await mainImage()).toBeNull();
+    await choose(crypto.randomUUID());
+    expect(await mainImage()).toBeNull();
+    await choose(blueImage);
+    expect(await mainImage()).toBe(blueImage);
+
+    // Another blue Variant still has it.
+    await setVariantImage(id, blueId, png);
+    expect(await mainImage()).toBe(blueImage);
+    await setVariantImage(id, blueId, png, blue);
+    const replaced = (await variantsOf(id)).get("M / כחול")!.imageId;
+    expect(replaced).not.toBe(blueImage);
+    expect(await mainImage()).toBe(replaced);
+
+    const [size, color] = await savedOptions(id);
+    await saveOptions(id, [size!, { ...color!, values: color!.values.slice(0, 1) }]);
+    expect(await mainImage()).toBeNull();
+    await deleteProduct(id);
+    expect(await getDb().$count(images)).toBe(0);
+  });
 
   it("shares an image between the Variants of one color, or all of them", async () => {
     const id = await shirt();

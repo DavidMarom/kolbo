@@ -7,6 +7,7 @@ import { CheckboxList } from "../checkbox-list";
 import { Field } from "../field";
 import type { ProductFormState } from "./actions";
 import { ImageField, type PickedImage } from "./image-field";
+import { MainImageField, type ProductImage } from "./main-image-field";
 import { StockFields, useStock, type SavedStock } from "./stock-fields";
 
 type Props = {
@@ -15,11 +16,13 @@ type Props = {
   initialValues?: ProductFormValues;
   savedStock?: SavedStock;
   savedImageUrl?: string;
+  /** The images of the saved Product's Variants. */
+  images?: ProductImage[];
   categories: { id: string; name: string }[];
 };
 
 export function ProductForm(props: Props) {
-  const { action, initialValues, savedStock, savedImageUrl, categories } = props;
+  const { action, initialValues, savedStock, savedImageUrl, images = [], categories } = props;
   // Kept outside the form's own fields, which React clears after each attempt to save.
   const [image, setImage] = useState<PickedImage>();
   const [imageBusy, setImageBusy] = useState(false);
@@ -55,6 +58,14 @@ export function ProductForm(props: Props) {
           <textarea {...props} name="description" rows={5} defaultValue={values?.description} />
         )}
       </Field>
+      {images.length > 1 && (
+        // The key applies the choice again after React clears the form.
+        <MainImageField
+          key={values?.mainImageId}
+          images={images}
+          mainImageId={values?.mainImageId}
+        />
+      )}
       {hasDefaultVariant && (
         <>
           <ImageField

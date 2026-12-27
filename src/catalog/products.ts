@@ -14,10 +14,13 @@ import { addImage, deleteUnusedImages } from "./images";
 import { lockProduct } from "./lock";
 import type { ProductInput } from "./product-input";
 import { trySlugs } from "./slug";
+import { summarizeVariants } from "./summary";
 import type { VariantInput } from "./variant-input";
 import { replaceVariants } from "./variants";
 
 const FALLBACK_SLUG = "מוצר";
+
+const orderedVariants = { orderBy: asc(variants.position) } as const;
 
 async function setCategories(tx: Transaction, productId: string, categoryIds: string[]) {
   await tx.delete(productCategories).where(eq(productCategories.productId, productId));
@@ -88,6 +91,7 @@ export async function updateProduct(
       .set({ name: input.name, description: input.description, slug })
       .where(eq(products.id, id));
     await setCategories(tx, id, input.categoryIds);
+    if (input.mainImageId) await setMainImage(tx, id, input.mainImageId);
 
     // There is no default Variant if options were added while the form was open.
     const [variant] = await tx
@@ -109,6 +113,18 @@ export async function updateProduct(
   });
 }
 
+/** Ignores an image that none of the Variants has any more, and one that is already the main one. */
+async function setMainImage(tx: Transaction, productId: string, mainImageId: string) {
+  const product = await tx.query.products.findFirst({
+    where: eq(products.id, productId),
+    with: { variants: orderedVariants },
+  });
+  if (!product?.variants.some(({ imageId }) => imageId === mainImageId)) return;
+  // The form always sends an image. Without a new choice, the first one stays the default.
+  if (summarizeVariants(product.variants, product.mainImageId).imageId === mainImageId) return;
+  await tx.update(products).set({ mainImageId }).where(eq(products.id, productId));
+}
+
 /** Deletes a Product with its Variants and their images. Past Orders keep their own copy. */
 export async function deleteProduct(id: string) {
   await getDb().transaction(async (tx) => {
@@ -124,8 +140,6 @@ export async function deleteProduct(id: string) {
     );
   });
 }
-
-const orderedVariants = { orderBy: asc(variants.position) } as const;
 
 /** Every Product, or those in one Category, with its Variants. Newest first. */
 export function listProducts(categoryId?: string) {

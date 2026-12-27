@@ -145,6 +145,7 @@
 }
 
 .imagePreview,
+.imageChoice,
 .thumbnail {
   position: relative;
   aspect-ratio: 1;
@@ -162,6 +163,7 @@
 }
 
 .imagePreview img,
+.imageChoice img,
 .thumbnail img {
   object-fit: contain;
 }
@@ -395,7 +397,8 @@
   margin-block-start: 1rem;
 }
 
-.themes {
+.themes,
+.mainImages {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: 0.75rem;
@@ -405,12 +408,18 @@
   border: 0;
 }
 
-.themes legend {
+.mainImages {
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+}
+
+.themes legend,
+.mainImages legend {
   padding: 0;
   font-weight: 600;
 }
 
-.themes > p {
+.themes > p,
+.mainImages > p {
   grid-column: 1 / -1;
 }
 

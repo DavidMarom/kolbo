@@ -53,7 +53,7 @@ export async function loadCart(cartLines: CartLine[]) {
       /** Empty for a default Variant. */
       variantName: joinOptions(options),
       // As on the Product's page: better the Product in another color than no picture at all.
-      imageId: variant.imageId ?? summarizeVariants(product.variants).imageId,
+      imageId: variant.imageId ?? summarizeVariants(product.variants, product.mainImageId).imageId,
       price,
       outOfStock,
       lineTotal: price * quantity,

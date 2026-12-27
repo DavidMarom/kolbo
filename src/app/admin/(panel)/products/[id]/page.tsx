@@ -6,8 +6,9 @@ import { listCategories } from "@/catalog/categories";
 import { imageUrl } from "@/catalog/images";
 import { priceToInput } from "@/catalog/price";
 import { findProduct } from "@/catalog/products";
+import { summarizeVariants } from "@/catalog/summary";
 import { stockKey, stockToInput } from "@/catalog/stock-input";
-import { variantOptions } from "@/catalog/variants";
+import { productImages, variantOptions } from "@/catalog/variants";
 import styles from "../../../admin.module.css";
 import { saveProduct } from "../actions";
 import { ProductForm } from "../product-form";
@@ -80,6 +81,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
                   compareAtPrice:
                     variant.compareAtPrice === null ? "" : priceToInput(variant.compareAtPrice),
                 },
+          mainImageId: summarizeVariants(product.variants, product.mainImageId).imageId ?? "",
           stock: null,
         }}
         savedStock={{
@@ -96,6 +98,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
           ),
         }}
         savedImageUrl={variant?.imageId ? imageUrl(variant.imageId) : undefined}
+        images={productImages(product).map(({ id, name }) => ({ id, name, url: imageUrl(id) }))}
         categories={categories}
       />
     </>
