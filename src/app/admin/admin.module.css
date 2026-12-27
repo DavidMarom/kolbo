@@ -1,3 +1,8 @@
+/* The same font as the storefront's default Theme. */
+.admin {
+  font-family: "Assistant Variable", Arial, sans-serif;
+}
+
 .header {
   display: flex;
   justify-content: space-between;
