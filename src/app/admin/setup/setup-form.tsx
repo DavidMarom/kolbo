@@ -17,22 +17,6 @@ export function SetupForm() {
           הפרטים לא נשמרו. יש לתקן את השדות המסומנים.
         </p>
       )}
-      <Field
-        label="קוד הגדרה"
-        hint="הקוד נכתב עכשיו בלוג של השרת, בשורה שמתחילה ב-Kolbo setup code. כך רק מי שהתקין את החנות יכול להגדיר אותה."
-        error={errors?.code}
-      >
-        {(props) => (
-          <input
-            {...props}
-            name="code"
-            dir="ltr"
-            autoComplete="off"
-            defaultValue={state?.code}
-            required
-          />
-        )}
-      </Field>
       <Field label="כתובת מייל" error={errors?.email}>
         {(props) => (
           <input

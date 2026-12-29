@@ -13,7 +13,7 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 ## Admin Panel access
 
 - The first visit to the Admin Panel of a new Store shows a setup screen, where the first Merchant chooses an email address and a password of at least 12 characters. They are kept in the database, the password only as a hash (decided 2026-12-29).
-- The setup screen asks for a one-time code that is written to the server's log, so that only whoever deployed the Store can use it. It works once.
+- The setup screen works once, and asks for nothing else. Until it's done, whoever opens it first becomes the Merchant. A one-time code from the server's log was tried and dropped, because it was too technical for the people who install Kolbo (decided 2026-12-29).
 - If the Store Operator sets `ADMIN_EMAIL` and `ADMIN_PASSWORD` in env, there is no setup screen and only these two sign in (decided 2026-12-26). It's also the way to replace a forgotten password.
 - Any Merchant can invite more Merchants. All have equal rights, with no roles.
 

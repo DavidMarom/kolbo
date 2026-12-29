@@ -17,7 +17,6 @@ import {
   payments,
   products,
   restoreChunks,
-  setupCode,
   storeSettings,
   taxDocuments,
   variants,
@@ -195,8 +194,7 @@ describe("a Backup", () => {
     vi.stubEnv("ADMIN_EMAIL", "");
     vi.stubEnv("ADMIN_PASSWORD", "");
     const setUp = async (newPassword: string) => {
-      await db.insert(setupCode).values({ code: "ABCD" });
-      const input = { email: "merchant@example.com", password: newPassword, code: "ABCD" };
+      const input = { email: "merchant@example.com", password: newPassword };
       expect(await setUpMerchant(input)).toBeDefined();
     };
     await setUp("the-old-store-password");

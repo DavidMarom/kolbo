@@ -24,7 +24,6 @@ export type BackupHeader = {
 export const LEFT_OUT = [
   "sessions",
   "merchant_passwords",
-  "setup_code",
   "tranzila_settings",
   "restore_chunks",
 ];

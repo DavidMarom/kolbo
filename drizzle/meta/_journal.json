@@ -99,6 +99,13 @@
       "when": 1798549014822,
       "tag": "0013_tranzila_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798579540298,
+      "tag": "0014_drop_setup_code",
+      "breakpoints": true
     }
   ]
 }

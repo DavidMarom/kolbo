@@ -49,15 +49,11 @@ How it differs from Docker:
 
 ## Sign in to the Admin Panel
 
-Open `/admin`. In a new Store it shows a setup screen, where you choose an email address and a password. The screen also asks for a setup code, so that a stranger who finds the Store first can't take it over. Kolbo writes the code to the server's log each time the screen opens, in a line that starts with `Kolbo setup code`:
-
-- With Docker: `docker compose logs app`
-- On Vercel: the Logs tab of the project
-- With `npm run dev`: the terminal it runs in
+Open `/admin`. In a new Store it shows a setup screen, where you choose an email address and a password. Do it right after you deploy: until then, whoever opens the screen first becomes the Merchant.
 
 The database keeps only a hash of the password. After that the screen is closed, and `/admin/sign-in` takes its place.
 
-You can set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the environment instead. Then there is no setup screen, and only these two sign in, even if a password was chosen on the screen before. That is also the way back in after a forgotten password: set both and restart the app (on Vercel, deploy again). If only one is set, or the password is too short, nobody can sign in.
+You can set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the environment instead. Then there is no setup screen, and only these two sign in, even if a password was chosen on the screen before. That is also the way back in after a forgotten password: set both and restart the app (on Vercel, deploy again). If only one is set, or the password is too short, nobody can sign in. Don't remove them from a Store that is open to the internet unless you chose a password on the screen before, because the setup screen would open to everyone.
 
 The password needs at least 12 characters either way. Nothing limits the number of guesses, so generate a random one, for example with `openssl rand -base64 24`. Changing it doesn't end sessions that are already open. They last up to 30 days. Kolbo doesn't send email yet, so there is no SMTP to set up.
 

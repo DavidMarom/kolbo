@@ -1,22 +1,10 @@
 import { expect, test } from "@playwright/test";
-import postgres from "postgres";
-import { E2E_DATABASE_URL, SETUP_STORE_URL, STORE_URL } from "./config";
+import { SETUP_STORE_URL, STORE_URL } from "./config";
 import { emptyStore } from "./empty-store";
 
 test.use({ baseURL: SETUP_STORE_URL });
 test.beforeEach(emptyStore);
 test.afterAll(emptyStore);
-
-/** The code that the screen writes to the server's log. */
-async function readCode() {
-  const client = postgres(E2E_DATABASE_URL, { max: 1 });
-  try {
-    const [row] = await client`select code from setup_code`;
-    return row!.code as string;
-  } finally {
-    await client.end();
-  }
-}
 
 test("the first visit to the Admin Panel sets the email and password", async ({ page }) => {
   const save = page.getByRole("button", { name: "שמירה וכניסה" });
@@ -24,17 +12,15 @@ test("the first visit to the Admin Panel sets the email and password", async ({ 
   await page.goto("/admin");
   await expect(page).toHaveURL("/admin/setup");
 
-  await test.step("a wrong code is explained, and the address isn't lost", async () => {
-    await page.getByLabel("קוד הגדרה").fill("ABCD-EFGH-JKLM-NPQR");
+  await test.step("a mistake is explained, and the address isn't lost", async () => {
     await page.getByLabel("כתובת מייל").fill("dana@example.com");
     await password.fill("a-password-of-mine");
-    await page.getByLabel("הסיסמה שוב").fill("a-password-of-mine");
+    await page.getByLabel("הסיסמה שוב").fill("another-password");
     await save.click();
-    await expect(page.getByLabel("קוד הגדרה")).toHaveAccessibleDescription(/הקוד לא נכון/);
+    await expect(page.getByLabel("הסיסמה שוב")).toHaveAccessibleDescription(/לא זהות/);
     await expect(page.getByLabel("כתובת מייל")).toHaveValue("dana@example.com");
   });
 
-  await page.getByLabel("קוד הגדרה").fill(await readCode());
   await password.fill("a-password-of-mine");
   await page.getByLabel("הסיסמה שוב").fill("a-password-of-mine");
   await save.click();

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { logSetupCode } from "@/auth/setup";
 import { getSignInMode } from "@/auth/sign-in";
 import styles from "../admin.module.css";
 import { KolboLogo } from "../kolbo-logo";
@@ -13,7 +12,6 @@ export const metadata: Metadata = { title: "הגדרת הכניסה לניהול
 export default async function SetupPage() {
   await connection(); // Otherwise `next build` would make the page once, with no database.
   if ((await getSignInMode()) !== "setup") redirect("/admin/sign-in");
-  await logSetupCode();
   return (
     <main className={styles.narrow}>
       <KolboLogo large />
