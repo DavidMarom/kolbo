@@ -2,7 +2,7 @@
 
 An open-source, Hebrew-only, self-hosted e-commerce platform. One deployment runs one Store, which the Merchant manages through the Admin Panel.
 
-Kolbo is at an early stage. So far a Merchant can sign in to the Admin Panel and add, edit and delete Products, give them options such as size and color, and set a price, an image and a stock for each Variant. Products are grouped into Categories, and all of it appears in the storefront, where Customers can collect Variants in a Cart. The homepage features the newest Product, or one that the Merchant chooses, and leads to the Categories. The Merchant can set the Store's name and logo. Images are kept in Postgres, so a database backup includes them. The Merchant can also [download a Backup](#back-up-and-move-a-store) of the whole Store. The Merchant sets up Shipping Methods, and a Customer goes on from the Cart to fill in their details, choose one and see a summary. They pay on Tranzila's hosted page, once the Store Operator [connects Tranzila](#connect-tranzila). The Merchant sees every Order and its details in the Admin Panel, and one that stays unpaid for 24 hours is cancelled. See [docs/v1-scope.md](docs/v1-scope.md) for what v1 will include.
+Kolbo is at an early stage. So far a Merchant can sign in to the Admin Panel and add, edit and delete Products, give them options such as size and color, and set a price, an image and a stock for each Variant. Products are grouped into Categories, and all of it appears in the storefront, where Customers can collect Variants in a Cart. The homepage features the newest Product, or one that the Merchant chooses, and leads to the Categories. The Merchant can set the Store's name and logo. Images are kept in Postgres, so a database backup includes them. The Merchant can also [download a Backup](#back-up-and-move-a-store) of the whole Store. The Merchant sets up Shipping Methods, and a Customer goes on from the Cart to fill in their details, choose one and see a summary. They pay on Tranzila's hosted page, once the Merchant [connects Tranzila](#connect-tranzila). The Merchant sees every Order and its details in the Admin Panel, and one that stays unpaid for 24 hours is cancelled. See [docs/v1-scope.md](docs/v1-scope.md) for what v1 will include.
 
 ## Run it with Docker
 
@@ -66,8 +66,10 @@ The password needs at least 12 characters either way. Nothing limits the number 
 Customers pay by card on [Tranzila](https://www.tranzila.com)'s hosted page, which opens inside the checkout. Card details never reach the Store. Until Tranzila is connected the whole checkout still works, with an error in place of the payment form, and no Order can become Paid.
 
 1. Get a terminal (מסוף) from Tranzila, and ask its support for the API service, which comes with an app key and a secret. To try it without real charges, ask for a test terminal.
-2. Set `TRANZILA_TERMINAL`, `TRANZILA_APP_KEY` and `TRANZILA_SECRET`, and restart the app. On Vercel, add them under Settings → Environment Variables for Production, and deploy again.
+2. In the Admin Panel, open תשלום and fill in the terminal's name, the app key and the secret. They take effect as soon as you save.
 3. Buy something small. The Order should become Paid (שולמה) in the Admin Panel within a few seconds.
+
+You can set `TRANZILA_TERMINAL`, `TRANZILA_APP_KEY` and `TRANZILA_SECRET` in the environment instead. They are used only while nothing is saved in the Admin Panel. The saved values are in the database as they are, not encrypted, so anyone who can read the database can read them. The secret is never shown again in the Admin Panel, and none of the three is in a [Backup](#back-up-and-move-a-store).
 
 There is no address to set up at Tranzila, because Kolbo sends its own with each payment. If the terminal has the token module, Kolbo also locks the amount before the Customer pays (Tranzila calls it Handshake, and it may need turning on in the terminal's iFrame settings).
 
@@ -79,14 +81,14 @@ In the Admin Panel, open גיבוי and download the file. It holds everything i
 
 To move to another server:
 
-1. Install the same version of Kolbo there, or a newer one, and set its environment variables. The file doesn't hold them, and it doesn't hold the password you sign in with.
+1. Install the same version of Kolbo there, or a newer one, and set its environment variables. The file doesn't hold them, and it doesn't hold the password you sign in with or the connection to Tranzila.
 2. Sign in, open גיבוי and upload the file before you add anything. A Store that already has Products, Categories, Shipping Methods or Orders refuses it.
 
 On Vercel, a download or an import that takes more than 5 minutes is cut off. A cut-off import changes nothing. For a Store that large, or for scheduled backups, use `pg_dump` or your database host's own backups.
 
 ## Configuration
 
-All configuration is in environment variables. [.env.example](.env.example) says what each one is for and where to get it.
+The server is configured with environment variables. [.env.example](.env.example) says what each one is for and where to get it.
 
 | Variable | Needed | Purpose |
 | --- | --- | --- |
@@ -95,9 +97,9 @@ All configuration is in environment variables. [.env.example](.env.example) says
 | `APP_URL` | Behind HTTPS, except on Vercel | Public address of the Store. If it starts with `https://`, cookies are sent only over HTTPS |
 | `ADMIN_EMAIL` | No | Address the first Merchant signs in with, instead of choosing one on the setup screen |
 | `ADMIN_PASSWORD` | With `ADMIN_EMAIL` | Password the first Merchant signs in with, at least 12 characters |
-| `TRANZILA_TERMINAL` | To take payments | Name of the Tranzila terminal |
-| `TRANZILA_APP_KEY` | To take payments | Public key of Tranzila's API |
-| `TRANZILA_SECRET` | To take payments | Secret key of Tranzila's API |
+| `TRANZILA_TERMINAL` | No | Name of the Tranzila terminal, instead of entering it in the Admin Panel |
+| `TRANZILA_APP_KEY` | No | Public key of Tranzila's API, instead of entering it in the Admin Panel |
+| `TRANZILA_SECRET` | No | Secret key of Tranzila's API, instead of entering it in the Admin Panel |
 
 ## Develop
 

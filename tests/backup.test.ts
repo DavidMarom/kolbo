@@ -22,6 +22,7 @@ import {
   taxDocuments,
   variants,
 } from "@/db/schema";
+import { findTranzilaConnection, saveTranzilaSettings } from "@/payments/settings";
 import { updateStoreSettings } from "@/store/settings";
 import { resetDb } from "./db";
 
@@ -207,6 +208,17 @@ describe("a Backup", () => {
     await restore(file);
     expect(await signIn("merchant@example.com", "the-new-store-password")).toBeDefined();
     expect(await signIn("merchant@example.com", "the-old-store-password")).toBeUndefined();
+  });
+
+  it("has no Tranzila keys in it, and keeps the ones that the new Store has", async () => {
+    await saveTranzilaSettings({ terminal: "old", appKey: "old-key", secret: "old-secret" });
+    const file = await makeBackup();
+    expect(gunzipSync(file).toString()).not.toMatch(/old-key|old-secret/);
+
+    await resetDb();
+    await saveTranzilaSettings({ terminal: "new", appKey: "new-key", secret: "new-secret" });
+    await restore(file);
+    expect(await findTranzilaConnection()).toMatchObject({ terminal: "new", secret: "new-secret" });
   });
 
   it("is refused by a Store that has something, which stays as it is", async () => {

@@ -103,6 +103,10 @@ export async function restoreBackup(restoreId: string) {
       }
 
       await keepSignedIn(tx);
+      // The keys aren't in the Backup, so a connection that the new Store already has stays.
+      await tx.execute(
+        sql`insert into public.tranzila_settings select * from ${ASIDE}.tranzila_settings`,
+      );
       await tx.execute(sql`drop schema ${ASIDE} cascade`);
     });
   } finally {

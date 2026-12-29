@@ -7,5 +7,6 @@ export * from "./orders";
 export * from "./billing";
 export * from "./merchants";
 export * from "./store-settings";
+export * from "./tranzila-settings";
 export * from "./restore-chunks";
 export * from "./relations";

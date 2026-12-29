@@ -1,6 +1,7 @@
 import type { PendingOrder } from "@/checkout/orders";
 import { startPayment } from "@/payments/payments";
-import { getTranzilaConfig, missingTranzilaVariables, openPaymentPage } from "@/payments/tranzila";
+import { findTranzilaConnection } from "@/payments/settings";
+import { openPaymentPage } from "@/payments/tranzila";
 import { getStoreUrl } from "@/store-url";
 import styles from "../checkout.module.css";
 import { PaymentFrame } from "./payment-frame";
@@ -10,11 +11,9 @@ import { PaymentFrame } from "./payment-frame";
  * payment isn't set up, an error takes its place and the rest of the checkout works as usual.
  */
 export async function PaymentStep({ order }: { order: PendingOrder }) {
-  const config = getTranzilaConfig();
+  const config = await findTranzilaConnection();
   if (!config || order.total === 0) {
-    if (!config) {
-      console.error(`Payment is off. Not set: ${missingTranzilaVariables().join(", ")}.`);
-    }
+    if (!config) console.error("Payment is off, because Tranzila isn't connected.");
     return (
       <div role="alert" className={styles.error}>
         <p>

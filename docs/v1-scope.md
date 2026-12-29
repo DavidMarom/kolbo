@@ -6,7 +6,7 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 
 - One Next.js (App Router, TypeScript) app serves both the storefront and the Admin Panel. Data is in Postgres through Drizzle (ADR-0005).
 - The main path is Docker plus Postgres. A one-click Vercel deploy is documented as another path. Don't assume a persistent disk.
-- The Store Operator sets these env variables: Postgres, Tranzila and Green Invoice. `ADMIN_EMAIL`, `ADMIN_PASSWORD` and S3-compatible storage are optional.
+- The Store Operator sets these env variables: Postgres and Green Invoice. Tranzila, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and S3-compatible storage are optional.
 - Images are stored in Postgres and served through a cached route. If S3 env variables are set, they're stored in the bucket instead (the bucket isn't built yet).
 - Kolbo sends no email for now, so no SMTP setup is needed (decided 2026-12-26). When email is added, it goes out through generic SMTP.
 
@@ -22,7 +22,7 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - The Merchant can download a **Backup** of the whole Store as one file, and **Restore** it in a new Store on another server (decided 2026-12-27).
 - A Restore works only in a Store with no Products, Categories, Shipping Methods or Orders, so it never deletes them. It replaces the settings. It either succeeds as a whole or changes nothing.
 - A Backup from an older version of Kolbo can be restored, and one from a newer version is refused (ADR-0006).
-- The file isn't encrypted, and it holds Customers' personal details. The env variables and the Merchants' passwords aren't in it.
+- The file isn't encrypted, and it holds Customers' personal details. The env variables, the Merchants' passwords and the connection to Tranzila aren't in it.
 
 ## Catalog
 
@@ -63,7 +63,8 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - The Merchant defines **Shipping Methods**: a name, a price and an optional total above which it's free. Self-pickup is one of them.
 - Phone numbers must be Israeli, and are stored as digits only. An ID or company number is checked by its check digit.
 - Going on from the details to the payment step saves an Order that is `pending payment`, with its prices fixed. If the Customer goes back and changes something, the same Order is replaced. The browser remembers it in a cookie for 24 hours, and the Cart stays until the Order is Paid.
-- Until all of Tranzila's env variables are set, the rest of the checkout works, and the payment step shows an error in place of the payment form (decided 2026-12-26).
+- The Merchant enters the connection to Tranzila (terminal, app key and secret) in the Admin Panel, and can change it there (decided 2026-12-29). The three env variables also work, but what is saved in the Admin Panel comes first. The secret is never sent to the browser.
+- Until Tranzila is connected, the rest of the checkout works, and the payment step shows an error in place of the payment form (decided 2026-12-26).
 - Payment goes through Tranzila's hosted payment page, so card data never touches the Store. **Installments** are allowed up to a maximum the Merchant sets (default 1, and the only one until that setting is built). Bit and wallets appear only if Tranzila's hosted page offers them with no extra code.
 
 ## Orders

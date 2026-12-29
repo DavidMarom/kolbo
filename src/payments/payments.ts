@@ -2,7 +2,8 @@ import { and, desc, eq } from "drizzle-orm";
 import { takeStock } from "@/catalog/stock";
 import { getDb } from "@/db";
 import { orders, payments } from "@/db/schema";
-import { type Charge, getTranzilaConfig, type Notification, verifyCharge } from "./tranzila";
+import { findTranzilaConnection } from "./settings";
+import { type Charge, type Notification, verifyCharge } from "./tranzila";
 
 /** The payment to open the hosted page for. Coming back to the page continues the same one. */
 export async function startPayment(order: { id: string; total: number }): Promise<string> {
@@ -32,9 +33,9 @@ export async function startPayment(order: { id: string; total: number }): Promis
  * the Order Paid. Returns whether it is settled. If not, Tranzila should send it again.
  */
 export async function receiveNotification(notification: Notification): Promise<boolean> {
-  const config = getTranzilaConfig();
+  const config = await findTranzilaConnection();
   if (!config) {
-    console.error("A Tranzila notification arrived, but the TRANZILA_ variables aren't all set.");
+    console.error("A Tranzila notification arrived, but Tranzila isn't connected.");
     return false;
   }
   const [payment] = await getDb()

@@ -19,6 +19,7 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
           <Link href="/admin/products">מוצרים</Link>
           <Link href="/admin/categories">קטגוריות</Link>
           <Link href="/admin/shipping">משלוחים</Link>
+          <Link href="/admin/payment">תשלום</Link>
           <Link href="/admin/settings">הגדרות</Link>
           <Link href="/admin/backup">גיבוי</Link>
           <Link href="/products" prefetch={false}>

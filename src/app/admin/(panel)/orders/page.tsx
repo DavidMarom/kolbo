@@ -3,8 +3,8 @@ import Link from "next/link";
 import { requireMerchant } from "@/auth/session";
 import { formatPrice } from "@/catalog/price";
 import { orderStatuses } from "@/db/schema";
-import { missingTranzilaVariables } from "@/payments/tranzila";
 import { listOrders, ORDERS_PER_PAGE } from "@/orders/orders";
+import { findTranzilaConnection } from "@/payments/settings";
 import styles from "../../admin.module.css";
 import { describeStatus, formatDateTime, statusLabels } from "./labels";
 
@@ -27,15 +27,15 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
     return `/admin/orders${params.size > 0 ? `?${params}` : ""}`;
   };
 
-  const missing = missingTranzilaVariables();
+  const canPay = !!(await findTranzilaConnection());
 
   return (
     <>
       <h1>הזמנות</h1>
-      {missing.length > 0 && (
+      {!canPay && (
         <p className={styles.warning}>
-          <strong>לקוחות עוד לא יכולים לשלם באתר.</strong> כדי להפעיל את התשלום, מי שמתקין את החנות
-          צריך להגדיר את משתני הסביבה של טרנזילה שחסרים: <bdi dir="ltr">{missing.join(", ")}</bdi>.
+          <strong>לקוחות עוד לא יכולים לשלם באתר.</strong> כדי להפעיל את התשלום, צריך{" "}
+          <Link href="/admin/payment">למלא את הפרטים של טרנזילה</Link>.
         </p>
       )}
       {all === 0 ? (
