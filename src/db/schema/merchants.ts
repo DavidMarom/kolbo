@@ -17,6 +17,17 @@ const merchantId = () =>
     .notNull()
     .references(() => merchants.id, { onDelete: "cascade" });
 
+/**
+ * The password of a Merchant who chose it on the setup screen. It isn't a column of `merchants`,
+ * because a Backup holds that table and must not hold passwords.
+ */
+export const merchantPasswords = pgTable("merchant_passwords", {
+  merchantId: merchantId().primaryKey(),
+  /** Written by hashPassword() in src/auth/passwords.ts. */
+  passwordHash: text().notNull(),
+  createdAt: createdAt(),
+});
+
 /** A browser in which a Merchant is signed in. */
 export const sessions = pgTable(
   "sessions",

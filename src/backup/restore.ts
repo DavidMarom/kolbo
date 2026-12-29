@@ -103,6 +103,10 @@ export async function restoreBackup(restoreId: string) {
       }
 
       await keepSignedIn(tx);
+      // The keys aren't in the Backup, so a connection that the new Store already has stays.
+      await tx.execute(
+        sql`insert into public.tranzila_settings select * from ${ASIDE}.tranzila_settings`,
+      );
       await tx.execute(sql`drop schema ${ASIDE} cascade`);
     });
   } finally {
@@ -122,12 +126,15 @@ async function moveTablesAside(tx: Transaction) {
   }
 }
 
-/** Keeps the Merchant who is restoring signed in. Their address may be in the Backup too. */
+/** Keeps the Merchant who is restoring signed in, with the same password. Their address may be in the Backup too. */
 async function keepSignedIn(tx: Transaction) {
   await tx.execute(
     sql`delete from public.merchants m using ${ASIDE}.merchants a where m.email = a.email or m.id = a.id`,
   );
   await tx.execute(sql`insert into public.merchants select * from ${ASIDE}.merchants`);
+  await tx.execute(
+    sql`insert into public.merchant_passwords select * from ${ASIDE}.merchant_passwords`,
+  );
   await tx.execute(sql`insert into public.sessions select * from ${ASIDE}.sessions`);
 }
 

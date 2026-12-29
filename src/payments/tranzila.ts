@@ -8,23 +8,18 @@ import { parsePrice, priceToInput } from "@/catalog/price";
 const API = "https://api.tranzila.com";
 const TIMEOUT_MS = 10_000;
 
-const VARIABLES = ["TRANZILA_TERMINAL", "TRANZILA_APP_KEY", "TRANZILA_SECRET"] as const;
-
-export type TranzilaConfig = { terminal: string; appKey: string; secret: string };
-
-/** The Tranzila variables that are empty. Payment is off until there are none. */
-export function missingTranzilaVariables(): string[] {
-  return VARIABLES.filter((name) => !process.env[name]?.trim());
-}
-
 /**
  * All three are needed, even though the hosted page opens with the terminal alone: without the keys
  * a payment can't be checked, so a Customer could be charged for an Order that never becomes Paid.
  */
-export function getTranzilaConfig(): TranzilaConfig | undefined {
-  if (missingTranzilaVariables().length > 0) return undefined;
-  const [terminal, appKey, secret] = VARIABLES.map((name) => process.env[name]!.trim());
-  return { terminal: terminal!, appKey: appKey!, secret: secret! };
+export type TranzilaConfig = { terminal: string; appKey: string; secret: string };
+
+/** What the env variables set, if they are all set. findTranzilaConnection() says what is in use. */
+export function readTranzilaEnv(): TranzilaConfig | undefined {
+  const terminal = process.env.TRANZILA_TERMINAL?.trim();
+  const appKey = process.env.TRANZILA_APP_KEY?.trim();
+  const secret = process.env.TRANZILA_SECRET?.trim();
+  return terminal && appKey && secret ? { terminal, appKey, secret } : undefined;
 }
 
 async function callApi(config: TranzilaConfig, path: string, body: object): Promise<unknown> {

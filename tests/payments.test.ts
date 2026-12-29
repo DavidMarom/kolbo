@@ -5,11 +5,12 @@ import { getDb } from "@/db";
 import { orderLines, orders, payments, products, variants } from "@/db/schema";
 import { getOrderPayments, receiveNotification, startPayment } from "@/payments/payments";
 import {
-  getTranzilaConfig,
-  missingTranzilaVariables,
-  openPaymentPage,
-  readNotification,
-} from "@/payments/tranzila";
+  deleteTranzilaSettings,
+  findTranzilaConnection,
+  saveTranzilaSettings,
+} from "@/payments/settings";
+import { parsePaymentForm } from "@/payments/settings-input";
+import { openPaymentPage, readNotification, readTranzilaEnv } from "@/payments/tranzila";
 import { resetDb } from "./db";
 
 const db = getDb();
@@ -74,12 +75,62 @@ const stored = async (id: string) => (await db.select().from(orders).where(eq(or
 const notify = (paymentId: string, index = "7") =>
   receiveNotification({ paymentId, index, cardLast4: "4242" });
 
-test("payment is off until every variable is set", () => {
-  expect(getTranzilaConfig()).toEqual({ terminal: "test", appKey: "key", secret: "secret" });
+const env = { terminal: "test", appKey: "key", secret: "secret" };
+const saved = { terminal: "shop", appKey: "saved-key", secret: "saved-secret" };
+
+test("payment is off until all three values are set in the same place", async () => {
+  expect(await findTranzilaConnection()).toEqual({ ...env, source: "env" });
   vi.stubEnv("TRANZILA_SECRET", " ");
-  vi.stubEnv("TRANZILA_APP_KEY", undefined);
-  expect(missingTranzilaVariables()).toEqual(["TRANZILA_APP_KEY", "TRANZILA_SECRET"]);
-  expect(getTranzilaConfig()).toBeUndefined();
+  expect(await findTranzilaConnection()).toBeUndefined();
+});
+
+test("what the Merchant saves is used instead of the env variables, until it's deleted", async () => {
+  expect(await saveTranzilaSettings(saved)).toBe(true);
+  expect(await findTranzilaConnection()).toEqual({ ...saved, source: "admin" });
+
+  await notify(await startPayment(await addOrder()));
+  const init = api.mock.calls[0]![1]!;
+  expect(JSON.parse(String(init.body))).toMatchObject({ terminal_name: "shop" });
+  expect(init.headers).toMatchObject({ "X-tranzila-api-app-key": "saved-key" });
+  expect((await db.select().from(payments))[0]).toMatchObject({ providerTerminal: "shop" });
+
+  await deleteTranzilaSettings();
+  expect(await findTranzilaConnection()).toEqual({ ...env, source: "env" });
+});
+
+test("an empty secret keeps the saved one, but only for the same app key", async () => {
+  const change = { terminal: "other", appKey: "saved-key", secret: undefined };
+  expect(await saveTranzilaSettings(change)).toBe(false);
+  expect(await findTranzilaConnection()).toEqual({ ...env, source: "env" });
+
+  await saveTranzilaSettings(saved);
+  expect(await saveTranzilaSettings({ ...change, appKey: "new-key" })).toBe(false);
+  expect(await findTranzilaConnection()).toEqual({ ...saved, source: "admin" });
+  expect(await saveTranzilaSettings(change)).toBe(true);
+  expect(await findTranzilaConnection()).toMatchObject({
+    terminal: "other",
+    secret: "saved-secret",
+  });
+});
+
+test("the payment form is checked, and never sends the secret back", () => {
+  const parse = (fields: Record<string, string>) => {
+    const formData = new FormData();
+    for (const [name, value] of Object.entries(fields)) formData.set(name, value);
+    return parsePaymentForm(formData);
+  };
+  expect(parse({ terminal: " shop ", appKey: "key", secret: " s3cret " }).input).toEqual({
+    terminal: "shop",
+    appKey: "key",
+    secret: "s3cret",
+  });
+  expect(parse({ terminal: "shop", appKey: "key", secret: "" }).input).toMatchObject({
+    secret: undefined,
+  });
+  const wrong = parse({ terminal: "", appKey: "מפתח", secret: "two words" });
+  expect(wrong.input).toBeUndefined();
+  expect(Object.keys(wrong.errors!)).toEqual(["terminal", "appKey", "secret"]);
+  expect(JSON.stringify(wrong)).not.toContain("two words");
 });
 
 test("a verified charge makes the Order Paid, once, and keeps no card secrets", async () => {
@@ -227,7 +278,7 @@ test("readNotification accepts only a successful charge of a payment", () => {
 
 test("the hosted page is opened with a locked amount, or without a lock if there's none", async () => {
   const open = () =>
-    openPaymentPage(getTranzilaConfig()!, {
+    openPaymentPage(readTranzilaEnv()!, {
       paymentId: "0f8fad5b-d9cb-469f-a165-70867728950e",
       amount: 4990,
       customer: { name: "דנה", email: "dana@example.com", phone: "0501234567" },
