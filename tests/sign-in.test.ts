@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import { endSession, findSessionMerchant, isSignInConfigured, signIn } from "@/auth/sign-in";
+import { endSession, findSessionMerchant, getSignInMode, signIn } from "@/auth/sign-in";
 import { getDb } from "@/db";
 import { merchants, sessions } from "@/db/schema";
 import { resetDb } from "./db";
@@ -58,8 +58,8 @@ test("a wrong password is refused", async () => {
 });
 
 test.each(["", "short"])("nobody signs in while ADMIN_PASSWORD is %j", async (password) => {
-  expect(isSignInConfigured()).toBe(true);
+  expect(await getSignInMode()).toBe("env");
   vi.stubEnv("ADMIN_PASSWORD", password);
-  expect(isSignInConfigured()).toBe(false);
+  expect(await getSignInMode()).toBe("misconfigured");
   expect(await signIn("dana@example.com", password)).toBeUndefined();
 });

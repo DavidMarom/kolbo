@@ -20,8 +20,8 @@ export type BackupHeader = {
   migrations: number[];
 };
 
-/** Tables that say who is signed in or what is being uploaded now, and not what the Store has. */
-export const LEFT_OUT = ["sessions", "restore_chunks"];
+/** Tables about who can sign in or what is being uploaded now, and not about what the Store has. */
+export const LEFT_OUT = ["sessions", "merchant_passwords", "setup_code", "restore_chunks"];
 
 /** A problem that the Merchant can understand. The message is in Hebrew. */
 export class BackupError extends Error {}

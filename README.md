@@ -22,20 +22,21 @@ While it runs, the app cancels Orders that stayed unpaid for 24 hours. It checks
 Before you run a real Store:
 
 - Set your own `POSTGRES_PASSWORD` in `.env` before the first start. Postgres stores the password when it creates the volume, so changing `.env` later doesn't change it.
-- Set a long, random `ADMIN_PASSWORD` (see [Sign in](#sign-in-to-the-admin-panel)).
+- Choose a long, random password for the Admin Panel (see [Sign in](#sign-in-to-the-admin-panel)).
 - Put a reverse proxy with HTTPS in front of port 3000, and set `APP_URL` to the public address. Tranzila sends its payment notifications there.
 
 ## Run it on Vercel
 
 You need a [Vercel](https://vercel.com) account and a Postgres database that is reachable from the internet. These steps use [Neon](https://neon.com). Vercel's free Hobby plan is only for [personal or non-commercial use](https://vercel.com/legal/terms), so a Store that sells needs the Pro plan.
 
-**A new Store:** [deploy with one click](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FDavidMarom%2Fkolbo&project-name=kolbo&repository-name=kolbo&env=ADMIN_EMAIL%2CADMIN_PASSWORD&envDescription=The%20address%20and%20password%20that%20sign%20in%20to%20the%20Admin%20Panel.%20The%20password%20needs%20at%20least%2012%20characters.&envLink=https%3A%2F%2Fgithub.com%2FDavidMarom%2Fkolbo%23run-it-on-vercel&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22protocol%22%3A%22storage%22%7D%5D). Vercel copies Kolbo into your GitHub account, creates a Neon database, and asks for `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+**A new Store:** [deploy with one click](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FDavidMarom%2Fkolbo&project-name=kolbo&repository-name=kolbo&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22protocol%22%3A%22storage%22%7D%5D). Vercel copies Kolbo into your GitHub account and creates a Neon database. When it's up, open `/admin` to [choose your email and password](#sign-in-to-the-admin-panel).
 
 **A fork you already have:**
 
 1. Create a Neon project in the AWS Frankfurt region, which is where `vercel.json` runs the app. Copy its pooled connection string.
-2. [Import the repository](https://vercel.com/new) into Vercel. Before you deploy, add `DATABASE_URL` (the connection string), `ADMIN_EMAIL` and `ADMIN_PASSWORD` under Environment Variables.
+2. [Import the repository](https://vercel.com/new) into Vercel. Before you deploy, add `DATABASE_URL` (the connection string) under Environment Variables.
 3. Deploy, then open `/api/health` on the new address. It answers `{"status":"ok"}`.
+4. Open `/admin` to [choose your email and password](#sign-in-to-the-admin-panel).
 
 Every push to `main` deploys a new version. The build applies pending database migrations just before the version goes live. If a migration fails, the deployment fails and the previous version stays up.
 
@@ -48,9 +49,17 @@ How it differs from Docker:
 
 ## Sign in to the Admin Panel
 
-Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`, restart the app, and type both at `/admin/sign-in`. Nobody can sign in until both are set. Kolbo doesn't send email yet, so there is no SMTP to set up, and the way to replace a forgotten password is to set a new one.
+Open `/admin`. In a new Store it shows a setup screen, where you choose an email address and a password. The screen also asks for a setup code, so that a stranger who finds the Store first can't take it over. Kolbo writes the code to the server's log each time the screen opens, in a line that starts with `Kolbo setup code`:
 
-The password needs at least 12 characters. Nothing limits the number of guesses, so generate a random one, for example with `openssl rand -base64 24`. Changing it doesn't end sessions that are already open. They last up to 30 days.
+- With Docker: `docker compose logs app`
+- On Vercel: the Logs tab of the project
+- With `npm run dev`: the terminal it runs in
+
+The database keeps only a hash of the password. After that the screen is closed, and `/admin/sign-in` takes its place.
+
+You can set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the environment instead. Then there is no setup screen, and only these two sign in, even if a password was chosen on the screen before. That is also the way back in after a forgotten password: set both and restart the app (on Vercel, deploy again). If only one is set, or the password is too short, nobody can sign in.
+
+The password needs at least 12 characters either way. Nothing limits the number of guesses, so generate a random one, for example with `openssl rand -base64 24`. Changing it doesn't end sessions that are already open. They last up to 30 days. Kolbo doesn't send email yet, so there is no SMTP to set up.
 
 ## Connect Tranzila
 
@@ -70,7 +79,7 @@ In the Admin Panel, open גיבוי and download the file. It holds everything i
 
 To move to another server:
 
-1. Install the same version of Kolbo there, or a newer one, and set its environment variables. The file doesn't hold them.
+1. Install the same version of Kolbo there, or a newer one, and set its environment variables. The file doesn't hold them, and it doesn't hold the password you sign in with.
 2. Sign in, open גיבוי and upload the file before you add anything. A Store that already has Products, Categories, Shipping Methods or Orders refuses it.
 
 On Vercel, a download or an import that takes more than 5 minutes is cut off. A cut-off import changes nothing. For a Store that large, or for scheduled backups, use `pg_dump` or your database host's own backups.
@@ -84,8 +93,8 @@ All configuration is in environment variables. [.env.example](.env.example) says
 | `POSTGRES_PASSWORD` | With Docker Compose | Password of the bundled Postgres |
 | `DATABASE_URL` | Without Docker Compose | Postgres connection string |
 | `APP_URL` | Behind HTTPS, except on Vercel | Public address of the Store. If it starts with `https://`, cookies are sent only over HTTPS |
-| `ADMIN_EMAIL` | To sign in | Address the first Merchant signs in with |
-| `ADMIN_PASSWORD` | To sign in | Password the first Merchant signs in with, at least 12 characters |
+| `ADMIN_EMAIL` | No | Address the first Merchant signs in with, instead of choosing one on the setup screen |
+| `ADMIN_PASSWORD` | With `ADMIN_EMAIL` | Password the first Merchant signs in with, at least 12 characters |
 | `TRANZILA_TERMINAL` | To take payments | Name of the Tranzila terminal |
 | `TRANZILA_APP_KEY` | To take payments | Public key of Tranzila's API |
 | `TRANZILA_SECRET` | To take payments | Secret key of Tranzila's API |

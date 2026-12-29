@@ -8,6 +8,8 @@ import {
   E2E_DATABASE_URL,
   PAYING_STORE_PORT,
   PAYING_STORE_URL,
+  SETUP_STORE_PORT,
+  SETUP_STORE_URL,
   STORE_PORT,
   STORE_URL,
 } from "./config.ts";
@@ -43,6 +45,7 @@ const stores = [
     },
     ["--import", fakeTranzila],
   ),
+  start(SETUP_STORE_PORT, { APP_URL: SETUP_STORE_URL, ADMIN_EMAIL: "", ADMIN_PASSWORD: "" }),
   start(STORE_PORT, { APP_URL: STORE_URL }),
 ];
 for (const store of stores) store.on("exit", (code) => process.exit(code ?? 1));

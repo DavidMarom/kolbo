@@ -35,7 +35,7 @@ The private area of a Store where the Merchant customizes its design and manages
 _Avoid_: dashboard, back office, admin page
 
 **Backup**:
-One file with everything a Store has: its catalog, images, Orders, payments and settings (גיבוי). It holds Customers' personal details. It doesn't hold the environment configuration.
+One file with everything a Store has: its catalog, images, Orders, payments and settings (גיבוי). It holds Customers' personal details. It doesn't hold the environment configuration or the Merchants' passwords.
 _Avoid_: dump, snapshot, export (that's the action)
 
 **Restore**:

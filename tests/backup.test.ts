@@ -2,6 +2,7 @@ import { buffer } from "node:stream/consumers";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setUpMerchant } from "@/auth/setup";
 import { findSessionMerchant, signIn } from "@/auth/sign-in";
 import { exportBackup } from "@/backup/export";
 import { BackupError, LEFT_OUT, listAppliedMigrations } from "@/backup/format";
@@ -16,6 +17,7 @@ import {
   payments,
   products,
   restoreChunks,
+  setupCode,
   storeSettings,
   taxDocuments,
   variants,
@@ -186,6 +188,25 @@ describe("a Backup", () => {
     await restore(file);
     expect((await everything()).merchants).toHaveLength(1);
     expect(await findSessionMerchant(token)).toBeDefined();
+  });
+
+  it("has no password in it, and keeps the one that the Merchant chose on the setup screen", async () => {
+    vi.stubEnv("ADMIN_EMAIL", "");
+    vi.stubEnv("ADMIN_PASSWORD", "");
+    const setUp = async (newPassword: string) => {
+      await db.insert(setupCode).values({ code: "ABCD" });
+      const input = { email: "merchant@example.com", password: newPassword, code: "ABCD" };
+      expect(await setUpMerchant(input)).toBeDefined();
+    };
+    await setUp("the-old-store-password");
+    const file = await makeBackup();
+    expect(gunzipSync(file).toString()).not.toContain("scrypt:");
+
+    await resetDb();
+    await setUp("the-new-store-password");
+    await restore(file);
+    expect(await signIn("merchant@example.com", "the-new-store-password")).toBeDefined();
+    expect(await signIn("merchant@example.com", "the-old-store-password")).toBeUndefined();
   });
 
   it("is refused by a Store that has something, which stays as it is", async () => {
