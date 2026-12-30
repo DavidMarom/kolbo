@@ -13,7 +13,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open <http://localhost:3000>. To check the database connection, open <http://localhost:3000/api/health>, which answers `{"status":"ok"}`.
+Open <http://localhost:3000>, and <http://localhost:3000/admin> to [choose your email and password](#sign-in-to-the-admin-panel). `.env` needs no changes to try Kolbo on your own computer. To check the database connection, open <http://localhost:3000/api/health>, which answers `{"status":"ok"}`.
 
 The app applies pending database migrations each time it starts. Data is kept in the `db-data` Docker volume. `docker compose down` keeps it, and `docker compose down --volumes` deletes it.
 
@@ -22,7 +22,7 @@ While it runs, the app cancels Orders that stayed unpaid for 24 hours. It checks
 Before you run a real Store:
 
 - Set your own `POSTGRES_PASSWORD` in `.env` before the first start. Postgres stores the password when it creates the volume, so changing `.env` later doesn't change it.
-- Choose a long, random password for the Admin Panel (see [Sign in](#sign-in-to-the-admin-panel)).
+- Choose a long, random password for the Admin Panel (see [Sign in](#sign-in-to-the-admin-panel)), before the Store is open to the internet.
 - Put a reverse proxy with HTTPS in front of port 3000, and set `APP_URL` to the public address. Tranzila sends its payment notifications there.
 
 ## Run it on Vercel
@@ -84,7 +84,7 @@ On Vercel, a download or an import that takes more than 5 minutes is cut off. A 
 
 ## Configuration
 
-The server is configured with environment variables. [.env.example](.env.example) says what each one is for and where to get it.
+Only the database connection has to be in the environment, and `APP_URL` for a Store behind HTTPS outside Vercel. The sign-in and Tranzila's details are entered in the Admin Panel and kept in the database, and their variables are optional. [.env.example](.env.example) says what each one is for and where to get it.
 
 | Variable | Needed | Purpose |
 | --- | --- | --- |
