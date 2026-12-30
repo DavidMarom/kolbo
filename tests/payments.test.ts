@@ -22,7 +22,7 @@ let known: Record<string, object>;
 const transaction = (index: number, changes: object = {}) => ({
   index: String(index),
   transaction_date: today,
-  amount: "50.00",
+  amount: "5000",
   currency: "1",
   processor_response_code: "000",
   authorization_number: "0012345",
@@ -183,6 +183,14 @@ test("the Stock goes down once, when the Order becomes Paid", async () => {
   expect(await stock()).toBe(3);
 });
 
+test("the payment keeps the name of the field that holds our id", async () => {
+  const paymentId = await startPayment(await addOrder());
+  known = { 7: transaction(7, { user_defined_2: paymentId.replaceAll("-", "") }) };
+  await notify(paymentId);
+  const [row] = await db.select().from(payments);
+  expect(row!.providerResponse).toMatchObject({ payment_id_fields: "user_defined_2" });
+});
+
 test("the API call is signed with the secret, which isn't sent", async () => {
   await notify(await startPayment(await addOrder()));
   const [url, init] = api.mock.calls[0]!;
@@ -202,6 +210,7 @@ test.each([
   ["is a refund", transaction(7, { txn_type: "credit" })],
   ["is in dollars", transaction(7, { currency: "2" })],
   ["is older than the Order", transaction(7, { transaction_date: "2020-01-01" })],
+  ["has an amount in shekels", transaction(7, { amount: "50.00" })],
   ["has another index", transaction(8)],
   ["was for another payment", transaction(7, { user_defined_3: "0".repeat(32) })],
 ])("nothing is Paid when the transaction %s", async (_name, found) => {
@@ -233,7 +242,7 @@ test("one transaction can't pay for two Orders", async () => {
 });
 
 test("a charge that isn't the Order's total is recorded but doesn't pay", async () => {
-  known = { 7: transaction(7, { amount: "1.00" }) };
+  known = { 7: transaction(7, { amount: "100" }) };
   const order = await addOrder();
   expect(await notify(await startPayment(order))).toBe(true);
   const after = await stored(order.id);

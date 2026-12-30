@@ -12,7 +12,7 @@ globalThis.fetch = async (input, init) => {
   const transaction = {
     index: "555",
     transaction_date: new Date().toISOString().slice(0, 10),
-    amount: "120.00",
+    amount: "12000",
     currency: "1",
     processor_response_code: "000",
     authorization_number: "0012345",

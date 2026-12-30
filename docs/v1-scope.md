@@ -109,6 +109,7 @@ Tranzila:
 
 - The hosted payment page is embedded as an iframe from [`directng.tranzila.com`](https://docs.tranzila.com/docs/payments-and-billing/iframe-integration-directng). The older `direct.tranzila.com` address is deprecated. A full redirect is [documented](https://docs.tranzila.com/docs/payments-and-billing/iframe-integration) only for the older page.
 - The [server-to-server notification](https://docs.tranzila.com/docs/vibe-coding/closing-an-order-in-base44-using-notify-page) is a form-encoded `POST`. `Response=000` means success. Tranzila resends it unless the Store answers `OK` with status 200, so handling it must be idempotent.
+- `POST /v1/transactions` gives the amount in agorot (15 shekels is `1500`), while the hosted page takes shekels. This isn't documented; it was seen in the first charge on a test terminal, 2026-12-30.
 - [Handshake](https://docs.tranzila.com/docs/payments-and-billing/handshake-v2) locks the amount before payment. Its token lasts 20 minutes and needs Tranzila's token module.
 - [Card refunds](https://docs.tranzila.com/docs/payments-and-billing/tranzila-transactions-api-1/create-a-credit-card-transaction) need the original transaction ID and authorization number. [Bit refunds](https://docs.tranzila.com/docs/payments-and-billing/bit-api/bit-refund) use a separate endpoint.
 - Installments use `cred_type=8` with `maxpay`.
