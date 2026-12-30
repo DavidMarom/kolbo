@@ -1,5 +1,5 @@
 import { createHmac, randomBytes } from "node:crypto";
-import { parsePrice, priceToInput } from "@/catalog/price";
+import { priceToInput } from "@/catalog/price";
 
 // Tranzila, the Payment Clearing Provider. Nothing here touches the database.
 // Hosted page: https://docs.tranzila.com/docs/payments-and-billing/iframe-integration-directng
@@ -153,8 +153,9 @@ const KEPT_FIELDS = [
  * Asks Tranzila itself about a transaction, and returns it only if it's a successful charge in ILS
  * that was made for this payment. Throws, saying why, about anything else or anything unclear.
  *
- * The docs list the fields of a transaction only for the sibling report API. They don't say whether
- * our pdesc comes back in one of its user_defined fields, so it's checked if it does.
+ * The docs list the fields of a transaction only for the sibling report API. They don't say where, or
+ * whether, our pdesc comes back, so it's checked in the user_defined fields, and the names of the
+ * fields that hold it are kept with the payment.
  */
 export async function verifyCharge(
   config: TranzilaConfig,
@@ -180,7 +181,10 @@ export async function verifyCharge(
   if (field("processor_response_code") !== "000") refuse("processor_response_code");
   if (!["1", "376", "ILS", "NIS"].includes(field("currency").toUpperCase())) refuse("currency");
   if (/credit|refund|cancel|void/i.test(field("txn_type"))) refuse("txn_type");
-  const amount = parsePrice(field("amount")) ?? refuse("amount");
+  // In agorot, unlike the hosted page's sum: a charge of 15 shekels came back as "1500". Anything but
+  // whole agorot is refused, because the wrong unit is off by a factor of 100.
+  if (!/^[1-9]\d{0,8}$/.test(field("amount"))) refuse("amount");
+  const amount = Number(field("amount"));
 
   // An old transaction must not pay for a new Order. Days, because the time zone isn't documented.
   const date = /^\d{4}-\d{2}-\d{2}/.exec(field("transaction_date"))?.[0];
@@ -193,11 +197,16 @@ export async function verifyCharge(
     if (/^[\da-f]{32}$/i.test(value) && value.toLowerCase() !== ours) refuse(name);
   }
 
+  const idFields = Object.keys(found).filter((name) => field(name).toLowerCase().includes(ours));
+
   const installments = Number(field("number_of_payments"));
   return {
     amount,
     authorizationNumber: field("authorization_number") || null,
     installments: Number.isInteger(installments) && installments > 1 ? installments : 1,
-    details: Object.fromEntries(KEPT_FIELDS.map((name) => [name, field(name)])),
+    details: {
+      ...Object.fromEntries(KEPT_FIELDS.map((name) => [name, field(name)])),
+      payment_id_fields: idFields.join(", "),
+    },
   };
 }
