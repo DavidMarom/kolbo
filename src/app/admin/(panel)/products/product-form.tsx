@@ -1,11 +1,13 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import type { AddOnRow } from "@/catalog/add-on-input";
 import type { ProductFormValues } from "@/catalog/product-input";
 import styles from "../../admin.module.css";
 import { CheckboxList } from "../checkbox-list";
 import { Field } from "../field";
 import type { ProductFormState } from "./actions";
+import { AddOnFields, useAddOns } from "./add-on-fields";
 import { ImageField, type PickedImage } from "./image-field";
 import { MainImageField, type ProductImage } from "./main-image-field";
 import { StockFields, useStock, type SavedStock } from "./stock-fields";
@@ -19,6 +21,9 @@ type Props = {
   /** The images of the saved Product's Variants. */
   images?: ProductImage[];
   categories: { id: string; name: string }[];
+  savedAddOns?: AddOnRow[];
+  /** The other Products of the Store. */
+  otherProducts: { id: string; name: string }[];
 };
 
 export function ProductForm(props: Props) {
@@ -27,11 +32,13 @@ export function ProductForm(props: Props) {
   const [image, setImage] = useState<PickedImage>();
   const [imageBusy, setImageBusy] = useState(false);
   const stock = useStock(savedStock);
+  const addOns = useAddOns(props.savedAddOns);
   const [state, submit, pending] = useActionState(
     (previous: ProductFormState | null, formData: FormData) => {
       if (image) formData.set("image", image);
       else if (image === null) formData.set("removeImage", "on");
       stock.writeTo(formData);
+      addOns.writeTo(formData);
       return action(previous, formData);
     },
     null,
@@ -114,6 +121,7 @@ export function ProductForm(props: Props) {
         </>
       )}
       <StockFields stock={stock} error={errors?.options} />
+      <AddOnFields addOns={addOns} products={props.otherProducts} error={errors?.addOns} />
       <CheckboxList
         legend="קטגוריות"
         name="categoryIds"

@@ -60,6 +60,28 @@ export const productCategories = pgTable(
   ],
 );
 
+/** An Add-on: a Product offered at a discount to whoever buys another Product. */
+export const productAddOns = pgTable(
+  "product_add_ons",
+  {
+    productId: uuid()
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    addOnProductId: uuid()
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    /** Off the Add-on's current price. */
+    discountPercent: integer().notNull(),
+    position: integer().notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ columns: [t.productId, t.addOnProductId] }),
+    index("product_add_ons_add_on_product_id_idx").on(t.addOnProductId),
+    check("product_add_ons_not_itself", sql`${t.productId} <> ${t.addOnProductId}`),
+    check("product_add_ons_discount_percent_valid", sql`${t.discountPercent} between 1 and 100`),
+  ],
+);
+
 /** An option a Product is sold by, such as Size or Color. */
 export const productOptions = pgTable(
   "product_options",

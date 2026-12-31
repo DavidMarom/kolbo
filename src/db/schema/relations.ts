@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import {
   categories,
+  productAddOns,
   productCategories,
   productOptions,
   productOptionValues,
@@ -15,6 +16,19 @@ export const productsRelations = relations(products, ({ many }) => ({
   variants: many(variants),
   options: many(productOptions),
   productCategories: many(productCategories),
+  addOns: many(productAddOns, { relationName: "addOnsOfProduct" }),
+}));
+
+export const productAddOnsRelations = relations(productAddOns, ({ one }) => ({
+  product: one(products, {
+    relationName: "addOnsOfProduct",
+    fields: [productAddOns.productId],
+    references: [products.id],
+  }),
+  addOnProduct: one(products, {
+    fields: [productAddOns.addOnProductId],
+    references: [products.id],
+  }),
 }));
 
 export const variantsRelations = relations(variants, ({ one, many }) => ({

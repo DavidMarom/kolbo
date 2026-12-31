@@ -73,6 +73,8 @@ function CartLineItem({ line, onRemoved }: { line: Line; onRemoved: (name: strin
     isLowered,
   } = line;
   const [quantity, setQuantity] = useOptimistic(line.quantity);
+  // Until the server answers, the discount is the one of the last quantity.
+  const discount = Math.min(line.discount, price * quantity);
   const name = variantName ? `${productName}, ${variantName}` : productName;
   return (
     <li className={styles.line}>
@@ -86,6 +88,13 @@ function CartLineItem({ line, onRemoved }: { line: Line; onRemoved: (name: strin
         </h2>
         {variantName && <p>{variantName}</p>}
         <p>מחיר ליחידה: {formatPrice(price)}</p>
+        {discount > 0 && (
+          <p className={styles.discount}>
+            הנחה על מוצר נלווה: {formatPrice(discount)}
+            {line.discountedQuantity < line.quantity &&
+              ` (על ${line.discountedQuantity} מתוך ${line.quantity})`}
+          </p>
+        )}
       </div>
       <div className={styles.controls}>
         {outOfStock ? (
@@ -103,7 +112,7 @@ function CartLineItem({ line, onRemoved }: { line: Line; onRemoved: (name: strin
                 })
               }
             />
-            <strong>{formatPrice(price * quantity)}</strong>
+            <strong>{formatPrice(price * quantity - discount)}</strong>
             {isLowered && <p className={styles.error}>הכמות עודכנה, כי אין במלאי מספיק יחידות.</p>}
           </>
         )}

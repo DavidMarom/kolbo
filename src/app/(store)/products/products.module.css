@@ -165,6 +165,82 @@
   font-weight: 600;
 }
 
+.addOns {
+  flex-basis: 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.addOns legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.addOn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-block: 0.75rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.addOnChoice {
+  display: flex;
+  flex: 1 1 16rem;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.addOnChoice input {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.addOnImage {
+  position: relative;
+  flex: none;
+  inline-size: 4rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--tint);
+  border-radius: calc(var(--box-radius) / 3);
+}
+
+.addOnImage img {
+  object-fit: contain;
+  mix-blend-mode: var(--image-blend);
+}
+
+/* The size of a line of text in every Theme, and not of the Product's own price. */
+.info .addOns .addOn .price {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.addOnPercent {
+  font-weight: 600;
+}
+
+.addOnVariant {
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  padding-inline: 0.75rem;
+  color: inherit;
+  font: inherit;
+  background: var(--paper);
+  border: 1px solid var(--control-line);
+  border-radius: var(--field-radius);
+}
+
 .optionValue {
   position: relative;
   display: flex;

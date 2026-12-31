@@ -1,14 +1,19 @@
 import { asc, inArray } from "drizzle-orm";
+import { listAddOnsAmong } from "@/catalog/add-ons";
 import { summarizeVariants } from "@/catalog/summary";
 import { joinOptions, variantOptions } from "@/catalog/variants";
 import { getDb } from "@/db";
 import { productOptions, productOptionValues, variants } from "@/db/schema";
+import { addOnDiscounts, type LineDiscount } from "./add-on-discounts";
 import { orderLimit, type CartLine } from "./lines";
+
+const NO_DISCOUNT: LineDiscount = { discount: 0, discountedQuantity: 0 };
 
 /**
  * Looks up the Variants of a Cart as they are in the catalog now. A line whose Variant was deleted
  * is left out. An Out of Stock line stays, but isn't part of the total. A line with more than there
- * is in stock is lowered to what there is.
+ * is in stock is lowered to what there is. An Add-on that is there with its Product gets its discount,
+ * however it was added.
  */
 export async function loadCart(cartLines: CartLine[]) {
   const found =
@@ -33,7 +38,7 @@ export async function loadCart(cartLines: CartLine[]) {
           },
         });
   const byId = new Map(found.map((variant) => [variant.id, variant]));
-  const lines = cartLines.flatMap(({ variantId, quantity: wanted }) => {
+  const plainLines = cartLines.flatMap(({ variantId, quantity: wanted }) => {
     const variant = byId.get(variantId);
     if (!variant) return [];
     const { product, price, stock, outOfStock } = variant;
@@ -42,6 +47,7 @@ export async function loadCart(cartLines: CartLine[]) {
     const options = variantOptions(product, variant);
     return {
       variantId,
+      productId: product.id,
       quantity,
       /** The most of this Variant that can be ordered now. */
       maxQuantity,
@@ -56,8 +62,16 @@ export async function loadCart(cartLines: CartLine[]) {
       imageId: variant.imageId ?? summarizeVariants(product.variants, product.mainImageId).imageId,
       price,
       outOfStock,
-      lineTotal: price * quantity,
     };
+  });
+  const discounts = addOnDiscounts(
+    plainLines.filter(({ outOfStock }) => !outOfStock),
+    await listAddOnsAmong([...new Set(plainLines.map(({ productId }) => productId))]),
+  );
+  const lines = plainLines.map((line) => {
+    const { discount, discountedQuantity } = discounts.get(line.variantId) ?? NO_DISCOUNT;
+    const lineTotal = line.price * line.quantity - discount;
+    return { ...line, discount, discountedQuantity, lineTotal };
   });
   return {
     lines,

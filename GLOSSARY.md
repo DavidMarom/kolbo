@@ -68,6 +68,10 @@ _Avoid_: collection, tag, department
 An optional earlier price on a Variant, shown crossed out next to its current price to show a sale.
 _Avoid_: sale price, original price, discount
 
+**Add-on**:
+A Product that the Merchant attaches to another Product, with a discount in percent for whoever buys the two together (מוצר נלווה). A Product can have several, each with its own discount. It goes one way: a case can be an Add-on of a phone without the phone being one of the case.
+_Avoid_: bundle, upsell, cross-sell, related product
+
 **Stock**:
 How many of a Variant are left to sell (כמות במלאי). The Merchant sets it, and it goes down when an Order is Paid. A Variant with no Stock set is sold with no limit.
 _Avoid_: inventory, stock level, quantity (that's how many a Customer orders)

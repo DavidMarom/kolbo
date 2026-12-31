@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useId, useState, type ReactNode } from "react";
 import { AddToCart } from "../cart/add-to-cart";
 import store from "../store.module.css";
+import type { AddOn } from "./add-ons";
 import { Price, SaleBadge } from "./price";
 import styles from "./products.module.css";
 
@@ -23,13 +24,14 @@ type Props = {
   variants: PickerVariant[];
   /** Undefined if the Merchant didn't choose a Main Image. */
   mainImageUrl: string | undefined;
+  addOns: AddOn[];
   /** What comes after the choice, such as the description. */
   children: ReactNode;
 };
 
 /** A Product: the image and price of one Variant, and a way to choose another and add it to the Cart. */
 export function VariantPicker(props: Props) {
-  const { productName, options, variants, mainImageUrl, children } = props;
+  const { productName, options, variants, mainImageUrl, addOns, children } = props;
   const groupName = useId();
   // Starts with the Main Image, unless what it shows can't be bought and something else can.
   const [selected, setSelected] = useState(() => {
@@ -91,7 +93,7 @@ export function VariantPicker(props: Props) {
           </fieldset>
         ))}
         {!variant.outOfStock && (
-          <AddToCart variantId={variant.id} maxQuantity={variant.maxQuantity} />
+          <AddToCart variantId={variant.id} maxQuantity={variant.maxQuantity} addOns={addOns} />
         )}
         {children}
       </div>

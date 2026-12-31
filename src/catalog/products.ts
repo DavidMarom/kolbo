@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { getDb, type Transaction } from "@/db";
 import {
   categories,
+  productAddOns,
   productCategories,
   productOptions,
   productOptionValues,
@@ -9,6 +10,7 @@ import {
   variants,
 } from "@/db/schema";
 import { isUuid } from "@/db/uuid";
+import { setAddOns } from "./add-ons";
 import type { ImageChange, ImageInput } from "./image-input";
 import { addImage, deleteUnusedImages } from "./images";
 import { lockProduct } from "./lock";
@@ -63,6 +65,7 @@ export async function createProduct(
     });
     if (input.stock) await replaceVariants(tx, product.id, input.stock.options, input.stock.stocks);
     await setCategories(tx, product.id, input.categoryIds);
+    if (input.addOns) await setAddOns(tx, product.id, input.addOns);
     return product;
   });
 }
@@ -91,6 +94,7 @@ export async function updateProduct(
       .set({ name: input.name, description: input.description, slug })
       .where(eq(products.id, id));
     await setCategories(tx, id, input.categoryIds);
+    if (input.addOns) await setAddOns(tx, id, input.addOns);
     if (input.mainImageId) await setMainImage(tx, id, input.mainImageId);
 
     // There is no default Variant if options were added while the form was open.
@@ -167,6 +171,7 @@ const details = {
     with: { values: { orderBy: asc(productOptionValues.position) } },
   },
   productCategories: { with: { category: true } },
+  addOns: { orderBy: asc(productAddOns.position) },
 } as const;
 
 export function findProductBySlug(slug: string) {

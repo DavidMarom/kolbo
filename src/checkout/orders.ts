@@ -51,13 +51,14 @@ export async function savePendingOrder(
     if (replaced) await tx.delete(orderLines).where(eq(orderLines.orderId, replaced.id));
     const order = replaced ?? (await tx.insert(orders).values(values).returning())[0]!;
     await tx.insert(orderLines).values(
-      lines.map(({ variantId, productName, options, price, quantity }, position) => ({
+      lines.map(({ variantId, productName, options, price, quantity, discount }, position) => ({
         orderId: order.id,
         variantId,
         productName,
         options,
         unitPrice: price,
         quantity,
+        discount,
         position,
       })),
     );

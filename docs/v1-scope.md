@@ -32,6 +32,7 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - The Product form offers color and size, each of them optional, with a Stock for every combination. A Product with neither has one Stock. Other options are added on the options page.
 - Stock goes down when an Order is Paid, not when it's made, so an unpaid Order holds nothing back. If two Customers pay for the last one, both Orders are Paid, the Stock stops at 0, and the Order shows the Merchant how many are missing.
 - Stock that the Merchant didn't change in a form isn't saved with it, so a sale made meanwhile isn't undone.
+- The Merchant can attach **Add-ons** to a Product in its form: other Products, each with its own discount of 1 to 100 percent (decided 2026-12-31). The Product's page offers the ones that are in stock, to add to the Cart with it.
 - **Categories** are flat, and a Product can be in several.
 - Slugs for Products, Categories and Pages are in Hebrew. They're generated automatically from the name and the Merchant can edit them. Route prefixes are in English (`/products/חולצה-כחולה`).
 - Storefront search is a case-insensitive substring match on Product names and descriptions.
@@ -55,6 +56,9 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - It holds up to 50 different Variants and up to 99 of each. It always shows current prices.
 - A Customer can't order more than the Stock. If it goes down below what is in the Cart, the quantity is lowered and the Cart says so.
 - A Variant that goes Out of Stock stays in the Cart, marked and left out of the total. One that is deleted disappears from it.
+
+- An **Add-on** gets its discount while its Product is in the Cart too, however it was added. Each unit of the Product discounts one unit of each of its Add-ons, and further units cost the full price. If two Products have the same Add-on, the larger discount is used first. A Product that is Out of Stock discounts nothing.
+- The discount is off the Add-on's current price, and an Order Line keeps it, so later changes don't affect the Order. Free shipping is decided by the total after discounts.
 
 ## Checkout
 

@@ -665,3 +665,26 @@
   background: #1d4ed8;
   border-color: #1d4ed8;
 }
+
+.addOn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem auto;
+  gap: 0.5rem 0.75rem;
+  align-items: start;
+}
+
+/* Next to the fields and not to their labels. */
+.addOn > button {
+  margin-block-start: 1.75rem;
+}
+
+@media (max-width: 30rem) {
+  .addOn {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+
+  .addOn > :first-child {
+    grid-column: 1 / -1;
+  }
+}

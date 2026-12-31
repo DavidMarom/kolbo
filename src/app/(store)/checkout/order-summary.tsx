@@ -7,6 +7,8 @@ export type SummaryLine = {
   /** Empty for a default Variant. */
   variantName: string;
   quantity: number;
+  /** What an Add-on's discount took off the line. */
+  discount: number;
   lineTotal: number;
 };
 
@@ -22,12 +24,17 @@ export function OrderSummary({ lines, linesTotal, shipping }: Props) {
   return (
     <>
       <ul className={styles.lines}>
-        {lines.map(({ id, productName, variantName, quantity, lineTotal }) => (
+        {lines.map(({ id, productName, variantName, quantity, discount, lineTotal }) => (
           <li key={id}>
             <span>
               {productName}
               {variantName && `, ${variantName}`}
               <span className={styles.hint}>כמות: {quantity}</span>
+              {discount > 0 && (
+                <span className={styles.hint}>
+                  כולל הנחה על מוצר נלווה: {formatPrice(discount)}
+                </span>
+              )}
             </span>
             <span>{formatPrice(lineTotal)}</span>
           </li>
@@ -41,11 +48,7 @@ export function OrderSummary({ lines, linesTotal, shipping }: Props) {
         <div>
           <dt>{shipping ? shipping.name : "משלוח"}</dt>
           <dd>
-            {!shipping
-              ? "לפי הבחירה"
-              : shipping.price === 0
-                ? "חינם"
-                : formatPrice(shipping.price)}
+            {!shipping ? "לפי הבחירה" : shipping.price === 0 ? "חינם" : formatPrice(shipping.price)}
           </dd>
         </div>
         <div className={styles.grandTotal}>
