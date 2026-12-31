@@ -65,6 +65,13 @@ export function ProductForm(props: Props) {
           <textarea {...props} name="description" rows={5} defaultValue={values?.description} />
         )}
       </Field>
+      <CheckboxList
+        legend="קטגוריות"
+        name="categoryIds"
+        items={categories}
+        selected={values?.categoryIds ?? []}
+        empty="עדיין אין קטגוריות. אפשר להוסיף אותן בעמוד הקטגוריות."
+      />
       {images.length > 1 && (
         // The key applies the choice again after React clears the form.
         <MainImageField
@@ -122,13 +129,6 @@ export function ProductForm(props: Props) {
       )}
       <StockFields stock={stock} error={errors?.options} />
       <AddOnFields addOns={addOns} products={props.otherProducts} error={errors?.addOns} />
-      <CheckboxList
-        legend="קטגוריות"
-        name="categoryIds"
-        items={categories}
-        selected={values?.categoryIds ?? []}
-        empty="עדיין אין קטגוריות. אפשר להוסיף אותן בעמוד הקטגוריות."
-      />
       <Field
         label="כתובת המוצר בחנות (לא חובה)"
         hint={
