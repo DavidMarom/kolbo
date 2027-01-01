@@ -1,3 +1,4 @@
+import { parseAddOns, type AddOnInput } from "./add-on-input";
 import { slugify } from "./slug";
 import { parseStockForm, type StockInput } from "./stock-input";
 import {
@@ -18,8 +19,12 @@ export type ProductFormValues = {
   mainImageId: string;
   /** The options and stocks as JSON. Null if the Merchant didn't change them. */
   stock: { options: string; stocks: string } | null;
+  /** The Add-ons as JSON. Null if the form didn't send them. */
+  addOns: string | null;
 };
-export type ProductFormErrors = Partial<Record<"name" | "slug" | "image" | "options", string>> &
+export type ProductFormErrors = Partial<
+  Record<"name" | "slug" | "image" | "options" | "addOns", string>
+> &
   VariantFormErrors;
 
 export type ProductInput = {
@@ -33,6 +38,8 @@ export type ProductInput = {
   mainImageId?: string;
   /** Undefined to keep the options and stocks as they are. */
   stock?: StockInput;
+  /** Undefined to keep the Add-ons as they are. */
+  addOns?: AddOnInput[];
 };
 
 export function readProductForm(formData: FormData): ProductFormValues {
@@ -53,6 +60,7 @@ export function readProductForm(formData: FormData): ProductFormValues {
       : null,
     mainImageId: text("mainImageId"),
     stock: formData.has("options") ? { options: text("options"), stocks: text("stocks") } : null,
+    addOns: formData.has("addOns") ? text("addOns") : null,
   };
 }
 
@@ -71,6 +79,9 @@ export function parseProduct(
   const stock = values.stock && parseStockForm(values.stock.options, values.stock.stocks);
   if (stock?.error) errors.options = stock.error;
 
+  const addOns = values.addOns === null ? undefined : parseAddOns(values.addOns);
+  if (addOns?.error) errors.addOns = addOns.error;
+
   const slug = values.slug ? slugify(values.slug) : undefined;
   if (slug === "") errors.slug = "הכתובת צריכה להכיל אותיות או מספרים.";
 
@@ -85,6 +96,7 @@ export function parseProduct(
       variant: variant?.input ?? null,
       mainImageId: values.mainImageId || undefined,
       stock: stock?.input,
+      addOns: addOns?.input,
     },
   };
 }

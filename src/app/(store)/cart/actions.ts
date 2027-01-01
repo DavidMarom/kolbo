@@ -22,6 +22,26 @@ async function readExistingLines(): Promise<CartLine[]> {
   return lines.map(({ variantId, quantity }) => ({ variantId, quantity }));
 }
 
+/** Adds one of each Add-on that the Customer marked. Its discount is worked out by loadCart(). */
+async function addAddOns(before: CartLine[], formData: FormData) {
+  const chosen = formData
+    .getAll("addOn")
+    .map((productId) => String(formData.get(`addOnVariant-${String(productId)}`)))
+    .filter(isUuid);
+  const { lines: found } = await loadCart(chosen.map((variantId) => ({ variantId, quantity: 1 })));
+  let lines = before;
+  const addedNames: string[] = [];
+  const refusedNames: string[] = [];
+  for (const { variantId, productName, outOfStock, maxQuantity } of found) {
+    const inCart = lines.find((line) => line.variantId === variantId)?.quantity ?? 0;
+    const next =
+      outOfStock || inCart >= maxQuantity ? undefined : addLine(lines, { variantId, quantity: 1 });
+    if (next) lines = next;
+    (next ? addedNames : refusedNames).push(productName);
+  }
+  return { lines, addedNames, refusedNames };
+}
+
 export async function addToCartAction(
   _previous: AddToCartState,
   formData: FormData,
@@ -38,24 +58,33 @@ export async function addToCartAction(
   const before = await readExistingLines();
   const added = addLine(before, { variantId, quantity });
   if (!added) return refuse(`אפשר לשים בעגלה עד ${MAX_LINES} מוצרים שונים.`);
-  const lines = added.map((line) =>
+  const withProduct = added.map((line) =>
     line.variantId === variantId
       ? { variantId, quantity: Math.min(line.quantity, variant.maxQuantity) }
       : line,
   );
+  const { lines, addedNames, refusedNames } = await addAddOns(withProduct, formData);
   await writeCartCookie(lines);
 
   const inCart = lines.find((line) => line.variantId === variantId)!.quantity;
   const wanted = quantity + (before.find((line) => line.variantId === variantId)?.quantity ?? 0);
+  const message =
+    wanted > variant.maxQuantity && variant.maxQuantity < MAX_QUANTITY
+      ? `במלאי יש רק ${variant.maxQuantity}, וזו הכמות שבעגלה עכשיו.`
+      : wanted > MAX_QUANTITY
+        ? `אפשר להזמין עד ${MAX_QUANTITY} יחידות מכל מוצר, וזו הכמות שבעגלה עכשיו.`
+        : `נוסף לעגלה. הכמות בעגלה: ${inCart}.`;
   return {
     variantId,
     added: true,
-    message:
-      wanted > variant.maxQuantity && variant.maxQuantity < MAX_QUANTITY
-        ? `במלאי יש רק ${variant.maxQuantity}, וזו הכמות שבעגלה עכשיו.`
-        : wanted > MAX_QUANTITY
-          ? `אפשר להזמין עד ${MAX_QUANTITY} יחידות מכל מוצר, וזו הכמות שבעגלה עכשיו.`
-          : `נוסף לעגלה. הכמות בעגלה: ${inCart}.`,
+    message: [
+      message,
+      addedNames.length > 0 && `נוסף גם: ${addedNames.join(", ")}.`,
+      refusedNames.length > 0 &&
+        `לא נוסף, כי אין עוד במלאי או שהעגלה מלאה: ${refusedNames.join(", ")}.`,
+    ]
+      .filter(Boolean)
+      .join(" "),
   };
 }
 

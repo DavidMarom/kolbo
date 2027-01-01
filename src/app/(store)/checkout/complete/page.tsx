@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { joinOptions } from "@/catalog/variants";
 import { getCheckoutOrder } from "@/checkout/cookie";
+import { toSummaryLine } from "@/orders/line-total";
 import styles from "../checkout.module.css";
 import { OrderSummary } from "../order-summary";
 import { FinishCheckout } from "./finish-checkout";
@@ -45,13 +45,7 @@ export default async function CompletePage() {
       <section className={styles.summary} aria-labelledby="summary">
         <h2 id="summary">מה בהזמנה</h2>
         <OrderSummary
-          lines={order.lines.map(({ id, productName, options, quantity, unitPrice }) => ({
-            id,
-            productName,
-            variantName: joinOptions(options),
-            quantity,
-            lineTotal: unitPrice * quantity,
-          }))}
+          lines={order.lines.map(toSummaryLine)}
           linesTotal={order.linesTotal}
           shipping={{ name: order.shippingMethodName, price: order.shippingPrice }}
         />

@@ -6,6 +6,7 @@ import { requireMerchant } from "@/auth/session";
 import { formatPrice } from "@/catalog/price";
 import { joinOptions } from "@/catalog/variants";
 import { abandonedAt } from "@/orders/abandon";
+import { orderLineTotal } from "@/orders/line-total";
 import { findOrder } from "@/orders/orders";
 import { getOrderPayments } from "@/payments/payments";
 import styles from "../../../admin.module.css";
@@ -72,15 +73,15 @@ export default async function AdminOrderPage({
       )}
       {extra.map(({ id, amount, providerIndex }) => (
         <p key={id} role="alert" className={styles.warning}>
-          <strong>הלקוח חויב ב-{formatPrice(amount)}, והחיוב לא משלם על ההזמנה הזאת.</strong> זה קורה
-          למשל כשמשלמים פעמיים, או אחרי שההזמנה השתנתה או בוטלה. כדאי לבדוק ולהחזיר את הכסף דרך האתר
-          של טרנזילה. מספר העסקה: <bdi dir="ltr">{providerIndex}</bdi>.
+          <strong>הלקוח חויב ב-{formatPrice(amount)}, והחיוב לא משלם על ההזמנה הזאת.</strong> זה
+          קורה למשל כשמשלמים פעמיים, או אחרי שההזמנה השתנתה או בוטלה. כדאי לבדוק ולהחזיר את הכסף דרך
+          האתר של טרנזילה. מספר העסקה: <bdi dir="ltr">{providerIndex}</bdi>.
         </p>
       ))}
       {unverified.map((index) => (
         <p key={index} role="alert" className={styles.warning}>
-          <strong>התקבלה הודעה על תשלום שלא הצלחנו לאמת מול טרנזילה.</strong> ייתכן שהלקוח חויב. לפני
-          ששולחים משהו, כדאי לחפש באתר של טרנזילה את עסקה מספר <bdi dir="ltr">{index}</bdi>.
+          <strong>התקבלה הודעה על תשלום שלא הצלחנו לאמת מול טרנזילה.</strong> ייתכן שהלקוח חויב.
+          לפני ששולחים משהו, כדאי לחפש באתר של טרנזילה את עסקה מספר <bdi dir="ltr">{index}</bdi>.
         </p>
       ))}
 
@@ -174,7 +175,7 @@ export default async function AdminOrderPage({
           </thead>
           <tbody>
             {order.lines.map(
-              ({ id, productName, options, unitPrice, quantity, missingQuantity }) => (
+              ({ id, productName, options, unitPrice, quantity, discount, missingQuantity }) => (
                 <tr key={id}>
                   <td>
                     {productName}
@@ -189,7 +190,14 @@ export default async function AdminOrderPage({
                       <div className={styles.fieldError}>חסרות במלאי: {missingQuantity}</div>
                     )}
                   </td>
-                  <td>{formatPrice(unitPrice * quantity)}</td>
+                  <td>
+                    {formatPrice(orderLineTotal({ unitPrice, quantity, discount }))}
+                    {discount > 0 && (
+                      <div className={styles.hint}>
+                        אחרי הנחה על מוצר נלווה: {formatPrice(discount)}
+                      </div>
+                    )}
+                  </td>
                 </tr>
               ),
             )}

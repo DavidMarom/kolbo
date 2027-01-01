@@ -27,13 +27,16 @@ export default async function CheckoutPage() {
         </p>
       ) : (
         <CheckoutForm
-          lines={lines.map(({ variantId, productName, variantName, quantity, lineTotal }) => ({
-            id: variantId,
-            productName,
-            variantName,
-            quantity,
-            lineTotal,
-          }))}
+          lines={lines.map(
+            ({ variantId, productName, variantName, quantity, discount, lineTotal }) => ({
+              id: variantId,
+              productName,
+              variantName,
+              quantity,
+              discount,
+              lineTotal,
+            }),
+          )}
           linesTotal={cart.total}
           hasOutOfStock={lines.length < cart.lines.length}
           hasLowered={lines.some(({ isLowered }) => isLowered)}

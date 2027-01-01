@@ -138,6 +138,8 @@ export const orderLines = pgTable(
     options: jsonb().$type<{ name: string; value: string }[]>().notNull().default([]),
     unitPrice: agorot().notNull(),
     quantity: integer().notNull(),
+    /** Off the whole line, for an Add-on. The Customer pays unitPrice * quantity - discount. */
+    discount: agorot().notNull().default(0),
     /** How many of the quantity weren't in stock when the Order was Paid. Set by takeStock(). */
     missingQuantity: integer().notNull().default(0),
     position: integer().notNull().default(0),
@@ -147,6 +149,10 @@ export const orderLines = pgTable(
     index("order_lines_variant_id_idx").on(t.variantId),
     check("order_lines_unit_price_not_negative", sql`${t.unitPrice} >= 0`),
     check("order_lines_quantity_positive", sql`${t.quantity} > 0`),
+    check(
+      "order_lines_discount_valid",
+      sql`${t.discount} between 0 and ${t.unitPrice} * ${t.quantity}`,
+    ),
     check(
       "order_lines_missing_quantity_valid",
       sql`${t.missingQuantity} between 0 and ${t.quantity}`,

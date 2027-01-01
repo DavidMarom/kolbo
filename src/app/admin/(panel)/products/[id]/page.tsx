@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireMerchant } from "@/auth/session";
+import { listAddOnChoices } from "@/catalog/add-ons";
 import { listCategories } from "@/catalog/categories";
 import { imageUrl } from "@/catalog/images";
 import { priceToInput } from "@/catalog/price";
@@ -23,6 +24,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
   ]);
   if (!product) notFound();
 
+  const otherProducts = await listAddOnChoices(product.id);
   const hasOptions = product.options.length > 0;
   const [variant] = product.variants;
   return (
@@ -83,6 +85,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
                 },
           mainImageId: summarizeVariants(product.variants, product.mainImageId).imageId ?? "",
           stock: null,
+          addOns: null,
         }}
         savedStock={{
           options: product.options.map(({ id, name, values }) => ({
@@ -100,6 +103,11 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
         savedImageUrl={variant?.imageId ? imageUrl(variant.imageId) : undefined}
         images={productImages(product).map(({ id, name }) => ({ id, name, url: imageUrl(id) }))}
         categories={categories}
+        savedAddOns={product.addOns.map(({ addOnProductId, discountPercent }) => ({
+          productId: addOnProductId,
+          discountPercent: String(discountPercent),
+        }))}
+        otherProducts={otherProducts}
       />
     </>
   );

@@ -60,6 +60,14 @@ async function fillStore() {
     { contentType: "image/png", data: Buffer.from(Array.from({ length: 256 }, (_, i) => i)) },
   );
   const { id } = product!;
+  await createProduct({
+    name: "כובע",
+    description: "",
+    slug: undefined,
+    categoryIds: [],
+    variant: { price: 3000, compareAtPrice: null },
+    addOns: [{ productId: id, discountPercent: 20 }],
+  });
   await saveOptions(id, [{ name: "מידה", values: [{ value: "S" }, { value: "M" }] }]);
   const [variant] = await db.update(variants).set({ stock: 0 }).returning();
   await updateStoreSettings(
@@ -87,6 +95,7 @@ async function fillStore() {
     productName: "חולצה",
     options: [{ name: "מידה", value: "S" }],
     unitPrice: 5000,
+    discount: 500,
     quantity: 1,
   });
   const [charge] = await db

@@ -154,6 +154,10 @@
   margin: 0;
 }
 
+.details .discount {
+  font-weight: 600;
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;

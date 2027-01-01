@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { decodeSlug } from "@/app/slug-param";
+import { listAvailableAddOns } from "@/catalog/add-ons";
 import { imageUrl } from "@/catalog/images";
 import { orderLimit } from "@/cart/lines";
 import { findProductBySlug } from "@/catalog/products";
@@ -23,8 +24,9 @@ export async function generateMetadata({
 }
 
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
-  const { name, description, variants, mainImageId, options, productCategories } =
+  const { id, name, description, variants, mainImageId, options, productCategories } =
     await getProduct(params);
+  const addOns = await listAvailableAddOns(id);
   return (
     <main>
       <VariantPicker
@@ -46,6 +48,10 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
             valueIds: optionValues.map(({ optionValueId }) => optionValueId),
           }),
         )}
+        addOns={addOns.map(({ imageId, ...addOn }) => ({
+          ...addOn,
+          imageUrl: imageId ? imageUrl(imageId) : undefined,
+        }))}
       >
         {description && <p className={styles.description}>{description}</p>}
         {productCategories.length > 0 && (
