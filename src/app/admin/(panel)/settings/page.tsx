@@ -27,6 +27,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
     supportPhone,
     supportEmail,
     terms,
+    popupEnabled,
+    popupTitle,
+    popupText,
   } = settings;
 
   return (
@@ -51,6 +54,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
           supportPhone: supportPhone ?? "",
           supportEmail: supportEmail ?? "",
           terms: terms ?? "",
+          popupEnabled: popupEnabled ? "on" : "",
+          popupTitle: popupTitle ?? "",
+          popupText: popupText ?? "",
         }}
         savedLogoUrl={logoImageId ? imageUrl(logoImageId) : undefined}
         defaultName={DEFAULT_STORE_NAME}

@@ -159,6 +159,107 @@ test("a Merchant sets the terms of use and the customer service details", async 
   });
 });
 
+test("a Merchant turns the Entry Pop-up on and off", async ({ page, context }) => {
+  const save = page.getByRole("button", { name: "שמירת ההגדרות" });
+  const saved = page.getByRole("status");
+  const enabled = page.getByLabel("להציג את הפופ-אפ בחנות");
+  const title = page.getByLabel("כותרת", { exact: true });
+  const text = page.getByLabel("טקסט", { exact: true });
+
+  await page.goto("/admin/sign-in");
+  await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "כניסה" }).click();
+  await page.getByRole("link", { name: "הגדרות" }).click();
+
+  await test.step("it can't be on with nothing to say", async () => {
+    await enabled.check();
+    await save.click();
+    await expect(page.getByText("צריך למלא כותרת או טקסט")).toBeVisible();
+    await expect(enabled).toBeChecked();
+    await title.fill("מבצע חורף");
+    await text.fill("משלוח חינם\nעד יום שישי");
+    await save.click();
+    await expect(saved).toContainText("נשמרו");
+    await expect(enabled).toBeChecked();
+  });
+
+  await test.step("a Customer sees it once in each visit, in every Theme", async () => {
+    for (const name of ["צבעוני", "קטלוג", "שקט"]) {
+      await page.getByRole("radio", { name }).check();
+      await save.click();
+      await expect(page.getByRole("radio", { name })).toBeChecked();
+      await expect(saved).toContainText("נשמרו");
+      const visit = await context.newPage();
+      await visit.setViewportSize({ width: 360, height: 740 });
+      const popup = visit.getByRole("dialog", { name: "מבצע חורף" });
+      await visit.goto("/products");
+      await expect(popup).toBeVisible();
+      await expect(popup).toContainText("משלוח חינם");
+      await expect(popup).toBeFocused();
+      await visit.keyboard.press("Tab");
+      await expect(popup.getByRole("button", { name: "סגירה" })).toBeFocused();
+      expect(await visit.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+      await popup.getByRole("button", { name: "המשך לחנות" }).click();
+      await expect(popup).toBeHidden();
+      await visit.getByRole("banner").getByRole("link").first().click();
+      await expect(visit).toHaveURL("/");
+      await visit.reload({ waitUntil: "networkidle" });
+      await expect(popup).toBeHidden();
+      await visit.close();
+    }
+  });
+
+  await test.step("it closes from the keyboard and by a click outside it", async () => {
+    for (const close of ["keyboard", "outside"]) {
+      const visit = await context.newPage();
+      await visit.goto("/");
+      const popup = visit.getByRole("dialog");
+      await expect(popup).toBeVisible();
+      if (close === "keyboard") await visit.keyboard.press("Escape");
+      else await visit.mouse.click(5, 5);
+      await expect(popup).toBeHidden();
+      await visit.close();
+    }
+  });
+
+  await test.step("it waits until the Customer leaves the checkout", async () => {
+    await page.goto("/admin/products/new");
+    await page.getByLabel("שם המוצר").fill("צעיף");
+    await page.getByLabel("מחיר בשקלים").fill("50");
+    await page.getByRole("button", { name: "שמירת המוצר" }).click();
+    await expect(saved).toBeVisible();
+    const first = await context.newPage();
+    await first.goto("/products/צעיף");
+    await first.getByRole("dialog").getByRole("button", { name: "המשך לחנות" }).click();
+    await first.getByRole("button", { name: "הוספה לעגלה" }).click();
+    await expect(first.getByRole("link", { name: "מעבר לעגלה" })).toBeVisible();
+    await first.close();
+
+    const visit = await context.newPage();
+    await visit.goto("/checkout", { waitUntil: "networkidle" });
+    await expect(visit.getByRole("heading", { level: 1 })).toHaveText("פרטים ומשלוח");
+    await expect(visit.getByRole("dialog")).toBeHidden();
+    await visit.getByRole("banner").getByRole("link").first().click();
+    await expect(visit.getByRole("dialog")).toBeVisible();
+    await visit.close();
+    await page.goto("/admin/settings");
+  });
+
+  await test.step("turning it off keeps its content", async () => {
+    await enabled.uncheck();
+    await save.click();
+    await expect(enabled).not.toBeChecked();
+    await expect(title).toHaveValue("מבצע חורף");
+    await expect(text).toHaveValue("משלוח חינם\nעד יום שישי");
+    await expect(saved).toContainText("נשמרו");
+    const visit = await context.newPage();
+    await visit.goto("/", { waitUntil: "networkidle" });
+    await expect(visit.getByRole("dialog")).toHaveCount(0);
+    await visit.close();
+  });
+});
+
 test("a Merchant switches between the Themes", async ({ page }) => {
   const frame = page.locator("[data-theme]");
   const theme = (name: string) => page.getByRole("radio", { name });

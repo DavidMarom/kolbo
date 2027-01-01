@@ -1,0 +1,64 @@
+.popup {
+  inline-size: min(32rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-radius: var(--box-radius);
+}
+
+dialog.popup:focus-visible {
+  outline: none;
+}
+
+.popup::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+/* Fills the dialog, so that a click on the dialog itself is a click outside it. */
+.body {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  padding: 1rem 1rem 2.5rem;
+  text-align: center;
+}
+
+.body h2,
+.body p {
+  max-inline-size: 100%;
+  margin: 0;
+  padding-inline: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.body h2 {
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+}
+
+.body p {
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.continue {
+  composes: primary from "./store.module.css";
+  margin-block-start: 0.5rem;
+}

@@ -79,6 +79,9 @@ async function fillStore() {
       supportPhone: null,
       supportEmail: null,
       terms: null,
+      popupEnabled: false,
+      popupTitle: "מבצע",
+      popupText: null,
     },
     { contentType: "image/png", data: Buffer.from("logo") },
   );

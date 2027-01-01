@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { DEFAULT_THEME, themes, type ThemeColors } from "../../store/themes";
 import { products } from "./catalog";
 import { images } from "./images";
@@ -22,6 +22,10 @@ export const storeSettings = pgTable(
     supportEmail: text(),
     /** The text of the Terms of Use Page. Null when there is no such Page. */
     terms: text(),
+    /** The Entry Pop-up. Its title and text are kept while it's off. */
+    popupEnabled: boolean().notNull().default(false),
+    popupTitle: text(),
+    popupText: text(),
   },
   (t) => [
     check("store_settings_one_row", sql`${t.id} = 1`),
@@ -30,5 +34,11 @@ export const storeSettings = pgTable(
     check("store_settings_support_phone_not_empty", sql`${t.supportPhone} <> ''`),
     check("store_settings_support_email_not_empty", sql`${t.supportEmail} <> ''`),
     check("store_settings_terms_not_empty", sql`${t.terms} <> ''`),
+    check("store_settings_popup_title_not_empty", sql`${t.popupTitle} <> ''`),
+    check("store_settings_popup_text_not_empty", sql`${t.popupText} <> ''`),
+    check(
+      "store_settings_popup_enabled_has_content",
+      sql`not ${t.popupEnabled} or ${t.popupTitle} is not null or ${t.popupText} is not null`,
+    ),
   ],
 );

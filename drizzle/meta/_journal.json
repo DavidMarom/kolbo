@@ -113,6 +113,13 @@
       "when": 1798736757468,
       "tag": "0015_add_ons",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798839754557,
+      "tag": "0016_entry_popup",
+      "breakpoints": true
     }
   ]
 }

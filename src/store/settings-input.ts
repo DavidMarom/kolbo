@@ -25,9 +25,13 @@ const fields = [
   "supportPhone",
   "supportEmail",
   "terms",
+  "popupEnabled",
+  "popupTitle",
+  "popupText",
 ] as const;
 
 type SettingsField = (typeof fields)[number];
+/** As the form sends them. `popupEnabled` is a checkbox: "on", or empty when it's off. */
 export type SettingsFormValues = Record<SettingsField, string>;
 export type SettingsFormErrors = Partial<Record<SettingsField | "logo" | "colors", string>>;
 
@@ -41,9 +45,14 @@ export type SettingsInput = {
   supportPhone: string | null;
   supportEmail: string | null;
   terms: string | null;
+  popupEnabled: boolean;
+  popupTitle: string | null;
+  popupText: string | null;
 };
 
 const MAX_TERMS_LENGTH = 50_000;
+const MAX_POPUP_TITLE_LENGTH = 100;
+const MAX_POPUP_TEXT_LENGTH = 2_000;
 
 export function readSettingsForm(formData: FormData): SettingsFormValues {
   const text = (field: string) => {
@@ -93,6 +102,7 @@ export function parseSettings(
 ):
   { input: SettingsInput; errors?: undefined } | { input?: undefined; errors: SettingsFormErrors } {
   const { name, theme, featuredProductId, supportPhone, supportEmail, terms } = values;
+  const { popupEnabled, popupTitle, popupText } = values;
   const errors: SettingsFormErrors = {};
   if (name.length > 60) errors.name = "שם החנות יכול להכיל עד 60 תווים.";
   if (supportPhone && !isSupportPhone(supportPhone)) {
@@ -107,6 +117,15 @@ export function parseSettings(
   if (terms.length > MAX_TERMS_LENGTH) {
     errors.terms = `תנאי השימוש יכולים להכיל עד ${MAX_TERMS_LENGTH.toLocaleString("he-IL")} תווים.`;
   }
+  if (popupTitle.length > MAX_POPUP_TITLE_LENGTH) {
+    errors.popupTitle = `הכותרת יכולה להכיל עד ${MAX_POPUP_TITLE_LENGTH} תווים.`;
+  }
+  if (popupText.length > MAX_POPUP_TEXT_LENGTH) {
+    errors.popupText = `הטקסט יכול להכיל עד ${MAX_POPUP_TEXT_LENGTH.toLocaleString("he-IL")} תווים.`;
+  }
+  if (popupEnabled && !popupTitle && !popupText) {
+    errors.popupTitle = "כדי להציג את הפופ-אפ צריך למלא כותרת או טקסט.";
+  }
   const themeColors = parseColors(values);
   if (!themeColors) errors.colors = "יש לבחור צבע ראשי וצבע משני לכל ערכת עיצוב.";
   if (!isTheme(theme)) return { errors: { ...errors, theme: "יש לבחור ערכת עיצוב." } };
@@ -120,6 +139,9 @@ export function parseSettings(
       supportPhone: supportPhone || null,
       supportEmail: supportEmail || null,
       terms: terms || null,
+      popupEnabled: !!popupEnabled,
+      popupTitle: popupTitle || null,
+      popupText: popupText || null,
     },
   };
 }

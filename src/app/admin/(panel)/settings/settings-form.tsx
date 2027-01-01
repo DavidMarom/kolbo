@@ -87,6 +87,32 @@ export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName,
           </select>
         )}
       </Field>
+      <fieldset className={styles.choices}>
+        <legend>פופ-אפ בכניסה לחנות</legend>
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            name="popupEnabled"
+            // Applies the choice again after React clears the form.
+            key={values.popupEnabled}
+            defaultChecked={!!values.popupEnabled}
+            aria-describedby="popup-hint"
+          />
+          להציג את הפופ-אפ בחנות
+        </label>
+        <p id="popup-hint" className={styles.hint}>
+          כל מבקר יראה אותו פעם אחת בכל ביקור, ושוב אם התוכן משתנה. כשהתיבה לא מסומנת הפופ-אפ לא
+          מופיע, והתוכן נשמר כאן לפעם הבאה.
+        </p>
+        <Field label="כותרת" error={errors?.popupTitle}>
+          {(props) => <input {...props} name="popupTitle" defaultValue={values.popupTitle} />}
+        </Field>
+        <Field label="טקסט" hint="ירידות שורה נשמרות." error={errors?.popupText}>
+          {(props) => (
+            <textarea {...props} name="popupText" rows={5} defaultValue={values.popupText} />
+          )}
+        </Field>
+      </fieldset>
       <Field
         label="טלפון של שירות הלקוחות (לא חובה)"
         hint="יופיע בתחתית החנות."
