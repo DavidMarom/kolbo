@@ -13,5 +13,5 @@ export async function submitSignIn(formData: FormData) {
       : undefined;
   if (!session) redirect("/admin/sign-in?status=unknown");
   await setSessionCookie(session);
-  redirect("/admin/products");
+  redirect("/admin");
 }

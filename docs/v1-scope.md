@@ -17,6 +17,12 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - If the Store Operator sets `ADMIN_EMAIL` and `ADMIN_PASSWORD` in env, there is no setup screen and only these two sign in (decided 2026-12-26). It's also the way to replace a forgotten password.
 - Any Merchant can invite more Merchants. All have equal rights, with no roles.
 
+## Today Screen
+
+- Signing in opens the **Today Screen** (decided 2027-01-01). Kolbo sends no email about a new Order, so this is where the Merchant sees what needs attention.
+- Sales are the totals of the Orders that were Paid today, this week (from Sunday) and this month, in Israel time and with shipping. An Order that was Cancelled after it was Paid doesn't count.
+- It lists the Paid Orders that wait to be Fulfilled, the longest wait first, and the Variants with **Low Stock** (3 or fewer left), followed by the ones that are Out of Stock. Each list shows up to 10.
+
 ## Backup
 
 - The Merchant can download a **Backup** of the whole Store as one file, and **Restore** it in a new Store on another server (decided 2026-12-27).

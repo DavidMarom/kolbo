@@ -11,7 +11,7 @@ async function signIn(page: Page) {
   await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
   await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: "כניסה" }).click();
-  await expect(page.getByRole("heading", { name: "מוצרים" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "מה קורה היום" })).toBeVisible();
 }
 
 test("a Merchant moves the Store to another server with a Backup", async ({ page }) => {

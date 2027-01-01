@@ -34,6 +34,10 @@ _Avoid_: tax mode, VAT setting
 The private area of a Store where the Merchant customizes its design and manages its products and pages.
 _Avoid_: dashboard, back office, admin page
 
+**Today Screen**:
+The first screen of the Admin Panel (מה קורה היום): the sales of today, this week and this month, the Paid Orders that wait to be Fulfilled, and the Variants with Low Stock or Out of Stock.
+_Avoid_: dashboard, home, overview
+
 **Backup**:
 One file with everything a Store has: its catalog, images, Orders, payments and settings (גיבוי). It holds Customers' personal details. It doesn't hold the environment configuration, the Merchants' passwords or the keys to the Payment Clearing Provider.
 _Avoid_: dump, snapshot, export (that's the action)
@@ -79,6 +83,10 @@ _Avoid_: inventory, stock level, quantity (that's how many a Customer orders)
 **Out of Stock**:
 A Variant whose Stock is 0, so it can't be bought (אזל מהמלאי).
 _Avoid_: sold out, unavailable
+
+**Low Stock**:
+A Variant with 3 or fewer left that isn't Out of Stock yet (עומד להיגמר). The Today Screen lists these so that the Merchant can restock. A Variant with no Stock set never has Low Stock.
+_Avoid_: running out, almost sold out
 
 **Page**:
 A static content page of a Store, such as About, Contact, Terms of Use (תקנון) or the accessibility statement (הצהרת נגישות). Pages have no blog posts and no commerce.

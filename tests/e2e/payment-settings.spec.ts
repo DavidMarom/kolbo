@@ -22,7 +22,7 @@ test("the Merchant connects Tranzila in the Admin Panel, changes it and deletes 
   await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
   await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: "כניסה" }).click();
-  await expect(page.getByRole("heading", { name: "מוצרים" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "מה קורה היום" })).toBeVisible();
 
   await test.step("the Orders screen leads there while payment is off", async () => {
     await page.goto("/admin/orders");
