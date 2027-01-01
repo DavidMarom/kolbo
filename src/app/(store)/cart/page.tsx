@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import { getCart } from "@/cart/cookie";
 import { imageUrl } from "@/catalog/images";
+import { hasCoupons } from "@/coupons/coupons";
 import { CartLines } from "./cart-lines";
 
 export const metadata: Metadata = { title: "עגלת קניות" };
 
 export default async function CartPage() {
-  const { lines, total, hasDeleted } = await getCart();
+  const [{ lines, total, totalAfterCoupon, coupon, hasDeleted }, canHaveCoupon] = await Promise.all([
+    getCart(),
+    hasCoupons(),
+  ]);
   return (
     <main>
       <h1>עגלת קניות</h1>
@@ -17,6 +21,9 @@ export default async function CartPage() {
           imageUrl: imageId ? imageUrl(imageId) : undefined,
         }))}
         total={total}
+        totalAfterCoupon={totalAfterCoupon}
+        coupon={coupon}
+        canHaveCoupon={canHaveCoupon || coupon !== null}
       />
     </main>
   );

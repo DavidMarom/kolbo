@@ -11,6 +11,7 @@ import { getCart } from "@/cart/cookie";
 import { imageUrl } from "@/catalog/images";
 import { getStore } from "@/store/settings";
 import { colorVariables } from "@/store/themes";
+import { EntryPopup } from "./entry-popup";
 import { NavLink } from "./nav-link";
 import { getCategories } from "./products/category-nav";
 import styles from "./store.module.css";
@@ -28,6 +29,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
     getStore(),
   ]);
   const { name, logoImageId, theme, themeColors, supportPhone, supportEmail, terms } = store;
+  const { popupEnabled, popupTitle, popupText } = store;
   return (
     <div className={styles.store} data-theme={theme} style={colorVariables(theme, themeColors)}>
       <header className={styles.header}>
@@ -82,6 +84,7 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
           )}
         </div>
       </footer>
+      {popupEnabled && <EntryPopup title={popupTitle} text={popupText} />}
     </div>
   );
 }

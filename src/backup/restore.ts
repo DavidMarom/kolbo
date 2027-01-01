@@ -28,6 +28,7 @@ const contentLabels: Record<string, string> = {
   categories: "קטגוריות",
   shipping_methods: "שיטות משלוח",
   orders: "הזמנות",
+  coupons: "קופונים",
 };
 /** A new Store may already have these, and a Restore replaces them. */
 const REPLACED = ["merchants", "store_settings", "images"];

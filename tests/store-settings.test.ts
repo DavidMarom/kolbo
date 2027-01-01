@@ -15,6 +15,9 @@ const empty = {
   supportPhone: null,
   supportEmail: null,
   terms: null,
+  popupEnabled: false,
+  popupTitle: null,
+  popupText: null,
 } as const;
 const emptyForm = {
   name: "",
@@ -24,6 +27,9 @@ const emptyForm = {
   supportPhone: "",
   supportEmail: "",
   terms: "",
+  popupEnabled: "",
+  popupTitle: "",
+  popupText: "",
 };
 const logo = { contentType: "image/png", data: Buffer.from("logo") };
 
@@ -73,6 +79,28 @@ describe("parseSettings", () => {
     expect(parseSettings(values).errors).toEqual({
       supportEmail: expect.any(String),
       terms: expect.stringContaining("50,000"),
+    });
+  });
+
+  it("turns the Entry Pop-up on only when it says something", () => {
+    const values = { ...emptyForm, popupTitle: "מבצע", popupText: "עד יום שישי" };
+    const content = { popupTitle: "מבצע", popupText: "עד יום שישי" };
+    expect(parseSettings(values).input).toEqual({ ...empty, ...content });
+    expect(parseSettings({ ...values, popupEnabled: "on" }).input).toEqual({
+      ...empty,
+      ...content,
+      popupEnabled: true,
+    });
+    expect(parseSettings({ ...emptyForm, popupEnabled: "on", popupText: "שלום" }).errors).toBe(
+      undefined,
+    );
+    expect(parseSettings({ ...emptyForm, popupEnabled: "on" }).errors).toHaveProperty("popupTitle");
+    expect(
+      parseSettings({ ...emptyForm, popupTitle: "א".repeat(101), popupText: "א".repeat(2001) })
+        .errors,
+    ).toEqual({
+      popupTitle: expect.stringContaining("100"),
+      popupText: expect.stringContaining("2,000"),
     });
   });
 
@@ -188,6 +216,18 @@ describe("the settings of the Store", () => {
     expect(await findStoreSettings()).toEqual({ ...input, logoImageId: null });
     await updateStoreSettings(empty);
     expect(await findStoreSettings()).toEqual({ ...empty, logoImageId: null });
+  });
+
+  it("keep the content of the Entry Pop-up while it's off", async () => {
+    const input = { ...empty, popupEnabled: true, popupTitle: "מבצע", popupText: "א\n\nב" };
+    await updateStoreSettings(input);
+    expect(await findStoreSettings()).toEqual({ ...input, logoImageId: null });
+    await updateStoreSettings({ ...input, popupEnabled: false });
+    expect(await findStoreSettings()).toMatchObject({ popupEnabled: false, popupTitle: "מבצע" });
+    await expectViolation(
+      getDb().update(storeSettings).set({ popupEnabled: true, popupTitle: null, popupText: null }),
+      "store_settings_popup_enabled_has_content",
+    );
   });
 
   it("keep the Featured Product until it is deleted", async () => {

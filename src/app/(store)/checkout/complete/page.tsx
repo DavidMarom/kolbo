@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCheckoutOrder } from "@/checkout/cookie";
-import { toSummaryLine } from "@/orders/line-total";
+import { toSummaryCoupon, toSummaryLine } from "@/orders/line-total";
 import styles from "../checkout.module.css";
 import { OrderSummary } from "../order-summary";
 import { FinishCheckout } from "./finish-checkout";
@@ -40,13 +40,15 @@ export default async function CompletePage() {
       <FinishCheckout />
       <h1>תודה, ההזמנה התקבלה</h1>
       <p role="status" className={styles.notice}>
-        <strong>התשלום עבר.</strong> מספר ההזמנה שלך הוא {number}. כדאי לשמור אותו.
+        {order.total > 0 && <strong>התשלום עבר. </strong>}
+        מספר ההזמנה שלך הוא {number}. כדאי לשמור אותו.
       </p>
       <section className={styles.summary} aria-labelledby="summary">
         <h2 id="summary">מה בהזמנה</h2>
         <OrderSummary
           lines={order.lines.map(toSummaryLine)}
           linesTotal={order.linesTotal}
+          coupon={toSummaryCoupon(order)}
           shipping={{ name: order.shippingMethodName, price: order.shippingPrice }}
         />
       </section>

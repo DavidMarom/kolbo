@@ -17,10 +17,16 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - If the Store Operator sets `ADMIN_EMAIL` and `ADMIN_PASSWORD` in env, there is no setup screen and only these two sign in (decided 2026-12-26). It's also the way to replace a forgotten password.
 - Any Merchant can invite more Merchants. All have equal rights, with no roles.
 
+## Today Screen
+
+- Signing in opens the **Today Screen** (decided 2027-01-01). Kolbo sends no email about a new Order, so this is where the Merchant sees what needs attention.
+- Sales are the totals of the Orders that were Paid today, this week (from Sunday) and this month, in Israel time and with shipping. An Order that was Cancelled after it was Paid doesn't count.
+- It lists the Paid Orders that wait to be Fulfilled, the longest wait first, and the Variants with **Low Stock** (3 or fewer left), followed by the ones that are Out of Stock. Each list shows up to 10.
+
 ## Backup
 
 - The Merchant can download a **Backup** of the whole Store as one file, and **Restore** it in a new Store on another server (decided 2026-12-27).
-- A Restore works only in a Store with no Products, Categories, Shipping Methods or Orders, so it never deletes them. It replaces the settings. It either succeeds as a whole or changes nothing.
+- A Restore works only in a Store with no Products, Categories, Shipping Methods, Coupons or Orders, so it never deletes them. It replaces the settings. It either succeeds as a whole or changes nothing.
 - A Backup from an older version of Kolbo can be restored, and one from a newer version is refused (ADR-0006).
 - The file isn't encrypted, and it holds Customers' personal details. The env variables, the Merchants' passwords and the connection to Tranzila aren't in it.
 
@@ -48,6 +54,7 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - The Merchant can change two colors of each **Theme** in the settings screen, a Primary Color and a Secondary Color. Each Theme keeps its own two, also while another Theme is chosen. The text on them turns black or white, whichever can be read. The Theme's own two are in `src/store/themes.ts`.
 - Until fonts and the other colors can be set, each Theme sets them with the CSS variables at the top of `src/app/(store)/store.module.css`.
 - The homepage is an ordered list of **Sections** (hero, featured Products, Categories, text), each with its own settings. The Merchant reorders and configures them. Until Sections are built, the homepage is made from the catalog: the Featured Product, then the next 8 Products, and the Categories. The Merchant picks the **Featured Product** in the settings screen: the newest Product (the default) or a specific one. If the chosen Product has no image or is Out of Stock, the newest one that has an image and can be bought takes its place. The catalog Theme has no Featured Product. It shows up to 2 Products on sale and then every Product.
+- The Merchant can set an **Entry Pop-up** in the settings screen: a title, a text and a checkbox that turns it on (decided 2027-01-01). Turning it off keeps its content. A Customer sees it once in each visit (a browser tab), on whichever page they enter, and again if its content changes. It doesn't open during the checkout.
 - The storefront must meet WCAG 2.0 AA (IS 5568) before release. The Admin Panel gets reasonable effort.
 
 ## Cart
@@ -59,6 +66,15 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 
 - An **Add-on** gets its discount while its Product is in the Cart too, however it was added. Each unit of the Product discounts one unit of each of its Add-ons, and further units cost the full price. If two Products have the same Add-on, the larger discount is used first. A Product that is Out of Stock discounts nothing.
 - The discount is off the Add-on's current price, and an Order Line keeps it, so later changes don't affect the Order. Free shipping is decided by the total after discounts.
+
+## Coupons
+
+- The Merchant adds **Coupons** in the Admin Panel (decided 2027-01-01): a code, a discount in whole percent or in shekels, an optional last day, and an optional limit on the number of uses by all Customers together. The code has no difference between upper and lower case.
+- The Customer types the code in the Cart, one Coupon at a time. The field shows only when the Store has a Coupon that hasn't ended. The browser remembers the code in a cookie, and every page checks it again.
+- The discount is off the total of the Variants, after Add-on discounts and never more than that total. It isn't off the shipping. Free shipping is decided by the total after it.
+- A Coupon is used when an Order is Paid, like the Stock, so an unpaid Order holds nothing back. It's checked again right before payment. If several Customers pay at the same moment, a limited Coupon can be used a few more times than its limit.
+- An Order keeps the code and the discount, so changing or deleting a Coupon doesn't affect it. An unpaid Order whose Coupon can't be used any more goes back to the Cart.
+- If a Coupon covers the whole Order, with the shipping, the Customer completes it without paying.
 
 ## Checkout
 
@@ -74,7 +90,7 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 ## Orders
 
 - An **Order** moves through `pending payment → paid → fulfilled`, or ends in `cancelled`.
-- Only Tranzila's server-to-server notification marks an Order **Paid**, and only after the Store finds the transaction through Tranzila's API: a successful charge of exactly the Order's total, not used before. The browser redirect only displays the result.
+- Except for an Order that its Coupon covers in full, only Tranzila's server-to-server notification marks an Order **Paid**, and only after the Store finds the transaction through Tranzila's API: a successful charge of exactly the Order's total, not used before. The browser redirect only displays the result.
 - A charge that doesn't pay for its Order (a second one, or one for an Order that changed or was cancelled) is recorded and shown to the Merchant, who refunds it at Tranzila.
 - An Order still `pending payment` after 24 hours is cancelled as **Abandoned**. Nothing is refunded and there is no Tax Document to cancel. The app checks for these itself, when it starts, every 5 minutes, and when the Merchant opens the Orders screen. On Vercel, which can't run a timer, only the last of these applies.
 - The Merchant sees all Orders in the Admin Panel, newest first and filtered by status, and marks a Paid Order as Fulfilled. That can't be undone.
@@ -103,7 +119,7 @@ Deferred until email is added. Then, by email only:
 
 ## Not in v1
 
-Digital products and services, coupon codes, Customer accounts, nested Categories, partial refunds, blog posts, SMS/WhatsApp, Merchant roles, other payment or invoicing providers, shipping-company integrations, i18n or LTR, Hebrew-aware search, a drag-and-drop page builder, and a plugin system.
+Digital products and services, Customer accounts, nested Categories, partial refunds, blog posts, SMS/WhatsApp, Merchant roles, other payment or invoicing providers, shipping-company integrations, i18n or LTR, Hebrew-aware search, a drag-and-drop page builder, and a plugin system.
 
 ## Provider integration
 

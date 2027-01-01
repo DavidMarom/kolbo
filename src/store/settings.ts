@@ -23,6 +23,9 @@ export async function findStoreSettings() {
       supportPhone: storeSettings.supportPhone,
       supportEmail: storeSettings.supportEmail,
       terms: storeSettings.terms,
+      popupEnabled: storeSettings.popupEnabled,
+      popupTitle: storeSettings.popupTitle,
+      popupText: storeSettings.popupText,
     })
     .from(storeSettings);
   return (
@@ -35,6 +38,9 @@ export async function findStoreSettings() {
       supportPhone: null,
       supportEmail: null,
       terms: null,
+      popupEnabled: false,
+      popupTitle: null,
+      popupText: null,
     }
   );
 }

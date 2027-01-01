@@ -5,6 +5,7 @@ import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { formatPrice } from "@/catalog/price";
 import type { CheckoutFormValues } from "@/checkout/checkout-input";
 import { shippingPrice } from "@/checkout/shipping-price";
+import type { CartCoupon } from "@/coupons/coupons";
 import { checkoutAction } from "./actions";
 import styles from "./checkout.module.css";
 import { Field } from "./field";
@@ -21,6 +22,7 @@ type ShippingMethod = {
 type Props = {
   lines: SummaryLine[];
   linesTotal: number;
+  coupon: CartCoupon | null;
   /** Whether something in the Cart is Out of Stock, and so isn't in `lines`. */
   hasOutOfStock: boolean;
   /** Whether there is less of something than the Customer wanted. */
@@ -31,7 +33,9 @@ type Props = {
 };
 
 export function CheckoutForm(props: Props) {
-  const { lines, linesTotal, hasOutOfStock, hasLowered, shippingMethods, initialValues } = props;
+  const { lines, linesTotal, coupon, hasOutOfStock, hasLowered, shippingMethods, initialValues } =
+    props;
+  const cartTotal = linesTotal - (coupon?.discount ?? 0);
   const [state, submit, pending] = useActionState(checkoutAction, null);
   const values = state?.values ?? initialValues;
   const errors = state?.errors;
@@ -58,7 +62,7 @@ export function CheckoutForm(props: Props) {
   // noValidate: the server's messages are in Hebrew, and the browser's might not be.
   return (
     <form ref={form} action={submit} noValidate className={styles.layout}>
-      <input type="hidden" name="linesTotal" value={linesTotal} />
+      <input type="hidden" name="cartTotal" value={cartTotal} />
       <div className={styles.fields}>
         {state?.cartChanged && (
           <p role="alert" tabIndex={-1} data-focus-first className={styles.error}>
@@ -90,13 +94,13 @@ export function CheckoutForm(props: Props) {
               />
               <span>
                 {method.name}
-                {method.freeAbove !== null && shippingPrice(method, linesTotal) > 0 && (
+                {method.freeAbove !== null && shippingPrice(method, cartTotal) > 0 && (
                   <span className={styles.hint}>
                     חינם בקנייה מעל {formatPrice(method.freeAbove)}
                   </span>
                 )}
               </span>
-              <span>{formatShipping(shippingPrice(method, linesTotal))}</span>
+              <span>{formatShipping(shippingPrice(method, cartTotal))}</span>
             </label>
           ))}
           {errors?.shippingMethodId && (
@@ -225,8 +229,14 @@ export function CheckoutForm(props: Props) {
         <OrderSummary
           lines={lines}
           linesTotal={linesTotal}
-          shipping={chosen && { name: chosen.name, price: shippingPrice(chosen, linesTotal) }}
+          coupon={coupon?.id ? coupon : undefined}
+          shipping={chosen && { name: chosen.name, price: shippingPrice(chosen, cartTotal) }}
         />
+        {coupon?.problem && (
+          <p className={styles.fieldError}>
+            הקופון <bdi>{coupon.code}</bdi> לא נכלל בהזמנה. {coupon.problem}
+          </p>
+        )}
         {hasLowered && (
           <p className={styles.hint}>חלק מהכמויות עודכנו, כי אין במלאי מספיק יחידות.</p>
         )}

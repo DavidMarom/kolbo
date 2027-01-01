@@ -34,12 +34,16 @@ _Avoid_: tax mode, VAT setting
 The private area of a Store where the Merchant customizes its design and manages its products and pages.
 _Avoid_: dashboard, back office, admin page
 
+**Today Screen**:
+The first screen of the Admin Panel (מה קורה היום): the sales of today, this week and this month, the Paid Orders that wait to be Fulfilled, and the Variants with Low Stock or Out of Stock.
+_Avoid_: dashboard, home, overview
+
 **Backup**:
 One file with everything a Store has: its catalog, images, Orders, payments and settings (גיבוי). It holds Customers' personal details. It doesn't hold the environment configuration, the Merchants' passwords or the keys to the Payment Clearing Provider.
 _Avoid_: dump, snapshot, export (that's the action)
 
 **Restore**:
-Filling a new Store with everything in a Backup (ייבוא). A Store that already has Products, Categories, Shipping Methods or Orders refuses it.
+Filling a new Store with everything in a Backup (ייבוא). A Store that already has Products, Categories, Shipping Methods, Coupons or Orders refuses it.
 _Avoid_: import (in code), sync, merge
 
 ## Catalog & content
@@ -80,6 +84,10 @@ _Avoid_: inventory, stock level, quantity (that's how many a Customer orders)
 A Variant whose Stock is 0, so it can't be bought (אזל מהמלאי).
 _Avoid_: sold out, unavailable
 
+**Low Stock**:
+A Variant with 3 or fewer left that isn't Out of Stock yet (עומד להיגמר). The Today Screen lists these so that the Merchant can restock. A Variant with no Stock set never has Low Stock.
+_Avoid_: running out, almost sold out
+
 **Page**:
 A static content page of a Store, such as About, Contact, Terms of Use (תקנון) or the accessibility statement (הצהרת נגישות). Pages have no blog posts and no commerce.
 _Avoid_: post, article, content
@@ -102,6 +110,10 @@ _Avoid_: template, skin, design
 The one Product in the big image at the top of the homepage: the newest, or one that the Merchant chooses.
 _Avoid_: hero product, promoted product
 
+**Entry Pop-up**:
+A message with a title and a text that opens over the storefront when a Customer enters it (פופ-אפ בכניסה לחנות). The Merchant turns it on and off, and its content is kept while it's off.
+_Avoid_: modal, banner, popover, announcement
+
 **Section**:
 One configurable block of the homepage (for example, a hero, featured products, categories or text). The Merchant reorders Sections and sets each one up in the Admin Panel.
 _Avoid_: block, widget, component
@@ -111,6 +123,10 @@ _Avoid_: block, widget, component
 **Cart**:
 The Variants a Customer has chosen, each with a quantity, before they become an Order (עגלת קניות). It keeps no prices, so it always shows the current ones.
 _Avoid_: basket, bag
+
+**Coupon**:
+A code that gives a discount on the Variants in a Cart to whoever types it (קופון), in percent or in shekels. It can have a last day and a limit on how many Paid Orders use it.
+_Avoid_: promo code, voucher, discount code
 
 **Order**:
 A Customer's purchase of one or more Variants with one Shipping Method. It moves through `pending payment → paid → fulfilled`, or ends in `cancelled`.

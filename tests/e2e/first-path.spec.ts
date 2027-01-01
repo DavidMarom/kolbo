@@ -23,6 +23,8 @@ test("a Merchant signs in, adds a Product, and it appears in the storefront", as
     await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
     await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
     await page.getByRole("button", { name: "כניסה" }).click();
+    await expect(page.getByRole("heading", { name: "מה קורה היום" })).toBeVisible();
+    await page.getByRole("link", { name: "מוצרים", exact: true }).click();
     await expect(page.getByRole("heading", { name: "מוצרים" })).toBeVisible();
     await expect(page.getByText("עדיין אין מוצרים בחנות.")).toBeVisible();
   });

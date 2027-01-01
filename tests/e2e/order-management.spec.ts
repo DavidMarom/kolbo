@@ -63,11 +63,20 @@ test("the Merchant sees an Order, fulfills it once Paid, and unpaid ones are can
   await test.step("once Paid, the Merchant marks it Fulfilled", async () => {
     // This Store has no Tranzila variables, so the test does what the notification does.
     await sql`update orders set status = 'paid', paid_at = now() where customer_name = 'רות לוי'`;
-    await page.reload();
+    const orderUrl = page.url();
+    await page.getByRole("link", { name: "מה קורה היום" }).click();
+    const today = page.getByRole("region", { name: "מכירות" }).getByText("היום").locator("..");
+    await expect(today).toContainText("320.00");
+    await expect(today).toContainText("הזמנה אחת");
+    await expect(row("יוסי כהן")).toHaveCount(0);
+    await row("רות לוי").getByRole("link").click();
+    await expect(page).toHaveURL(orderUrl);
     await page.getByRole("link", { name: "סימון שנמסרה או נשלחה" }).click();
     await page.getByRole("button", { name: "כן, נמסרה או נשלחה" }).click();
     await expect(page.getByRole("status")).toContainText("סומנה");
     await expect(page.getByRole("link", { name: "סימון שנמסרה או נשלחה" })).toHaveCount(0);
+    await page.getByRole("link", { name: "מה קורה היום" }).click();
+    await expect(page.getByText("אין הזמנות שמחכות.")).toBeVisible();
   });
 
   await test.step("after 24 hours an unpaid Order is cancelled, and its Customer starts over", async () => {

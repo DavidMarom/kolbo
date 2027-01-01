@@ -459,6 +459,7 @@
   background: #dbeafe;
 }
 
+.status[data-status="active"],
 .status[data-status="fulfilled"] {
   color: #14532d;
   background: #dcfce7;
@@ -687,4 +688,40 @@
   .addOn > :first-child {
     grid-column: 1 / -1;
   }
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.tile {
+  padding: 1rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 0.5rem;
+}
+
+.tile dt {
+  color: #52525b;
+}
+
+.tile dd {
+  display: grid;
+  margin: 0;
+}
+
+.tile strong {
+  font-size: 1.75rem;
+}
+
+.status[data-stock="low"] {
+  color: #78350f;
+  background: #fef3c7;
+}
+
+.status[data-stock="out"] {
+  color: #991b1b;
+  background: #fee2e2;
 }

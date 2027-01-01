@@ -3,6 +3,7 @@ import { startPayment } from "@/payments/payments";
 import { findTranzilaConnection } from "@/payments/settings";
 import { openPaymentPage } from "@/payments/tranzila";
 import { getStoreUrl } from "@/store-url";
+import { completeFreeOrderAction } from "./actions";
 import styles from "../checkout.module.css";
 import { PaymentFrame } from "./payment-frame";
 
@@ -11,6 +12,14 @@ import { PaymentFrame } from "./payment-frame";
  * payment isn't set up, an error takes its place and the rest of the checkout works as usual.
  */
 export async function PaymentStep({ order }: { order: PendingOrder }) {
+  if (order.total === 0 && order.couponId) {
+    return (
+      <form action={completeFreeOrderAction}>
+        <p>הקופון מכסה את כל ההזמנה, ואין מה לשלם.</p>
+        <button className={styles.primary}>השלמת ההזמנה</button>
+      </form>
+    );
+  }
   const config = await findTranzilaConnection();
   if (!config || order.total === 0) {
     if (!config) console.error("Payment is off, because Tranzila isn't connected.");
