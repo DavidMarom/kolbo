@@ -5,13 +5,23 @@ import Link from "next/link";
 import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
 import type { Cart } from "@/cart/cart";
 import { formatPrice } from "@/catalog/price";
+import type { CartCoupon } from "@/coupons/coupons";
 import { removeFromCartAction, setQuantityAction } from "./actions";
 import styles from "./cart.module.css";
+import { CouponField } from "./coupon-field";
 import { QuantityField } from "./quantity-field";
 
 type Line = Omit<Cart["lines"][number], "imageId"> & { imageUrl: string | undefined };
 
-export function CartLines({ lines, total }: { lines: Line[]; total: number }) {
+type Props = {
+  lines: Line[];
+  total: number;
+  totalAfterCoupon: number;
+  coupon: CartCoupon | null;
+  canHaveCoupon: boolean;
+};
+
+export function CartLines({ lines, total, totalAfterCoupon, coupon, canHaveCoupon }: Props) {
   const [removed, setRemoved] = useState<{ name: string }>();
   const removedMessage = useRef<HTMLParagraphElement>(null);
   // The button that had the focus is gone, so move the focus to what says why.
@@ -40,9 +50,16 @@ export function CartLines({ lines, total }: { lines: Line[]; total: number }) {
             ))}
           </ul>
           <div className={styles.summary}>
+            {canHaveCoupon && <CouponField coupon={coupon} />}
             <div className={styles.total} aria-live="polite" aria-atomic="true">
+              {coupon?.id && (
+                <>
+                  <p className={styles.beforeCoupon}>מוצרים: {formatPrice(total)}</p>
+                  <p className={styles.beforeCoupon}>הנחת קופון: {formatPrice(coupon.discount)}</p>
+                </>
+              )}
               <p>
-                סה״כ: <strong>{formatPrice(total)}</strong>
+                סה״כ: <strong>{formatPrice(totalAfterCoupon)}</strong>
               </p>
               <p className={styles.hint}>
                 לא כולל משלוח.

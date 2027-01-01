@@ -114,6 +114,12 @@ export default async function AdminOrderPage({
                 </dd>
               </>
             )}
+            {order.paidAt && order.total === 0 && (
+              <>
+                <dt>תשלום</dt>
+                <dd>לא היה מה לשלם, כי הקופון כיסה את כל ההזמנה.</dd>
+              </>
+            )}
             <dt>משלוח</dt>
             <dd>{order.shippingMethodName}</dd>
           </dl>
@@ -209,6 +215,14 @@ export default async function AdminOrderPage({
               </th>
               <td>{formatPrice(order.linesTotal)}</td>
             </tr>
+            {order.couponCode !== null && (
+              <tr>
+                <th scope="row" colSpan={3}>
+                  קופון <bdi>{order.couponCode}</bdi>
+                </th>
+                <td>{formatPrice(-order.couponDiscount)}</td>
+              </tr>
+            )}
             <tr>
               <th scope="row" colSpan={3}>
                 {order.shippingMethodName}

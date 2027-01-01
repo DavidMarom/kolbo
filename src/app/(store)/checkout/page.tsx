@@ -38,6 +38,7 @@ export default async function CheckoutPage() {
             }),
           )}
           linesTotal={cart.total}
+          coupon={cart.coupon}
           hasOutOfStock={lines.length < cart.lines.length}
           hasLowered={lines.some(({ isLowered }) => isLowered)}
           shippingMethods={shippingMethods.map(({ id, name, price, freeAbove, isSelfPickup }) => ({

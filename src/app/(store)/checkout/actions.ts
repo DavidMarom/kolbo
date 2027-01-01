@@ -33,7 +33,7 @@ export async function checkoutAction(
   if (cart.lines.every(({ outOfStock }) => outOfStock)) redirect("/cart");
 
   const { details, shippingMethod, errors } = parseCheckout(values, shippingMethods);
-  const cartChanged = formData.get("linesTotal") !== String(cart.total);
+  const cartChanged = formData.get("cartTotal") !== String(cart.totalAfterCoupon);
   if (errors || cartChanged) {
     refresh(); // Shows the current Cart and Shipping Methods.
     return { values, errors: errors ?? {}, cartChanged };

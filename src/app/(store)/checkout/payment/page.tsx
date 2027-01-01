@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { findShortages } from "@/catalog/stock";
 import { getCheckoutOrder, getPendingOrder } from "@/checkout/cookie";
-import { toSummaryLine } from "@/orders/line-total";
+import { isOrderCouponUsable } from "@/coupons/coupons";
+import { toSummaryCoupon, toSummaryLine } from "@/orders/line-total";
 import styles from "../checkout.module.css";
 import { OrderSummary } from "../order-summary";
 import { PaymentStep } from "./payment-step";
@@ -19,6 +20,8 @@ export default async function PaymentPage({ searchParams }: PageProps<"/checkout
   }
   // The Stock may have gone down since the summary. The Cart lowers the quantities and says so.
   if ((await findShortages(order.id)).length > 0) redirect("/cart");
+  // The same goes for its Coupon, which may have ended or been used up.
+  if (!(await isOrderCouponUsable(order))) redirect("/cart");
   const { failed } = await searchParams;
 
   const address = [
@@ -81,6 +84,7 @@ export default async function PaymentPage({ searchParams }: PageProps<"/checkout
           <OrderSummary
             lines={order.lines.map(toSummaryLine)}
             linesTotal={order.linesTotal}
+            coupon={toSummaryCoupon(order)}
             shipping={{ name: order.shippingMethodName, price: order.shippingPrice }}
           />
         </section>

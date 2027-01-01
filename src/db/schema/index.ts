@@ -3,6 +3,7 @@
 // Columns are camelCase here and snake_case in the database, converted by Drizzle's casing option.
 export * from "./catalog";
 export * from "./images";
+export * from "./coupons";
 export * from "./orders";
 export * from "./billing";
 export * from "./merchants";

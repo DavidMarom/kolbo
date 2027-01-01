@@ -11,6 +11,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { variants } from "./catalog";
+import { coupons } from "./coupons";
 import { agorot, createdAt, id, timestamptz, updatedAt } from "./columns";
 
 export const shippingMethods = pgTable(
@@ -70,7 +71,15 @@ export const orders = pgTable(
     shippingMethodName: text().notNull(),
     isSelfPickup: boolean().notNull(),
 
+    /** Null once the Coupon has been deleted, or if there was none. */
+    couponId: uuid().references(() => coupons.id, { onDelete: "set null" }),
+    /** As it was at checkout. Null if there was none. */
+    couponCode: text(),
+
+    /** After the discounts of the lines, and before the Coupon. */
     linesTotal: agorot().notNull(),
+    /** What the Coupon took off linesTotal. */
+    couponDiscount: agorot().notNull().default(0),
     shippingPrice: agorot().notNull(),
     total: agorot().notNull(),
 
@@ -83,6 +92,7 @@ export const orders = pgTable(
   },
   (t) => [
     index("orders_status_created_at_idx").on(t.status, t.createdAt),
+    index("orders_coupon_id_idx").on(t.couponId),
     check(
       "orders_status_valid",
       sql`${t.status} in ('pending_payment', 'paid', 'fulfilled', 'cancelled')`,
@@ -118,7 +128,12 @@ export const orders = pgTable(
     ),
     check(
       "orders_totals_add_up",
-      sql`${t.linesTotal} >= 0 and ${t.shippingPrice} >= 0 and ${t.total} = ${t.linesTotal} + ${t.shippingPrice}`,
+      sql`${t.linesTotal} >= 0 and ${t.shippingPrice} >= 0 and ${t.total} = ${t.linesTotal} - ${t.couponDiscount} + ${t.shippingPrice}`,
+    ),
+    check(
+      "orders_coupon_discount_valid",
+      sql`${t.couponDiscount} between 0 and ${t.linesTotal}
+        and (${t.couponDiscount} = 0 or ${t.couponCode} is not null)`,
     ),
   ],
 );

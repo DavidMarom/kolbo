@@ -2,7 +2,7 @@
 
 An open-source, Hebrew-only, self-hosted e-commerce platform. One deployment runs one Store, which the Merchant manages through the Admin Panel.
 
-Kolbo is at an early stage. So far a Merchant can sign in to the Admin Panel and add, edit and delete Products, give them options such as size and color, and set a price, an image and a stock for each Variant. Products are grouped into Categories, and all of it appears in the storefront, where Customers can collect Variants in a Cart. The homepage features the newest Product, or one that the Merchant chooses, and leads to the Categories. The Merchant can set the Store's name and logo. Images are kept in Postgres, so a database backup includes them. The Merchant can also [download a Backup](#back-up-and-move-a-store) of the whole Store. The Merchant sets up Shipping Methods, and a Customer goes on from the Cart to fill in their details, choose one and see a summary. They pay on Tranzila's hosted page, once the Merchant [connects Tranzila](#connect-tranzila). The Merchant sees every Order and its details in the Admin Panel, and one that stays unpaid for 24 hours is cancelled. See [docs/v1-scope.md](docs/v1-scope.md) for what v1 will include.
+Kolbo is at an early stage. So far a Merchant can sign in to the Admin Panel and add, edit and delete Products, give them options such as size and color, and set a price, an image and a stock for each Variant. Products are grouped into Categories, and all of it appears in the storefront, where Customers can collect Variants in a Cart. The homepage features the newest Product, or one that the Merchant chooses, and leads to the Categories. The Merchant can set the Store's name and logo. Images are kept in Postgres, so a database backup includes them. The Merchant can also [download a Backup](#back-up-and-move-a-store) of the whole Store. The Merchant sets up Shipping Methods, and a Customer goes on from the Cart to fill in their details, choose one and see a summary. A Customer can type the code of a Coupon that the Merchant made in the Cart. They pay on Tranzila's hosted page, once the Merchant [connects Tranzila](#connect-tranzila). The Merchant sees every Order and its details in the Admin Panel, and one that stays unpaid for 24 hours is cancelled. See [docs/v1-scope.md](docs/v1-scope.md) for what v1 will include.
 
 ## Run it with Docker
 
@@ -78,7 +78,7 @@ In the Admin Panel, open גיבוי and download the file. It holds everything i
 To move to another server:
 
 1. Install the same version of Kolbo there, or a newer one, and set its environment variables. The file doesn't hold them, and it doesn't hold the password you sign in with or the connection to Tranzila.
-2. Sign in, open גיבוי and upload the file before you add anything. A Store that already has Products, Categories, Shipping Methods or Orders refuses it.
+2. Sign in, open גיבוי and upload the file before you add anything. A Store that already has Products, Categories, Shipping Methods, Coupons or Orders refuses it.
 
 On Vercel, a download or an import that takes more than 5 minutes is cut off. A cut-off import changes nothing. For a Store that large, or for scheduled backups, use `pg_dump` or your database host's own backups.
 

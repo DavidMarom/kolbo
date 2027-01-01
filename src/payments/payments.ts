@@ -1,7 +1,9 @@
 import { and, desc, eq } from "drizzle-orm";
 import { takeStock } from "@/catalog/stock";
+import { isOrderCouponUsable } from "@/coupons/coupons";
 import { getDb } from "@/db";
-import { orders, payments } from "@/db/schema";
+import { coupons, orders, payments } from "@/db/schema";
+import { isWithinPaymentTime } from "@/orders/abandon";
 import { findTranzilaConnection } from "./settings";
 import { type Charge, type Notification, verifyCharge } from "./tranzila";
 
@@ -77,7 +79,7 @@ async function isRecorded(terminal: string, index: string): Promise<boolean> {
 
 /**
  * Records a verified charge, and marks its Order Paid if it was waiting for exactly this amount.
- * This is the only place where an Order becomes Paid. A charge that can't pay for its Order, such as
+ * Besides completeFreeOrder(), this is the only place where an Order becomes Paid. A charge that can't pay for its Order, such as
  * a second one or one for an Abandoned Order, is still recorded, so that the Merchant can refund it.
  */
 async function recordCharge(
@@ -116,6 +118,32 @@ async function recordCharge(
     } else {
       console.error(`Tranzila transaction ${index} was charged but doesn't pay for its Order.`);
     }
+  });
+}
+
+/**
+ * Marks an Order Paid without a charge, when its Coupon covers all of it. Returns false, and changes
+ * nothing, if there is something to pay or the Coupon can't be used any more.
+ */
+export async function completeFreeOrder(orderId: string): Promise<boolean> {
+  return getDb().transaction(async (tx) => {
+    const [order] = await tx
+      .select()
+      .from(orders)
+      .where(
+        and(eq(orders.id, orderId), eq(orders.status, "pending_payment"), isWithinPaymentTime()),
+      )
+      .for("update");
+    if (!order || order.total !== 0 || order.couponId === null) return false;
+    // Nobody was charged, so here the limit on uses can be kept exactly.
+    await tx.select().from(coupons).where(eq(coupons.id, order.couponId)).for("update");
+    if (!(await isOrderCouponUsable(order, tx))) return false;
+    await tx
+      .update(orders)
+      .set({ status: "paid", paidAt: new Date() })
+      .where(eq(orders.id, orderId));
+    await takeStock(tx, orderId);
+    return true;
   });
 }
 

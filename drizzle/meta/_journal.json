@@ -120,6 +120,13 @@
       "when": 1798839754557,
       "tag": "0016_entry_popup",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798840241466,
+      "tag": "0017_coupons",
+      "breakpoints": true
     }
   ]
 }

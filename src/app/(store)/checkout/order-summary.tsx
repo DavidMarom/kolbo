@@ -15,12 +15,14 @@ export type SummaryLine = {
 type Props = {
   lines: SummaryLine[];
   linesTotal: number;
+  /** Undefined when there is none. */
+  coupon: { code: string; discount: number } | undefined;
   /** Undefined until the Customer chooses a Shipping Method. */
   shipping: { name: string; price: number } | undefined;
 };
 
 /** What is being bought and what it costs. */
-export function OrderSummary({ lines, linesTotal, shipping }: Props) {
+export function OrderSummary({ lines, linesTotal, coupon, shipping }: Props) {
   return (
     <>
       <ul className={styles.lines}>
@@ -45,6 +47,14 @@ export function OrderSummary({ lines, linesTotal, shipping }: Props) {
           <dt>מוצרים</dt>
           <dd>{formatPrice(linesTotal)}</dd>
         </div>
+        {coupon && (
+          <div>
+            <dt>
+              קופון <bdi>{coupon.code}</bdi>
+            </dt>
+            <dd>{formatPrice(-coupon.discount)}</dd>
+          </div>
+        )}
         <div>
           <dt>{shipping ? shipping.name : "משלוח"}</dt>
           <dd>
@@ -53,7 +63,7 @@ export function OrderSummary({ lines, linesTotal, shipping }: Props) {
         </div>
         <div className={styles.grandTotal}>
           <dt>{shipping ? "סה״כ" : "סה״כ לפני משלוח"}</dt>
-          <dd>{formatPrice(linesTotal + (shipping?.price ?? 0))}</dd>
+          <dd>{formatPrice(linesTotal - (coupon?.discount ?? 0) + (shipping?.price ?? 0))}</dd>
         </div>
       </dl>
     </>

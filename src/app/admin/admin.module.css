@@ -459,6 +459,7 @@
   background: #dbeafe;
 }
 
+.status[data-status="active"],
 .status[data-status="fulfilled"] {
   color: #14532d;
   background: #dcfce7;

@@ -1,7 +1,7 @@
-/** What a Shipping Method costs for Variants that add up to linesTotal. All in agorot. */
+/** What a Shipping Method costs for Variants that cost this much after every discount. In agorot. */
 export function shippingPrice(
   { price, freeAbove }: { price: number; freeAbove: number | null },
-  linesTotal: number,
+  paidForLines: number,
 ): number {
-  return freeAbove !== null && linesTotal > freeAbove ? 0 : price;
+  return freeAbove !== null && paidForLines > freeAbove ? 0 : price;
 }

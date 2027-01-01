@@ -1,7 +1,7 @@
 "use server";
 
 import { loadCart } from "@/cart/cart";
-import { readCartCookie, writeCartCookie } from "@/cart/cookie";
+import { readCartCookie, writeCartCookie, writeCouponCookie } from "@/cart/cookie";
 import {
   addLine,
   MAX_LINES,
@@ -11,6 +11,7 @@ import {
   setQuantity,
   type CartLine,
 } from "@/cart/lines";
+import { applyCoupon } from "@/coupons/coupons";
 import { isUuid } from "@/db/uuid";
 
 /** The result of adding, and the Variant it's about. */
@@ -98,4 +99,23 @@ export async function setQuantityAction(variantId: string, quantity: number) {
 
 export async function removeFromCartAction(variantId: string) {
   await writeCartCookie(removeLine(await readExistingLines(), variantId));
+}
+
+/** What was typed, and why it can't be used. Null when there is nothing to fix. */
+export type CouponFieldState = { code: string; problem: string } | null;
+
+export async function applyCouponAction(
+  _previous: CouponFieldState,
+  formData: FormData,
+): Promise<CouponFieldState> {
+  const code = String(formData.get("coupon")).trim();
+  if (!code) return { code, problem: "צריך להקליד קוד." };
+  const { problem, ...coupon } = await applyCoupon(code, 0);
+  if (problem) return { code, problem };
+  await writeCouponCookie(coupon.code);
+  return null;
+}
+
+export async function removeCouponAction() {
+  await writeCouponCookie(null);
 }

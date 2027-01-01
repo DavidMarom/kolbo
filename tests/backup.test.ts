@@ -9,6 +9,7 @@ import { BackupError, LEFT_OUT, listAppliedMigrations } from "@/backup/format";
 import { addRestoreChunk, listStoreContent, restoreBackup, startRestore } from "@/backup/restore";
 import { createProduct } from "@/catalog/products";
 import { saveOptions } from "@/catalog/variants";
+import { createCoupon } from "@/coupons/coupons";
 import { getDb } from "@/db";
 import {
   images,
@@ -86,10 +87,18 @@ async function fillStore() {
     { contentType: "image/png", data: Buffer.from("logo") },
   );
 
+  const coupon = await createCoupon({
+    code: "WELCOME",
+    discountPercent: null,
+    discountAmount: 1000,
+    lastDay: "2027-01-31",
+    maxUses: 100,
+  });
   const now = new Date();
+  const withCoupon = { couponId: coupon!.id, couponCode: "WELCOME", couponDiscount: 1000 };
   const [paid] = await db
     .insert(orders)
-    .values({ ...order, status: "paid", paidAt: now })
+    .values({ ...order, ...withCoupon, total: 4000, status: "paid", paidAt: now })
     .returning();
   await db.insert(orders).values(order);
   await db.insert(orderLines).values({
@@ -235,7 +244,7 @@ describe("a Backup", () => {
     expect(await listStoreContent()).toEqual([]);
     const file = await makeBackup();
     await fillStore();
-    expect(await listStoreContent()).toEqual(["הזמנות", "מוצרים"]);
+    expect(await listStoreContent()).toEqual(["קופונים", "הזמנות", "מוצרים"]);
     const before = await everything();
     await expect(restore(file)).rejects.toThrow("רק לחנות חדשה");
     expect(await everything()).toEqual(before);

@@ -43,7 +43,7 @@ One file with everything a Store has: its catalog, images, Orders, payments and 
 _Avoid_: dump, snapshot, export (that's the action)
 
 **Restore**:
-Filling a new Store with everything in a Backup (ייבוא). A Store that already has Products, Categories, Shipping Methods or Orders refuses it.
+Filling a new Store with everything in a Backup (ייבוא). A Store that already has Products, Categories, Shipping Methods, Coupons or Orders refuses it.
 _Avoid_: import (in code), sync, merge
 
 ## Catalog & content
@@ -123,6 +123,10 @@ _Avoid_: block, widget, component
 **Cart**:
 The Variants a Customer has chosen, each with a quantity, before they become an Order (עגלת קניות). It keeps no prices, so it always shows the current ones.
 _Avoid_: basket, bag
+
+**Coupon**:
+A code that gives a discount on the Variants in a Cart to whoever types it (קופון), in percent or in shekels. It can have a last day and a limit on how many Paid Orders use it.
+_Avoid_: promo code, voucher, discount code
 
 **Order**:
 A Customer's purchase of one or more Variants with one Shipping Method. It moves through `pending payment → paid → fulfilled`, or ends in `cancelled`.
