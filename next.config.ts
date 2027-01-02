@@ -7,8 +7,9 @@ const nextConfig: NextConfig = {
   // Turbopack matches against "/admin/(panel)/backup" and not "/admin/backup", unlike what the docs say.
   outputFileTracingIncludes: { "/admin/**": ["./drizzle/**/*"] },
   experimental: {
-    // Leaves room for an image of MAX_IMAGE_BYTES (src/catalog/image-input.ts) and the form around it.
-    serverActions: { bodySizeLimit: "5mb" },
+    // Leaves room for two images of MAX_IMAGE_BYTES (src/catalog/image-input.ts), which the settings
+    // can have, and the form around them.
+    serverActions: { bodySizeLimit: "9mb" },
   },
 };
 

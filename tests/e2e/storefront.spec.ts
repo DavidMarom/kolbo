@@ -100,3 +100,73 @@ test("a Merchant chooses the Featured Product", async ({ page }) => {
   await choose("המוצר האחרון שעלה");
   await expect(page.getByRole("region", { name: "כד חדש" })).toBeVisible();
 });
+
+test("a Merchant puts a banner at the top of the homepage", async ({ page }) => {
+  await page.goto("/admin/sign-in");
+  await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "כניסה" }).click();
+  await page.getByRole("link", { name: "הוספת מוצר" }).click();
+  await page.getByLabel("שם המוצר").fill("סלסלת קש");
+  await page.getByLabel("מחיר בשקלים").fill("60");
+  const png = await page.screenshot({ clip: { x: 0, y: 0, width: 50, height: 50 } });
+  await pickImage(page, { name: "basket.png", mimeType: "image/png", buffer: png });
+  await expect(page.getByRole("button", { name: "עריכת התמונה" })).toBeVisible();
+  await page.getByRole("button", { name: "שמירת המוצר" }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+
+  const enabled = page.getByLabel("להציג באנר משלי");
+  const title = page.getByLabel("כותרת הבאנר");
+  const save = page.getByRole("button", { name: "שמירת ההגדרות" });
+  const saved = page.getByRole("status");
+  const banner = page.getByRole("region", { name: "קיץ בבית" });
+  const featured = page.getByRole("region", { name: "סלסלת קש" });
+
+  await test.step("it can't be on without an image and a title", async () => {
+    await page.goto("/admin/settings");
+    await enabled.check();
+    await page.getByLabel("לאן הכפתור מוביל").selectOption({ label: "סלסלת קש" });
+    await save.click();
+    await expect(page.getByText("צריך להוסיף תמונה")).toBeVisible();
+    await expect(page.getByText("צריך למלא כותרת.")).toBeVisible();
+    await expect(enabled).toBeChecked();
+    await page.getByRole("button", { name: "הוספת תמונה לבאנר" }).click();
+    await pickImage(page, { name: "banner.png", mimeType: "image/png", buffer: png });
+    await expect(page.getByRole("button", { name: "עריכת תמונת הבאנר" })).toBeVisible();
+    await title.fill("קיץ בבית");
+    await page.getByLabel("טקסט הבאנר").fill("הגיעו דברים חדשים");
+    await page.getByLabel("הכיתוב על הכפתור").fill("לסלסלה");
+    await save.click();
+    await expect(saved).toContainText("נשמרו");
+    await expect(enabled).toBeChecked();
+  });
+
+  await test.step("it takes the place of the Featured Product, in every Theme", async () => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const name of ["קטלוג", "צבעוני", "שקט"]) {
+      await page.goto("/admin/settings");
+      await page.getByRole("radio", { name }).check();
+      await save.click();
+      await expect(saved).toContainText("נשמרו");
+      await page.goto("/");
+      await expect(banner).toContainText("הגיעו דברים חדשים");
+      await expect(featured).toHaveCount(0);
+      await expect(page.getByRole("listitem").filter({ hasText: "סלסלת קש" })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    }
+    await banner.getByRole("link", { name: "לסלסלה" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("סלסלת קש");
+  });
+
+  await test.step("turning it off brings the Featured Product back and keeps the banner", async () => {
+    await page.goto("/admin/settings");
+    await enabled.uncheck();
+    await save.click();
+    await expect(saved).toContainText("נשמרו");
+    await expect(title).toHaveValue("קיץ בבית");
+    await expect(page.getByRole("button", { name: "עריכת תמונת הבאנר" })).toBeVisible();
+    await page.goto("/");
+    await expect(featured).toBeVisible();
+    await expect(banner).toHaveCount(0);
+  });
+});

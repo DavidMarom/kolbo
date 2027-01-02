@@ -17,8 +17,12 @@ const DEALS_SHOWN = 2;
 /** Built from the catalog alone, until the Merchant can arrange Sections. */
 export default async function HomePage() {
   await connection();
-  const [products, { name, theme, featuredProductId }] = await Promise.all([listProducts(), getStore()]);
+  const [products, settings] = await Promise.all([listProducts(), getStore()]);
+  const { name, theme, featuredProductId } = settings;
   const title = <h1 className={store.visuallyHidden}>{name}</h1>;
+  const banner = settings.bannerEnabled && settings.bannerImageId && (
+    <Banner settings={settings} products={products} />
+  );
   const empty = products.length === 0 && (
     <p className={styles.empty}>עדיין אין מוצרים בחנות.</p>
   );
@@ -29,6 +33,7 @@ export default async function HomePage() {
         {title}
         <CategoryNav />
         <div className={styles.catalog}>
+          {banner}
           {empty}
           <Deals products={products} />
           {products.length > 0 && (
@@ -47,11 +52,12 @@ export default async function HomePage() {
     ({ imageId, variant }) => imageId && variant && !variant.outOfStock,
   );
   const chosen = candidates.find(({ id }) => id === featuredProductId);
-  const featured = chosen ?? candidates[0];
+  const featured = banner ? undefined : (chosen ?? candidates[0]);
   const others = products.filter(({ id }) => id !== featured?.id).slice(0, PRODUCTS_SHOWN);
   return (
     <main className={store.home}>
       {title}
+      {banner}
       {featured && <Hero product={featured} label={chosen ? "מומלץ בחנות" : "חדש בחנות"} />}
       {theme === "colorful" ? (
         <CategoryTiles products={products} />
@@ -104,6 +110,39 @@ function Hero({ product, label }: HeroProps) {
         >
           לפרטים
         </Link>
+      </div>
+    </section>
+  );
+}
+
+type BannerProps = { settings: Awaited<ReturnType<typeof getStore>>; products: Products };
+
+/** The Homepage Banner, in place of the Featured Product. */
+async function Banner({ settings, products }: BannerProps) {
+  const { bannerImageId, bannerTitle, bannerText, bannerButton } = settings;
+  const { bannerProductId, bannerCategoryId } = settings;
+  const categories = await getCategories();
+  const product = products.find(({ id }) => id === bannerProductId);
+  const category = categories.find(({ id }) => id === bannerCategoryId);
+  const href = product
+    ? `/products/${product.slug}`
+    : category
+      ? `/categories/${category.slug}`
+      : "/products";
+  return (
+    <section className={styles.banner} aria-labelledby="banner">
+      <div className={styles.bannerImage}>
+        {/* No alt text, because the title next to it says what the banner is about. */}
+        <Image src={imageUrl(bannerImageId!)} alt="" fill unoptimized loading="eager" />
+      </div>
+      <div className={styles.bannerText}>
+        <h2 id="banner">{bannerTitle}</h2>
+        {bannerText && <p>{bannerText}</p>}
+        {bannerButton && (
+          <Link href={href} className={styles.bannerLink}>
+            {bannerButton}
+          </Link>
+        )}
       </div>
     </section>
   );

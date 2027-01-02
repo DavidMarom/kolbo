@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import { DEFAULT_THEME, themes, type ThemeColors } from "../../store/themes";
-import { products } from "./catalog";
+import { categories, products } from "./catalog";
 import { images } from "./images";
 
 /** What the Merchant sets for the whole Store. It has one row, or none before the first save. */
@@ -17,6 +17,16 @@ export const storeSettings = pgTable(
     themeColors: jsonb().$type<ThemeColors>().notNull().default({}),
     /** The Featured Product. Null means the newest one. */
     featuredProductId: uuid().references(() => products.id, { onDelete: "set null" }),
+    /** The Homepage Banner. Its content is kept while it's off. */
+    bannerEnabled: boolean().notNull().default(false),
+    bannerImageId: uuid().references(() => images.id, { onDelete: "set null" }),
+    bannerTitle: text(),
+    bannerText: text(),
+    /** The words on its button. Null when it has none. */
+    bannerButton: text(),
+    /** Where its button leads. When both are null, to every Product. */
+    bannerProductId: uuid().references(() => products.id, { onDelete: "set null" }),
+    bannerCategoryId: uuid().references(() => categories.id, { onDelete: "set null" }),
     /** Customer service, as the Merchant typed them. The footer shows each one that is set. */
     supportPhone: text(),
     supportEmail: text(),
@@ -31,6 +41,17 @@ export const storeSettings = pgTable(
     check("store_settings_one_row", sql`${t.id} = 1`),
     check("store_settings_name_not_empty", sql`${t.name} <> ''`),
     check("store_settings_theme_valid", sql`${t.theme} in ('quiet', 'colorful', 'catalog')`),
+    check("store_settings_banner_title_not_empty", sql`${t.bannerTitle} <> ''`),
+    check("store_settings_banner_text_not_empty", sql`${t.bannerText} <> ''`),
+    check("store_settings_banner_button_not_empty", sql`${t.bannerButton} <> ''`),
+    check(
+      "store_settings_banner_enabled_has_title",
+      sql`not ${t.bannerEnabled} or ${t.bannerTitle} is not null`,
+    ),
+    check(
+      "store_settings_banner_one_link",
+      sql`num_nonnulls(${t.bannerProductId}, ${t.bannerCategoryId}) <= 1`,
+    ),
     check("store_settings_support_phone_not_empty", sql`${t.supportPhone} <> ''`),
     check("store_settings_support_email_not_empty", sql`${t.supportEmail} <> ''`),
     check("store_settings_terms_not_empty", sql`${t.terms} <> ''`),
