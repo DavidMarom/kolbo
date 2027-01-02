@@ -83,7 +83,7 @@ export default async function AdminCouponsPage({ searchParams }: PageProps<"/adm
                         <Link href={`/admin/coupons/${id}`} aria-label={`עריכה: ${code}`}>
                           עריכה
                         </Link>
-                        <Link href={`/admin/coupons/${id}/delete`} aria-label={`מחיקה: ${code}`}>
+                        <Link className={styles.dangerLink} href={`/admin/coupons/${id}/delete`} aria-label={`מחיקה: ${code}`}>
                           מחיקה
                         </Link>
                       </div>

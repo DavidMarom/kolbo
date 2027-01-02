@@ -61,9 +61,9 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                 <thead>
                   <tr>
                     <th scope="col">מספר</th>
-                    <th scope="col">תאריך</th>
+                    <th scope="col" className={styles.wideOnly}>תאריך</th>
                     <th scope="col">לקוח</th>
-                    <th scope="col">משלוח</th>
+                    <th scope="col" className={styles.wideOnly}>משלוח</th>
                     <th scope="col">סה״כ</th>
                     <th scope="col">מצב</th>
                   </tr>
@@ -79,9 +79,14 @@ export default async function AdminOrdersPage({ searchParams }: PageProps<"/admi
                           <bdi dir="ltr">#{order.orderNumber}</bdi>
                         </Link>
                       </td>
-                      <td>{formatDateTime(order.createdAt)}</td>
-                      <td>{order.customerName ?? "הפרטים נמחקו"}</td>
-                      <td>{order.shippingMethodName}</td>
+                      <td className={styles.wideOnly}>{formatDateTime(order.createdAt)}</td>
+                      <td>
+                        {order.customerName ?? "הפרטים נמחקו"}
+                        <div className={`${styles.hint} ${styles.phoneOnly}`}>
+                          {formatDateTime(order.createdAt)}
+                        </div>
+                      </td>
+                      <td className={styles.wideOnly}>{order.shippingMethodName}</td>
                       <td>{formatPrice(order.total)}</td>
                       <td>
                         <span className={styles.status} data-status={order.status}>

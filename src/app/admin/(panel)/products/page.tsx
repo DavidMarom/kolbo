@@ -42,68 +42,72 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
       {products.length === 0 ? (
         <p>עדיין אין מוצרים בחנות.</p>
       ) : (
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th scope="col">תמונה</th>
-              <th scope="col">שם</th>
-              <th scope="col">מחיר</th>
-              <th scope="col">מלאי</th>
-              <th scope="col">קטגוריות</th>
-              <th scope="col">פעולות</th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.map(({ id, name, slug, variants, mainImageId, productCategories }) => {
-              const { variant, from, imageId } = summarizeVariants(variants, mainImageId);
-              const outOfStock = variants.filter((variant) => variant.outOfStock).length;
-              return (
-                <tr key={id}>
-                  <td>
-                    <div className={styles.thumbnail}>
-                      {imageId && <Image src={imageUrl(imageId)} alt="" fill unoptimized />}
-                    </div>
-                  </td>
-                  <td>
-                    <Link href={`/admin/products/${id}`}>{name}</Link>
-                    {variants.length > 1 && (
-                      <div className={styles.hint}>
-                        <Link href={`/admin/products/${id}/variants`}>
-                          {variants.length} וריאנטים
+        <div className={styles.scroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">תמונה</th>
+                <th scope="col">שם</th>
+                <th scope="col">מחיר</th>
+                <th scope="col">מלאי</th>
+                <th scope="col" className={styles.wideOnly}>קטגוריות</th>
+                <th scope="col">פעולות</th>
+              </tr>
+            </thead>
+            <tbody>
+              {products.map(({ id, name, slug, variants, mainImageId, productCategories }) => {
+                const { variant, from, imageId } = summarizeVariants(variants, mainImageId);
+                const outOfStock = variants.filter((variant) => variant.outOfStock).length;
+                return (
+                  <tr key={id}>
+                    <td>
+                      <div className={styles.thumbnail}>
+                        {imageId && <Image src={imageUrl(imageId)} alt="" fill unoptimized />}
+                      </div>
+                    </td>
+                    <td>
+                      <Link href={`/admin/products/${id}`}>{name}</Link>
+                      {variants.length > 1 && (
+                        <div className={styles.hint}>
+                          <Link href={`/admin/products/${id}/variants`}>
+                            {variants.length} וריאנטים
+                          </Link>
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      {from && "החל מ־"}
+                      {variant && formatPrice(variant.price)}
+                    </td>
+                    <td>
+                      {outOfStock === 0
+                        ? describeStock(variants)
+                        : outOfStock === variants.length
+                          ? "אזל מהמלאי"
+                          : `אזלו ${outOfStock} מתוך ${variants.length}`}
+                    </td>
+                    <td className={styles.wideOnly}>
+                      {productCategories.map(({ category }) => category.name).join(", ")}
+                    </td>
+                    <td>
+                      <div className={styles.actions}>
+                        <Link href={`/admin/products/${id}`} aria-label={`עריכה: ${name}`}>
+                          עריכה
+                        </Link>
+                        <Link className={styles.dangerLink} href={`/admin/products/${id}/delete`} aria-label={`מחיקה: ${name}`}>
+                          מחיקה
+                        </Link>
+                        <Link href={`/products/${slug}`} aria-label={`צפייה בחנות: ${name}`}>
+                          צפייה בחנות
                         </Link>
                       </div>
-                    )}
-                  </td>
-                  <td>
-                    {from && "החל מ־"}
-                    {variant && formatPrice(variant.price)}
-                  </td>
-                  <td>
-                    {outOfStock === 0
-                      ? describeStock(variants)
-                      : outOfStock === variants.length
-                        ? "אזל מהמלאי"
-                        : `אזלו ${outOfStock} מתוך ${variants.length}`}
-                  </td>
-                  <td>{productCategories.map(({ category }) => category.name).join(", ")}</td>
-                  <td>
-                    <div className={styles.actions}>
-                      <Link href={`/admin/products/${id}`} aria-label={`עריכה: ${name}`}>
-                        עריכה
-                      </Link>
-                      <Link href={`/admin/products/${id}/delete`} aria-label={`מחיקה: ${name}`}>
-                        מחיקה
-                      </Link>
-                      <Link href={`/products/${slug}`} aria-label={`צפייה בחנות: ${name}`}>
-                        צפייה בחנות
-                      </Link>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );
