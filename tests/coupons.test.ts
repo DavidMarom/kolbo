@@ -13,6 +13,7 @@ import {
   deleteCoupon,
   findCoupon,
   hasCoupons,
+  hasUsedCoupon,
   isOrderCouponUsable,
   listCoupons,
   updateCoupon,
@@ -124,10 +125,11 @@ describe("Coupons", () => {
       isSelfPickup: false,
     });
     const pickup = { ...courier, price: 0 };
-    const order = async (code: string, method = courier, previous?: string) => {
+    const order = async (code: string, method = courier, previous?: string, phone?: string) => {
       const cart = await loadCart([{ variantId, quantity: 1 }]);
       const coupon = await applyCoupon(code, cart.total);
-      return savePendingOrder(previous, { ...cart, coupon }, details, method);
+      const customer = { ...details, customerPhone: phone ?? details.customerPhone };
+      return savePendingOrder(previous, { ...cart, coupon }, customer, method);
     };
     return { variantId, courier, pickup, order };
   }
@@ -212,7 +214,10 @@ describe("Coupons", () => {
   it("are used only by Paid Orders, up to the limit", async () => {
     const { order } = await setup();
     const { id } = (await createCoupon({ ...input, maxUses: 1 }))!;
-    const [first, second] = [await order("WELCOME"), await order("WELCOME")];
+    const [first, second] = [
+      await order("WELCOME"),
+      await order("WELCOME", undefined, undefined, "0529999999"),
+    ];
     expect(await findCoupon(id)).toMatchObject({ uses: 0 });
     await pay(first);
     const used = (await findCoupon(id))!;
@@ -220,6 +225,23 @@ describe("Coupons", () => {
     expect(couponState(used)).toBe("used_up");
     expect((await applyCoupon("WELCOME", 5000)).problem).toContain("נוצל");
     expect(await isOrderCouponUsable((await findPendingOrder(second))!)).toBe(false);
+  });
+
+  it("are used once by each phone number, when its Order is Paid", async () => {
+    const { pickup, order } = await setup();
+    const { id } = (await createCoupon({ ...input, discountPercent: 100 }))!;
+    const other = (await createCoupon({ ...input, code: "OTHER" }))!;
+    const [first, second] = [await order("WELCOME", pickup), await order("WELCOME", pickup)];
+    expect(await hasUsedCoupon(id, details.customerPhone)).toBe(false);
+    const results = await Promise.all([first, second].map((orderId) => completeFreeOrder(orderId)));
+    expect(results.sort()).toEqual([false, true]);
+
+    expect(await hasUsedCoupon(id, details.customerPhone)).toBe(true);
+    expect(await hasUsedCoupon(id, "0529999999")).toBe(false);
+    expect(await hasUsedCoupon(other.id, details.customerPhone)).toBe(false);
+    const again = (await findPendingOrder(await order("WELCOME", pickup)))!;
+    expect(await isOrderCouponUsable(again)).toBe(false);
+    expect(await isOrderCouponUsable({ ...again, customerPhone: "0529999999" })).toBe(true);
   });
 
   it("stay on the Orders that used them after they're deleted", async () => {
@@ -239,7 +261,10 @@ describe("Coupons", () => {
     const withShipping = await order("WELCOME", courier);
     expect(await completeFreeOrder(withShipping)).toBe(false);
 
-    const free = [await order("WELCOME", pickup), await order("WELCOME", pickup)];
+    const free = [
+      await order("WELCOME", pickup),
+      await order("WELCOME", pickup, undefined, "0529999999"),
+    ];
     const results = await Promise.all(free.map((id) => completeFreeOrder(id)));
     expect(results.sort()).toEqual([false, true]);
     expect(await completeFreeOrder(free[0]!)).toBe(false);

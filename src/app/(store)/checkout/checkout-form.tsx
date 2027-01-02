@@ -69,6 +69,12 @@ export function CheckoutForm(props: Props) {
             העגלה או המחירים השתנו בינתיים. כדאי לבדוק את הסיכום המעודכן ולהמשיך שוב.
           </p>
         )}
+        {state?.usedCoupon && (
+          <p role="alert" tabIndex={-1} data-focus-first className={styles.error}>
+            כבר הייתה הזמנה עם הקופון <bdi>{state.usedCoupon}</bdi> ומספר הטלפון הזה, ואפשר להשתמש בו
+            פעם אחת בלבד. הקופון הוסר. כדאי לבדוק את הסיכום המעודכן ולהמשיך שוב.
+          </p>
+        )}
         {hasErrors && (
           <p role="alert" className={styles.error}>
             יש לתקן את השדות המסומנים.

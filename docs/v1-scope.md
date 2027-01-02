@@ -73,6 +73,7 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - The Customer types the code in the Cart, one Coupon at a time. The field shows only when the Store has a Coupon that hasn't ended. The browser remembers the code in a cookie, and every page checks it again.
 - The discount is off the total of the Variants, after Add-on discounts and never more than that total. It isn't off the shipping. Free shipping is decided by the total after it.
 - A Coupon is used when an Order is Paid, like the Stock, so an unpaid Order holds nothing back. It's checked again right before payment. If several Customers pay at the same moment, a limited Coupon can be used a few more times than its limit.
+- Each phone number can use a Coupon once (decided 2027-01-02). It's checked when the Customer goes on from the details, and again right before payment. The number isn't verified, so someone who gives another one can use the Coupon again. This is known and accepted, because verifying would need a paid SMS provider and another step. A number that was Anonymized no longer counts.
 - An Order keeps the code and the discount, so changing or deleting a Coupon doesn't affect it. An unpaid Order whose Coupon can't be used any more goes back to the Cart.
 - If a Coupon covers the whole Order, with the shipping, the Customer completes it without paying.
 

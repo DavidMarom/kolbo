@@ -70,7 +70,7 @@ export function CouponForm({ action, initialValues }: Props) {
       </Field>
       <Field
         label="מספר שימושים (לא חובה)"
-        hint="בכמה הזמנות ששולמו אפשר להשתמש בו, מכל הלקוחות יחד. אם השדה ריק, אין הגבלה."
+        hint="בכמה הזמנות ששולמו אפשר להשתמש בו, מכל הלקוחות יחד. בכל מקרה, כל מספר טלפון יכול להשתמש בקופון פעם אחת."
         error={errors?.maxUses}
       >
         {(props) => (

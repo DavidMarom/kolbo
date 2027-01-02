@@ -59,7 +59,7 @@ test("a Merchant adds Coupons, and a Customer uses them in the Cart and the Orde
     await page.getByLabel("קוד", { exact: true }).fill("מתנה");
     await page.getByLabel("סוג ההנחה").selectOption("סכום בשקלים");
     await page.getByLabel("גובה ההנחה").fill("500");
-    await page.getByLabel("מספר שימושים").fill("1");
+    await page.getByLabel("מספר שימושים").fill("5");
     await page.getByRole("button", { name: "שמירת הקופון" }).click();
     await expect(row("מתנה")).toContainText("500.00");
   });
@@ -116,11 +116,33 @@ test("a Merchant adds Coupons, and a Customer uses them in the Cart and the Orde
     await expect(customer.getByText("התשלום עבר")).toHaveCount(0);
     await expect(customer.getByRole("link", { name: "עגלת קניות", exact: true })).toBeVisible();
     await page.goto("/admin/coupons");
-    await expect(row("מתנה")).toContainText("1 מתוך 1");
-    await expect(row("מתנה")).toContainText("נוצל עד הסוף");
+    await expect(row("מתנה")).toContainText("1 מתוך 5");
     await page.goto("/admin/orders");
     await row("תמר גל").getByRole("link").click();
     await expect(page.getByText("לא היה מה לשלם")).toBeVisible();
+  });
+
+  await test.step("the same phone number can't use a Coupon again, however it's typed", async () => {
+    await customer.goto("/products/אגרטל");
+    await customer.getByRole("button", { name: "הוספה לעגלה" }).click();
+    await expect(customer.getByRole("status")).toContainText("הכמות בעגלה: 1");
+    await customer.goto("/cart");
+    await codeField.fill("מתנה");
+    await customer.getByRole("button", { name: "הפעלה" }).click();
+    await expect(customer.getByText("הנחת קופון")).toBeVisible();
+    await customer.getByRole("link", { name: "המשך לפרטים ומשלוח" }).click();
+    await customer.getByRole("radio", { name: "איסוף מהחנות" }).check();
+    await customer.getByLabel("שם מלא").fill("תמר גל");
+    await customer.getByLabel("טלפון").fill("+972 50 123 4567");
+    await customer.getByLabel("מייל").fill("customer@example.com");
+    await customer.getByRole("button", { name: "המשך לסיכום" }).click();
+    const notice = customer.getByText("פעם אחת בלבד");
+    await expect(notice).toBeFocused();
+    await expect(customer.locator("dt", { hasText: "קופון" })).toHaveCount(0);
+    await expect(customer.getByLabel("שם מלא")).toHaveValue("תמר גל");
+    await customer.getByRole("button", { name: "המשך לסיכום" }).click();
+    await expect(customer).toHaveURL(/\/checkout\/payment$/);
+    await expect(customer.locator("dt", { hasText: "קופון" })).toHaveCount(0);
   });
   await context.close();
 

@@ -107,16 +107,45 @@ export async function applyCoupon(text: string, linesTotal: number): Promise<Car
 }
 
 /**
+ * Whether a Paid Order with this phone number used the Coupon. Nobody checks that the number is the
+ * Customer's own, so this stops only those who give the same one again. The number is as parsePhone()
+ * returns it, so it doesn't matter how it was typed.
+ */
+export async function hasUsedCoupon(
+  couponId: string,
+  customerPhone: string,
+  db: Pick<Transaction, "select"> = getDb(),
+): Promise<boolean> {
+  const [used] = await db
+    .select({ id: orders.id })
+    .from(orders)
+    .where(
+      and(
+        eq(orders.couponId, couponId),
+        eq(orders.customerPhone, customerPhone),
+        inArray(orders.status, ["paid", "fulfilled"]),
+      ),
+    )
+    .limit(1);
+  return !!used;
+}
+
+/**
  * Whether the Coupon of an Order can still be used. Check it right before the Customer pays. Once
  * they have paid it no longer matters, so a limited Coupon can be used a few more times than its
  * limit, if several Customers pay at the same moment.
  */
 export async function isOrderCouponUsable(
-  { couponId, couponCode }: Pick<typeof orders.$inferSelect, "couponId" | "couponCode">,
+  {
+    couponId,
+    couponCode,
+    customerPhone,
+  }: Pick<typeof orders.$inferSelect, "couponId" | "couponCode" | "customerPhone">,
   tx?: Transaction,
 ): Promise<boolean> {
   if (couponCode === null) return true;
   if (couponId === null) return false; // It was deleted.
   const [coupon] = await selectCoupons(tx).where(eq(coupons.id, couponId));
-  return !!coupon && couponState(coupon) === "active";
+  if (!coupon || couponState(coupon) !== "active") return false;
+  return customerPhone === null || !(await hasUsedCoupon(couponId, customerPhone, tx));
 }
