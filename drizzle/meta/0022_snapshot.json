@@ -1,5 +1,5 @@
 {
-  "id": "9dd70d72-b343-461f-856b-2c44ccc10231",
+  "id": "4ee8edb8-69dc-4975-9ddc-15ba805e86e9",
   "prevId": "8f650a75-dfe0-4fa2-9d13-6a4181e26339",
   "version": "7",
   "dialect": "postgresql",
@@ -2086,15 +2086,27 @@
           "notNull": true,
           "default": "'{}'::jsonb"
         },
-        "featured_product_id": {
-          "name": "featured_product_id",
-          "type": "uuid",
+        "product_columns": {
+          "name": "product_columns",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false
         },
-        "home_sections": {
-          "name": "home_sections",
-          "type": "jsonb",
+        "product_image_shape": {
+          "name": "product_image_shape",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "product_corners": {
+          "name": "product_corners",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "featured_product_id": {
+          "name": "featured_product_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },
@@ -2289,9 +2301,17 @@
           "name": "store_settings_theme_valid",
           "value": "\"store_settings\".\"theme\" in ('quiet', 'colorful', 'catalog')"
         },
-        "store_settings_home_sections_list": {
-          "name": "store_settings_home_sections_list",
-          "value": "jsonb_typeof(\"store_settings\".\"home_sections\") = 'array'"
+        "store_settings_product_columns_valid": {
+          "name": "store_settings_product_columns_valid",
+          "value": "\"store_settings\".\"product_columns\" between 2 and 6"
+        },
+        "store_settings_product_image_shape_valid": {
+          "name": "store_settings_product_image_shape_valid",
+          "value": "\"store_settings\".\"product_image_shape\" in ('square', 'portrait', 'landscape')"
+        },
+        "store_settings_product_corners_valid": {
+          "name": "store_settings_product_corners_valid",
+          "value": "\"store_settings\".\"product_corners\" in ('straight', 'rounded')"
         },
         "store_settings_banner_title_not_empty": {
           "name": "store_settings_banner_title_not_empty",
