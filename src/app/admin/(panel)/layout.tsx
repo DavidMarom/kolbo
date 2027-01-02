@@ -29,6 +29,7 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
             <NavLink href="/admin/shipping">משלוחים</NavLink>
             <NavLink href="/admin/payment">תשלום</NavLink>
             <NavLink href="/admin/settings">הגדרות</NavLink>
+            <NavLink href="/admin/merchants">מנהלים</NavLink>
             <NavLink href="/admin/backup">גיבוי</NavLink>
           </div>
           <div className={styles.navGroup}>

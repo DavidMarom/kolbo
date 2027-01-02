@@ -18,15 +18,16 @@ export async function setSessionCookie(session: { token: string; expiresAt: Date
   });
 }
 
+export const getSessionToken = async () => (await cookies()).get(COOKIE)?.value;
+
 export async function signOut() {
-  const store = await cookies();
-  const token = store.get(COOKIE)?.value;
+  const token = await getSessionToken();
   if (token) await endSession(token);
-  store.delete({ name: COOKIE, path: PATH });
+  (await cookies()).delete({ name: COOKIE, path: PATH });
 }
 
 export const getMerchant = cache(async () => {
-  const token = (await cookies()).get(COOKIE)?.value;
+  const token = await getSessionToken();
   return token ? findSessionMerchant(token) : undefined;
 });
 

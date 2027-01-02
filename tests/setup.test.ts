@@ -58,7 +58,7 @@ test("each wrong field is explained", () => {
   const right = { email, password, passwordAgain: password };
   expect(checkSetupForm(right)).toEqual({});
   const wrong = { email: "dana", password: "short", passwordAgain: "" };
-  expect(Object.keys(checkSetupForm(wrong))).toEqual(["email", "password"]);
+  expect(Object.keys(checkSetupForm(wrong))).toEqual(["password", "email"]);
   expect(Object.keys(checkSetupForm({ ...right, passwordAgain: "other" }))).toEqual([
     "passwordAgain",
   ]);

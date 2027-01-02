@@ -53,9 +53,13 @@ Open `/admin`. In a new Store it shows a setup screen, where you choose an email
 
 The database keeps only a hash of the password. After that the screen is closed, and `/admin/sign-in` takes its place.
 
-You can set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the environment instead. Then there is no setup screen, and only these two sign in, even if a password was chosen on the screen before. That is also the way back in after a forgotten password: set both and restart the app (on Vercel, deploy again). If only one is set, or the password is too short, nobody can sign in. Don't remove them from a Store that is open to the internet unless you chose a password on the screen before, because the setup screen would open to everyone.
+Once you're in, מנהלים is where you add more Merchants, delete them and change your own password. All Merchants have the same rights. Kolbo sends no email, so give a new Merchant their password yourself. A Merchant who forgot theirs can be deleted and added again by another one.
 
-The password needs at least 12 characters either way. Nothing limits the number of guesses, so generate a random one, for example with `openssl rand -base64 24`. Changing it doesn't end sessions that are already open. They last up to 30 days. Kolbo doesn't send email yet, so there is no SMTP to set up.
+You can set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the environment instead of using the setup screen. They sign in until that Merchant changes the password in the Admin Panel. From then on the new password, in the database, takes the place of that `ADMIN_PASSWORD`. Other Merchants sign in with their own passwords either way.
+
+If nobody can get in, set `ADMIN_EMAIL` to your address and `ADMIN_PASSWORD` to a password that wasn't there before, and restart the app (on Vercel, deploy again). A new `ADMIN_PASSWORD` comes before the password that `ADMIN_EMAIL` has in the database. If only one is set, or the password is too short, nobody can sign in. Don't remove them from a Store that is open to the internet unless a Merchant has a password in the database, because the setup screen would open to everyone.
+
+The password needs at least 12 characters either way. Nothing limits the number of guesses, so generate a random one, for example with `openssl rand -base64 24`. Changing it in the Admin Panel signs you out of every other browser. Changing `ADMIN_PASSWORD` doesn't end sessions that are already open, which last up to 30 days. Kolbo doesn't send email yet, so there is no SMTP to set up.
 
 ## Connect Tranzila
 
@@ -92,7 +96,7 @@ Only the database connection has to be in the environment, and `APP_URL` for a S
 | `DATABASE_URL` | Without Docker Compose | Postgres connection string |
 | `APP_URL` | Behind HTTPS, except on Vercel | Public address of the Store. If it starts with `https://`, cookies are sent only over HTTPS |
 | `ADMIN_EMAIL` | No | Address the first Merchant signs in with, instead of choosing one on the setup screen |
-| `ADMIN_PASSWORD` | With `ADMIN_EMAIL` | Password the first Merchant signs in with, at least 12 characters |
+| `ADMIN_PASSWORD` | With `ADMIN_EMAIL` | Password the first Merchant signs in with, at least 12 characters, until they change it in the Admin Panel |
 | `TRANZILA_TERMINAL` | No | Name of the Tranzila terminal, instead of entering it in the Admin Panel |
 | `TRANZILA_APP_KEY` | No | Public key of Tranzila's API, instead of entering it in the Admin Panel |
 | `TRANZILA_SECRET` | No | Secret key of Tranzila's API, instead of entering it in the Admin Panel |

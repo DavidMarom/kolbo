@@ -1,0 +1,1 @@
+ALTER TABLE "merchant_passwords" ADD COLUMN "replaced_env_password_hash" text;

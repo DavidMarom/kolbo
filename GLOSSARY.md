@@ -9,7 +9,7 @@ The technical person who deploys a Store, sets its environment configuration and
 _Avoid_: admin, developer, installer
 
 **Merchant**:
-The non-technical person who runs a Store day to day through the Admin Panel. They may be the same person as the Store Operator, but the role is different.
+The non-technical person who runs a Store day to day through the Admin Panel (מנהל). A Store can have several, all with the same rights. They may be the same person as the Store Operator, but the role is different.
 _Avoid_: store owner, admin, seller, vendor
 
 **Customer**:
