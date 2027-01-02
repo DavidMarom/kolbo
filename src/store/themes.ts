@@ -34,6 +34,9 @@ export function isColor(value: string): boolean {
   return /^#[0-9a-f]{6}$/.test(value);
 }
 
+/** Stands out in every Theme, until the Merchant picks another. */
+export const DEFAULT_ANNOUNCEMENT_COLOR = "#ffe066";
+
 /** The contrast of a color with white, as WCAG defines it: from 1 to 21. */
 function contrastWithWhite(color: string): number {
   const [r, g, b] = [1, 3, 5].map((start) => {

@@ -28,10 +28,14 @@ const fields = [
   "popupEnabled",
   "popupTitle",
   "popupText",
+  "announcementEnabled",
+  "announcementText",
+  "announcementLink",
+  "announcementColor",
 ] as const;
 
 type SettingsField = (typeof fields)[number];
-/** As the form sends them. `popupEnabled` is a checkbox: "on", or empty when it's off. */
+/** As the form sends them. The `Enabled` fields are checkboxes: "on", or empty when off. */
 export type SettingsFormValues = Record<SettingsField, string>;
 export type SettingsFormErrors = Partial<Record<SettingsField | "logo" | "colors", string>>;
 
@@ -48,11 +52,17 @@ export type SettingsInput = {
   popupEnabled: boolean;
   popupTitle: string | null;
   popupText: string | null;
+  announcementEnabled: boolean;
+  announcementText: string | null;
+  announcementLink: string | null;
+  announcementColor: string;
 };
 
 const MAX_TERMS_LENGTH = 50_000;
 const MAX_POPUP_TITLE_LENGTH = 100;
 const MAX_POPUP_TEXT_LENGTH = 2_000;
+const MAX_ANNOUNCEMENT_LENGTH = 150;
+const MAX_LINK_LENGTH = 2_000;
 
 export function readSettingsForm(formData: FormData): SettingsFormValues {
   const text = (field: string) => {
@@ -96,6 +106,12 @@ function isSupportPhone(value: string): boolean {
   return /^[+*]?[\d\s()-]+$/.test(value) && value.length <= 30 && digits >= 3 && digits <= 15;
 }
 
+/** A path in the Store, such as /products, or the full address of a page. */
+function isLink(value: string): boolean {
+  if (value.length > MAX_LINK_LENGTH || /\s/.test(value)) return false;
+  return /^\/(?!\/)/.test(value) || (/^https?:\/\//i.test(value) && URL.canParse(value));
+}
+
 /** Checks what the Merchant typed. Returns either the input or an error for each wrong field. */
 export function parseSettings(
   values: SettingsFormValues,
@@ -103,6 +119,8 @@ export function parseSettings(
   { input: SettingsInput; errors?: undefined } | { input?: undefined; errors: SettingsFormErrors } {
   const { name, theme, featuredProductId, supportPhone, supportEmail, terms } = values;
   const { popupEnabled, popupTitle, popupText } = values;
+  const { announcementEnabled, announcementText, announcementLink } = values;
+  const announcementColor = values.announcementColor.toLowerCase();
   const errors: SettingsFormErrors = {};
   if (name.length > 60) errors.name = "שם החנות יכול להכיל עד 60 תווים.";
   if (supportPhone && !isSupportPhone(supportPhone)) {
@@ -126,6 +144,17 @@ export function parseSettings(
   if (popupEnabled && !popupTitle && !popupText) {
     errors.popupTitle = "כדי להציג את הפופ-אפ צריך למלא כותרת או טקסט.";
   }
+  if (announcementText.length > MAX_ANNOUNCEMENT_LENGTH) {
+    errors.announcementText = `ההודעה יכולה להכיל עד ${MAX_ANNOUNCEMENT_LENGTH} תווים.`;
+  }
+  if (announcementEnabled && !announcementText) {
+    errors.announcementText = "כדי להציג את הפס צריך למלא הודעה.";
+  }
+  if (announcementLink && !isLink(announcementLink)) {
+    errors.announcementLink =
+      "צריך להדביק כתובת מלאה שמתחילה ב-https://, או כתובת בתוך החנות כמו /products, או להשאיר ריק.";
+  }
+  if (!isColor(announcementColor)) errors.announcementColor = "יש לבחור צבע לפס.";
   const themeColors = parseColors(values);
   if (!themeColors) errors.colors = "יש לבחור צבע ראשי וצבע משני לכל ערכת עיצוב.";
   if (!isTheme(theme)) return { errors: { ...errors, theme: "יש לבחור ערכת עיצוב." } };
@@ -142,6 +171,10 @@ export function parseSettings(
       popupEnabled: !!popupEnabled,
       popupTitle: popupTitle || null,
       popupText: popupText || null,
+      announcementEnabled: !!announcementEnabled,
+      announcementText: announcementText || null,
+      announcementLink: announcementLink || null,
+      announcementColor,
     },
   };
 }

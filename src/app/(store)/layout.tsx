@@ -11,6 +11,7 @@ import { getCart } from "@/cart/cookie";
 import { imageUrl } from "@/catalog/images";
 import { getStore } from "@/store/settings";
 import { colorVariables } from "@/store/themes";
+import { AnnouncementBar } from "./announcement-bar";
 import { EntryPopup } from "./entry-popup";
 import { NavLink } from "./nav-link";
 import { getCategories } from "./products/category-nav";
@@ -30,8 +31,16 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
   ]);
   const { name, logoImageId, theme, themeColors, supportPhone, supportEmail, terms } = store;
   const { popupEnabled, popupTitle, popupText } = store;
+  const { announcementEnabled, announcementText, announcementLink, announcementColor } = store;
   return (
     <div className={styles.store} data-theme={theme} style={colorVariables(theme, themeColors)}>
+      {announcementEnabled && announcementText && (
+        <AnnouncementBar
+          text={announcementText}
+          link={announcementLink}
+          color={announcementColor}
+        />
+      )}
       <header className={styles.header}>
         <Link href="/" className={styles.name}>
           {logoImageId ? (
