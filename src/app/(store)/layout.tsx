@@ -1,16 +1,12 @@
-import "@fontsource-variable/assistant";
-import "@fontsource-variable/frank-ruhl-libre";
-import "@fontsource-variable/rubik";
-import "@fontsource/ibm-plex-sans-hebrew/400.css";
-import "@fontsource/ibm-plex-sans-hebrew/500.css";
-import "@fontsource/ibm-plex-sans-hebrew/600.css";
-import "@fontsource/ibm-plex-sans-hebrew/700.css";
+import "./fonts";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCart } from "@/cart/cookie";
 import { imageUrl } from "@/catalog/images";
+import { fontVariables } from "@/store/fonts";
 import { getStore } from "@/store/settings";
 import { colorVariables } from "@/store/themes";
+import { AnnouncementBar } from "./announcement-bar";
 import { EntryPopup } from "./entry-popup";
 import { NavLink } from "./nav-link";
 import { getCategories } from "./products/category-nav";
@@ -30,8 +26,20 @@ export default async function StoreLayout({ children }: LayoutProps<"/">) {
   ]);
   const { name, logoImageId, theme, themeColors, supportPhone, supportEmail, terms } = store;
   const { popupEnabled, popupTitle, popupText } = store;
+  const { announcementEnabled, announcementText, announcementLink, announcementColor } = store;
+  const variables = {
+    ...colorVariables(theme, themeColors),
+    ...fontVariables(theme, { title: store.titleFont, body: store.bodyFont }),
+  };
   return (
-    <div className={styles.store} data-theme={theme} style={colorVariables(theme, themeColors)}>
+    <div className={styles.store} data-theme={theme} style={variables}>
+      {announcementEnabled && announcementText && (
+        <AnnouncementBar
+          text={announcementText}
+          link={announcementLink}
+          color={announcementColor}
+        />
+      )}
       <header className={styles.header}>
         <Link href="/" className={styles.name}>
           {logoImageId ? (

@@ -260,6 +260,79 @@ test("a Merchant turns the Entry Pop-up on and off", async ({ page, context }) =
   });
 });
 
+test("a Merchant shows an Announcement Bar, and turns it off", async ({ page, context }) => {
+  const save = page.getByRole("button", { name: "שמירת ההגדרות" });
+  const saved = page.getByRole("status");
+  const enabled = page.getByLabel("להציג את הפס בחנות");
+  const text = page.getByLabel("ההודעה בפס");
+  const link = page.getByLabel("קישור (לא חובה)");
+  const color = page.getByLabel("צבע הפס");
+
+  await page.goto("/admin/sign-in");
+  await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "כניסה" }).click();
+  await page.getByRole("link", { name: "הגדרות" }).click();
+
+  await test.step("a mistake keeps what was filled in", async () => {
+    await enabled.check();
+    await link.fill("www.example.com");
+    await color.fill("#aa0000");
+    await save.click();
+    await expect(page.getByText("צריך למלא הודעה")).toBeVisible();
+    await expect(page.getByText("צריך להדביק כתובת מלאה")).toBeVisible();
+    await expect(enabled).toBeChecked();
+    await expect(color).toHaveValue("#aa0000");
+    await text.fill("משלוח חינם בהזמנה מעל 200 ₪, עד סוף השבוע בלבד");
+    await link.fill("/products");
+    await save.click();
+    await expect(saved).toContainText("נשמרו");
+  });
+
+  const visit = await context.newPage();
+  await visit.setViewportSize({ width: 360, height: 740 });
+  const bar = visit.getByRole("complementary", { name: "הודעה מהחנות" });
+
+  await test.step("it shows on every page, in every Theme, and leads to its link", async () => {
+    for (const name of ["צבעוני", "קטלוג", "שקט"]) {
+      await page.getByRole("radio", { name }).check();
+      await save.click();
+      await expect(page.getByRole("radio", { name })).toBeChecked();
+      await expect(saved).toContainText("נשמרו");
+      for (const path of ["/", "/cart"]) {
+        await visit.goto(path);
+        await expect(bar).toHaveCSS("background-color", "rgb(170, 0, 0)");
+        await expect(bar.getByRole("link")).toHaveCSS("color", "rgb(255, 255, 255)");
+        expect(await visit.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+      }
+      await bar.getByRole("link", { name: "משלוח חינם" }).click();
+      await expect(visit).toHaveURL("/products");
+    }
+  });
+
+  await test.step("without a link it is only text", async () => {
+    await link.fill("");
+    await save.click();
+    await expect(link).toHaveValue("");
+    await expect(saved).toContainText("נשמרו");
+    await visit.goto("/");
+    await expect(bar).toContainText("משלוח חינם");
+    await expect(bar.getByRole("link")).toHaveCount(0);
+  });
+
+  await test.step("turning it off keeps its content", async () => {
+    await enabled.uncheck();
+    await save.click();
+    await expect(enabled).not.toBeChecked();
+    await expect(saved).toContainText("נשמרו");
+    await expect(text).toHaveValue(/משלוח חינם/);
+    await expect(color).toHaveValue("#aa0000");
+    await visit.goto("/");
+    await expect(visit.getByRole("banner")).toBeVisible();
+    await expect(bar).toHaveCount(0);
+  });
+});
+
 test("a Merchant switches between the Themes", async ({ page }) => {
   const frame = page.locator("[data-theme]");
   const theme = (name: string) => page.getByRole("radio", { name });
@@ -379,5 +452,139 @@ test("a Merchant changes the two colors of a Theme, and takes them back", async 
     await expect(page.getByRole("status")).toContainText("נשמרו");
     await page.goto("/");
     await expect(footer).toHaveCSS("background-color", "rgb(43, 26, 46)");
+  });
+});
+
+test("a Merchant changes how the lists of Products look, and goes back to the Theme's look", async ({
+  page,
+}) => {
+  const theme = (name: string) => page.getByRole("radio", { name });
+  const columns = page.getByLabel("מספר המוצרים בשורה");
+  const shape = page.getByLabel("צורת התמונות");
+  const corners = page.getByLabel("פינות התמונות");
+  const save = page.getByRole("button", { name: "שמירת ההגדרות" });
+  const saved = page.getByRole("status");
+  const grid = page.getByRole("main").getByRole("list").first();
+  const image = grid.getByRole("listitem").first().locator("div").first();
+  const columnCount = () =>
+    grid.evaluate((list) => getComputedStyle(list).gridTemplateColumns.split(" ").length);
+  const ratio = () =>
+    image.evaluate((box: HTMLElement) => Math.round((box.offsetWidth / box.offsetHeight) * 100));
+
+  await page.goto("/admin/sign-in");
+  await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "כניסה" }).click();
+  await page.getByRole("link", { name: "הוספת מוצר" }).click();
+  await page.getByLabel("שם המוצר").fill("קערה");
+  await page.getByLabel("מחיר בשקלים").fill("60");
+  await page.getByRole("button", { name: "שמירת המוצר" }).click();
+  await expect(saved).toBeVisible();
+
+  await test.step("a mistake in another field keeps the choices", async () => {
+    await page.goto("/admin/settings");
+    await expect(columns).toHaveValue("");
+    await columns.selectOption("3");
+    await shape.selectOption("לגובה");
+    await corners.selectOption("עגולות");
+    await page.getByLabel("שם החנות").fill("א".repeat(61));
+    await save.click();
+    await expect(page.getByText("עד 60 תווים")).toBeVisible();
+    await expect(columns).toHaveValue("3");
+    await expect(shape).toHaveValue("portrait");
+    await expect(corners).toHaveValue("rounded");
+    await page.getByLabel("שם החנות").fill("");
+    await save.click();
+    await expect(saved).toContainText("נשמרו");
+    await expect(columns).toHaveValue("3");
+  });
+
+  await test.step("they apply in every Theme, and fit on a phone", async () => {
+    for (const name of ["קטלוג", "צבעוני", "שקט"]) {
+      await page.goto("/admin/settings");
+      await theme(name).check();
+      await save.click();
+      await expect(saved).toContainText("נשמרו");
+      await page.goto("/products");
+      expect(await columnCount()).toBe(3);
+      expect(await ratio()).toBe(75);
+      await expect(image).not.toHaveCSS("border-radius", "0px");
+      await page.setViewportSize({ width: 360, height: 740 });
+      expect(await columnCount()).toBe(name === "קטלוג" ? 1 : 2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+      await page.setViewportSize({ width: 1280, height: 720 });
+    }
+  });
+
+  await test.step("the Theme's own look can come back", async () => {
+    await page.goto("/admin/settings");
+    for (const field of [columns, shape, corners]) await field.selectOption("לפי ערכת העיצוב");
+    await save.click();
+    await expect(saved).toContainText("נשמרו");
+    await page.goto("/products");
+    expect(await columnCount()).toBe(4);
+    expect(await ratio()).toBe(100);
+    await expect(image).toHaveCSS("border-radius", "0px");
+  });
+});
+
+test("a Merchant chooses the fonts of the titles and the text, and takes them back", async ({
+  page,
+}) => {
+  const title = page.getByLabel("פונט לכותרות");
+  const body = page.getByLabel("פונט לטקסט");
+  const save = page.getByRole("button", { name: "שמירת ההגדרות" });
+  const storeTitle = page.getByRole("main").getByRole("heading").first();
+  const storeText = page.getByRole("contentinfo");
+
+  await page.goto("/admin/sign-in");
+  await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "כניסה" }).click();
+  await page.getByRole("link", { name: "הגדרות" }).click();
+
+  await test.step("the Theme's own fonts are named, also of a Theme that isn't saved yet", async () => {
+    await expect(title.locator("option:checked")).toContainText("פרנק רוהל");
+    await page.getByRole("radio", { name: "צבעוני" }).check();
+    await expect(title.locator("option:checked")).toContainText("רוביק");
+    await page.getByRole("radio", { name: "שקט" }).check();
+  });
+
+  await test.step("a mistake in another field keeps the fonts", async () => {
+    await title.selectOption("secular");
+    await body.selectOption("heebo");
+    await page.getByLabel("שם החנות").fill("א".repeat(61));
+    await save.click();
+    await expect(page.getByText("עד 60 תווים")).toBeVisible();
+    await expect(title).toHaveValue("secular");
+    await expect(body).toHaveValue("heebo");
+    await page.getByLabel("שם החנות").fill("");
+  });
+
+  await test.step("the storefront shows them, and the Admin Panel keeps its own", async () => {
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("נשמרו");
+    await expect(title).toHaveValue("secular");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /^"?Assistant/);
+    await page.goto("/products");
+    await expect(storeTitle).toHaveCSS("font-family", /^"?Secular One/);
+    await expect(storeText).toHaveCSS("font-family", /^"?Heebo/);
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family);
+    });
+    expect(loaded.join()).toContain("Secular One");
+    expect(loaded.join()).not.toContain("Frank Ruhl");
+  });
+
+  await test.step("the Theme's own can come back", async () => {
+    await page.goto("/admin/settings");
+    await title.selectOption("");
+    await body.selectOption("");
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("נשמרו");
+    await page.goto("/products");
+    await expect(storeTitle).toHaveCSS("font-family", /^"?Frank Ruhl/);
+    await expect(storeText).toHaveCSS("font-family", /^"?Assistant/);
   });
 });

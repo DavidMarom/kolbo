@@ -13,10 +13,14 @@ import styles from "../../admin.module.css";
 
 const roleLabels: Record<ColorRole, string> = { primary: "צבע ראשי", secondary: "צבע משני" };
 
-type Props = { values: SettingsFormValues; error: string | undefined };
+type Props = {
+  values: SettingsFormValues;
+  onPick: (theme: Theme) => void;
+  error: string | undefined;
+};
 
 /** The choice of the storefront's Theme, with a small drawing and the two colors of each. */
-export function ThemeField({ values, error }: Props) {
+export function ThemeField({ values, onPick, error }: Props) {
   const id = useId();
   return (
     <fieldset
@@ -32,7 +36,7 @@ export function ThemeField({ values, error }: Props) {
         התמונה הגדולה או של המבצעים. צבע הכיתוב שעליהם מתאים את עצמו, כדי שיהיה קריא.
       </p>
       {themes.map((theme) => (
-        <ThemeOption key={theme} theme={theme} values={values} />
+        <ThemeOption key={theme} theme={theme} values={values} onPick={() => onPick(theme)} />
       ))}
       {error && (
         <p id={`${id}-error`} className={styles.fieldError}>
@@ -43,7 +47,8 @@ export function ThemeField({ values, error }: Props) {
   );
 }
 
-function ThemeOption({ theme, values }: { theme: Theme; values: SettingsFormValues }) {
+function ThemeOption(props: { theme: Theme; values: SettingsFormValues; onPick: () => void }) {
+  const { theme, values, onPick } = props;
   const id = useId();
   const [colors, setColors] = useState({
     primary: values[colorField(theme, "primary")],
@@ -65,6 +70,7 @@ function ThemeOption({ theme, values }: { theme: Theme; values: SettingsFormValu
             name="theme"
             value={theme}
             defaultChecked={theme === values.theme}
+            onChange={onPick}
             aria-describedby={`${id}-description`}
           />
           {name}

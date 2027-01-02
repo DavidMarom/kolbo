@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { imageUrl } from "@/catalog/images";
 import type { listProducts } from "@/catalog/products";
 import { summarizeVariants } from "@/catalog/summary";
+import { getStore } from "@/store/settings";
 import { Price, SaleBadge } from "./price";
 import styles from "./products.module.css";
 
@@ -12,9 +14,17 @@ type Props = {
   heading?: "h2" | "h3";
 };
 
-export function ProductGrid({ products, heading: Heading = "h2" }: Props) {
+/** A list of Products, in the Theme's look and with what the Merchant chose instead of parts of it. */
+export async function ProductGrid({ products, heading: Heading = "h2" }: Props) {
+  const { productColumns, productImageShape, productCorners } = await getStore();
   return (
-    <ul className={styles.grid}>
+    <ul
+      className={styles.grid}
+      data-columns={productColumns ?? undefined}
+      data-image-shape={productImageShape ?? undefined}
+      data-corners={productCorners ?? undefined}
+      style={productColumns ? ({ "--columns": productColumns } as CSSProperties) : undefined}
+    >
       {products.map(({ id, name, slug, variants, mainImageId }) => {
         const { variant, from, imageId } = summarizeVariants(variants, mainImageId);
         return (

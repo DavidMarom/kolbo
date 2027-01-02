@@ -1,12 +1,14 @@
 /*
- * The look of the storefront. Every color, font and corner is a variable here, so that a fork, and
- * later the Theme Settings, can change the look in one place. These are the values of the quiet
+ * The look of the storefront. Every color and corner is a variable here, so that a fork can change
+ * the look in one place. These are the values of the quiet
  * Theme, and the other Themes replace them below. Where a Theme also has another layout, its rules are
  * at the end of each module, under [data-theme].
  *
  * The Merchant can change two colors of each Theme, so those come from src/store/themes.ts, as
  * --primary and --secondary. When one was changed, the --own variables replace the Theme's other
  * strong colors, so that they don't clash.
+ *
+ * The fonts are --title-font and --body-font, from src/store/fonts.ts.
  */
 .store {
   --ink: #2b1a2e;
@@ -26,8 +28,6 @@
   --on-chosen: var(--ink);
   --chosen-line: var(--ink);
   --image-blend: multiply; /* A photo on a white background blends into the color behind it. */
-  --body-font: "Assistant Variable", Arial, sans-serif;
-  --title-font: "Frank Ruhl Libre Variable", "Times New Roman", serif;
   --title-weight: 400;
   --name-weight: 400;
   --price-weight: 400;
@@ -46,6 +46,7 @@
   color: var(--ink);
   font-size: 1.0625rem;
   font-family: var(--body-font);
+  font-synthesis-weight: none; /* Some title fonts have one weight, and a faked bold smears them. */
   background: var(--paper);
 }
 
@@ -63,8 +64,6 @@
   --chosen: var(--ink);
   --on-chosen: #fff;
   --image-blend: normal;
-  --body-font: "Rubik Variable", Arial, sans-serif;
-  --title-font: var(--body-font);
   --title-weight: 900;
   --name-weight: 500;
   --price-weight: 700;
@@ -87,8 +86,6 @@
   --chosen: var(--own-primary-tint, #d8ecea);
   --chosen-line: var(--primary-line);
   --image-blend: normal;
-  --body-font: "IBM Plex Sans Hebrew", Arial, sans-serif;
-  --title-font: var(--body-font);
   --title-weight: 700;
   --name-weight: 500;
   --price-weight: 700;

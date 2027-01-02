@@ -103,23 +103,31 @@ The name the Merchant gives the Store (שם החנות), shown in the storefront
 _Avoid_: site title, brand
 
 **Theme Settings**:
-The Store-wide look the Merchant controls: logo, Theme, colors, fonts.
+The Store-wide look the Merchant controls: logo, Theme, colors, fonts, and how the lists of Products look.
 _Avoid_: appearance, branding
 
 **Theme**:
-One of the ready-made looks of the storefront that come with Kolbo (ערכת עיצוב): quiet (שקט), colorful (צבעוני) or catalog (קטלוג). It sets the colors, the fonts and the layout, and never what the Store sells. The Merchant can change its **Primary Color** (צבע ראשי: buttons, header, footer) and **Secondary Color** (צבע משני: the background of the big image or the deals), and each Theme keeps its own two. A new Store has the quiet one.
+One of the ready-made looks of the storefront that come with Kolbo (ערכת עיצוב): quiet (שקט), colorful (צבעוני) or catalog (קטלוג). It sets the colors, the fonts and the layout, and never what the Store sells. The Merchant can change its **Primary Color** (צבע ראשי: buttons, header, footer) and **Secondary Color** (צבע משני: the background of the big image or the deals), and each Theme keeps its own two. The Merchant can also replace its fonts, one for titles (פונט לכותרות) and one for text (פונט לטקסט), and that choice stays when the Theme changes. A new Store has the quiet one.
 _Avoid_: template, skin, design
 
 **Featured Product**:
 The one Product in the big image at the top of the homepage: the newest, or one that the Merchant chooses.
 _Avoid_: hero product, promoted product
 
+**Homepage Banner**:
+The Merchant's own image, title, text and button at the top of the homepage (באנר בראש עמוד הבית), in place of the Featured Product. The Merchant turns it on and off, and its content is kept while it's off.
+_Avoid_: hero, slider, promo
+
 **Entry Pop-up**:
 A message with a title and a text that opens over the storefront when a Customer enters it (פופ-אפ בכניסה לחנות). The Merchant turns it on and off, and its content is kept while it's off.
 _Avoid_: modal, banner, popover, announcement
 
+**Announcement Bar**:
+A colored bar with one short message, and optionally a link, above the header of every storefront page (פס הודעה). The Merchant turns it on and off, and its content is kept while it's off.
+_Avoid_: banner, top bar, notice, ticker
+
 **Section**:
-One configurable block of the homepage (for example, a hero, featured products, categories or text). The Merchant reorders Sections and sets each one up in the Admin Panel.
+One block of the homepage (אזור): the big image, the Products on sale, the Products, the Categories, or a text that the Merchant wrote. The Merchant changes the order of the Sections and hides any of them in the Admin Panel.
 _Avoid_: block, widget, component
 
 ## Ordering

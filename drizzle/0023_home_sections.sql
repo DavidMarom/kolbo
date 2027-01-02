@@ -1,0 +1,2 @@
+ALTER TABLE "store_settings" ADD COLUMN "home_sections" jsonb;--> statement-breakpoint
+ALTER TABLE "store_settings" ADD CONSTRAINT "store_settings_home_sections_list" CHECK (jsonb_typeof("store_settings"."home_sections") = 'array');
