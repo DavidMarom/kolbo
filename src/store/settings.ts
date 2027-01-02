@@ -5,6 +5,7 @@ import type { ImageChange } from "@/catalog/image-input";
 import { addImage, deleteUnusedImages } from "@/catalog/images";
 import { getDb } from "@/db";
 import { categories, products, storeSettings } from "@/db/schema";
+import { themeProductDisplay } from "./product-display";
 import type { SettingsInput } from "./settings-input";
 import { DEFAULT_ANNOUNCEMENT_COLOR, DEFAULT_THEME } from "./themes";
 
@@ -19,6 +20,9 @@ export async function findStoreSettings() {
       logoImageId: storeSettings.logoImageId,
       theme: storeSettings.theme,
       themeColors: storeSettings.themeColors,
+      productColumns: storeSettings.productColumns,
+      productImageShape: storeSettings.productImageShape,
+      productCorners: storeSettings.productCorners,
       featuredProductId: storeSettings.featuredProductId,
       bannerEnabled: storeSettings.bannerEnabled,
       bannerImageId: storeSettings.bannerImageId,
@@ -45,6 +49,7 @@ export async function findStoreSettings() {
       logoImageId: null,
       theme: DEFAULT_THEME,
       themeColors: {},
+      ...themeProductDisplay,
       featuredProductId: null,
       bannerEnabled: false,
       bannerImageId: null,

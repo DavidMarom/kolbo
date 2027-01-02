@@ -3,6 +3,7 @@ import { createCategory, deleteCategory } from "@/catalog/categories";
 import { createProduct, deleteProduct } from "@/catalog/products";
 import { getDb } from "@/db";
 import { images, storeSettings } from "@/db/schema";
+import { themeProductDisplay } from "@/store/product-display";
 import { findStoreSettings, updateStoreSettings } from "@/store/settings";
 import { bannerLinkValue, colorValues, parseSettings, readSettingsForm } from "@/store/settings-input";
 import { colorVariables, DEFAULT_ANNOUNCEMENT_COLOR, defaultColors, textOn } from "@/store/themes";
@@ -12,6 +13,7 @@ const empty = {
   name: null,
   theme: "quiet",
   themeColors: {},
+  ...themeProductDisplay,
   featuredProductId: null,
   bannerEnabled: false,
   bannerTitle: null,
@@ -34,6 +36,9 @@ const emptyForm = {
   name: "",
   theme: "quiet",
   ...colorValues({}),
+  productColumns: "",
+  productImageShape: "",
+  productCorners: "",
   featuredProductId: "",
   bannerEnabled: "",
   bannerTitle: "",
@@ -84,6 +89,27 @@ describe("parseSettings", () => {
     for (const color of ["", "red", "#fff", "#ffffff;"]) {
       expect(parseSettings({ ...emptyForm, "quiet-primary": color }).errors).toHaveProperty("colors");
     }
+  });
+
+  it("takes only the looks of the Product lists that exist", () => {
+    const values = { productColumns: "3", productImageShape: "portrait", productCorners: "rounded" };
+    expect(parseSettings({ ...emptyForm, ...values }).input).toEqual({
+      ...empty,
+      ...values,
+      productColumns: 3,
+    });
+    expect(
+      parseSettings({
+        ...emptyForm,
+        productColumns: "7",
+        productImageShape: "circle",
+        productCorners: "none",
+      }).errors,
+    ).toEqual({
+      productColumns: expect.any(String),
+      productImageShape: expect.any(String),
+      productCorners: expect.any(String),
+    });
   });
 
   it("takes the phone numbers a business can have, and refuses what isn't one", () => {
@@ -302,6 +328,22 @@ describe("the settings of the Store", () => {
     expect(await findStoreSettings()).toEqual({ ...input, ...noImages });
     await updateStoreSettings(empty);
     expect((await findStoreSettings()).themeColors).toEqual({});
+  });
+
+  it("keep the look of the Product lists, and go back to the Theme's", async () => {
+    const display = {
+      productColumns: 3,
+      productImageShape: "portrait",
+      productCorners: "rounded",
+    } as const;
+    await updateStoreSettings({ ...empty, ...display });
+    expect(await findStoreSettings()).toMatchObject(display);
+    await expectViolation(
+      getDb().update(storeSettings).set({ productColumns: 7 as 6 }),
+      "store_settings_product_columns_valid",
+    );
+    await updateStoreSettings(empty);
+    expect(await findStoreSettings()).toMatchObject(themeProductDisplay);
   });
 
   it("keep the terms and the customer service details", async () => {

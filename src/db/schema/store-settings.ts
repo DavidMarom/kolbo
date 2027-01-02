@@ -1,6 +1,11 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import {
+  corners,
+  imageShapes,
+  type ProductColumns,
+} from "../../store/product-display";
+import {
   DEFAULT_ANNOUNCEMENT_COLOR,
   DEFAULT_THEME,
   themes,
@@ -20,6 +25,10 @@ export const storeSettings = pgTable(
     theme: text({ enum: themes }).notNull().default(DEFAULT_THEME),
     /** The colors that the Merchant changed, of every Theme and not only the chosen one. */
     themeColors: jsonb().$type<ThemeColors>().notNull().default({}),
+    /** How the lists of Products look. Null means as the Theme has it. */
+    productColumns: integer().$type<ProductColumns>(),
+    productImageShape: text({ enum: imageShapes }),
+    productCorners: text({ enum: corners }),
     /** The Featured Product. Null means the newest one. */
     featuredProductId: uuid().references(() => products.id, { onDelete: "set null" }),
     /** The Homepage Banner. Its content is kept while it's off. */
@@ -53,6 +62,15 @@ export const storeSettings = pgTable(
     check("store_settings_one_row", sql`${t.id} = 1`),
     check("store_settings_name_not_empty", sql`${t.name} <> ''`),
     check("store_settings_theme_valid", sql`${t.theme} in ('quiet', 'colorful', 'catalog')`),
+    check("store_settings_product_columns_valid", sql`${t.productColumns} between 2 and 6`),
+    check(
+      "store_settings_product_image_shape_valid",
+      sql`${t.productImageShape} in ('square', 'portrait', 'landscape')`,
+    ),
+    check(
+      "store_settings_product_corners_valid",
+      sql`${t.productCorners} in ('straight', 'rounded')`,
+    ),
     check("store_settings_banner_title_not_empty", sql`${t.bannerTitle} <> ''`),
     check("store_settings_banner_text_not_empty", sql`${t.bannerText} <> ''`),
     check("store_settings_banner_button_not_empty", sql`${t.bannerButton} <> ''`),
