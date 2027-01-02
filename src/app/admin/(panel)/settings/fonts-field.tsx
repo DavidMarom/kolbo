@@ -39,7 +39,7 @@ export function FontsField({ values, theme }: { values: SettingsFormValues; them
                 onChange={(event) => setFonts({ ...fonts, [role]: event.target.value })}
               >
                 <option value="">
-                  {`כמו בערכת העיצוב: ${fontLabels[defaultFonts[theme][role]]}`}
+                  {`לפי ערכת העיצוב: ${fontLabels[defaultFonts[theme][role]]}`}
                 </option>
                 {fontChoices[role].map((font) => (
                   <option key={font} value={font}>

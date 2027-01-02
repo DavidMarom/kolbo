@@ -10,6 +10,7 @@ import { SaveButton, useSave } from "../save-button";
 import { describeImage, ImageField, type PickedImage } from "../products/image-field";
 import type { SettingsFormState } from "./actions";
 import { FontsField } from "./fonts-field";
+import { ProductDisplayFields } from "./product-display-fields";
 import { ThemeField } from "./theme-field";
 
 type Props = {
@@ -110,6 +111,9 @@ export function SettingsForm({
             </select>
           )}
         </Field>
+      </FormSection>
+      <FormSection title="רשימות המוצרים">
+        <ProductDisplayFields values={values} errors={errors} />
       </FormSection>
       <FormSection title="באנר בראש עמוד הבית">
         <fieldset aria-label="באנר בראש עמוד הבית" className={styles.choices}>

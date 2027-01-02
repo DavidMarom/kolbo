@@ -103,7 +103,7 @@ The name the Merchant gives the Store (שם החנות), shown in the storefront
 _Avoid_: site title, brand
 
 **Theme Settings**:
-The Store-wide look the Merchant controls: logo, Theme, colors, fonts.
+The Store-wide look the Merchant controls: logo, Theme, colors, fonts, and how the lists of Products look.
 _Avoid_: appearance, branding
 
 **Theme**:

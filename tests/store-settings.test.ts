@@ -4,6 +4,7 @@ import { createProduct, deleteProduct } from "@/catalog/products";
 import { getDb } from "@/db";
 import { images, storeSettings } from "@/db/schema";
 import { defaultFonts, fontChoices, fontRoles, fontVariables } from "@/store/fonts";
+import { themeProductDisplay } from "@/store/product-display";
 import { findStoreSettings, updateStoreSettings } from "@/store/settings";
 import { bannerLinkValue, colorValues, parseSettings, readSettingsForm } from "@/store/settings-input";
 import {
@@ -21,6 +22,7 @@ const empty = {
   themeColors: {},
   titleFont: null,
   bodyFont: null,
+  ...themeProductDisplay,
   featuredProductId: null,
   bannerEnabled: false,
   bannerTitle: null,
@@ -45,6 +47,9 @@ const emptyForm = {
   ...colorValues({}),
   titleFont: "",
   bodyFont: "",
+  productColumns: "",
+  productImageShape: "",
+  productCorners: "",
   featuredProductId: "",
   bannerEnabled: "",
   bannerTitle: "",
@@ -102,6 +107,27 @@ describe("parseSettings", () => {
     expect(parseSettings({ ...emptyForm, ...fonts }).input).toEqual({ ...empty, ...fonts });
     const wrong = { titleFont: "comic", bodyFont: "suez" }; // Suez One has no bold, for text.
     expect(parseSettings({ ...emptyForm, ...wrong }).input).toEqual(empty);
+  });
+
+  it("takes only the looks of the Product lists that exist", () => {
+    const values = { productColumns: "3", productImageShape: "portrait", productCorners: "rounded" };
+    expect(parseSettings({ ...emptyForm, ...values }).input).toEqual({
+      ...empty,
+      ...values,
+      productColumns: 3,
+    });
+    expect(
+      parseSettings({
+        ...emptyForm,
+        productColumns: "7",
+        productImageShape: "circle",
+        productCorners: "none",
+      }).errors,
+    ).toEqual({
+      productColumns: expect.any(String),
+      productImageShape: expect.any(String),
+      productCorners: expect.any(String),
+    });
   });
 
   it("takes the phone numbers a business can have, and refuses what isn't one", () => {
@@ -351,7 +377,23 @@ describe("the settings of the Store", () => {
   it("keep the fonts", async () => {
     const input = { ...empty, titleFont: "secular", bodyFont: "rubik" } as const;
     await updateStoreSettings(input);
-    expect(await findStoreSettings()).toEqual({ ...input, logoImageId: null });
+    expect(await findStoreSettings()).toEqual({ ...input, ...noImages });
+  });
+
+  it("keep the look of the Product lists, and go back to the Theme's", async () => {
+    const display = {
+      productColumns: 3,
+      productImageShape: "portrait",
+      productCorners: "rounded",
+    } as const;
+    await updateStoreSettings({ ...empty, ...display });
+    expect(await findStoreSettings()).toMatchObject(display);
+    await expectViolation(
+      getDb().update(storeSettings).set({ productColumns: 7 as 6 }),
+      "store_settings_product_columns_valid",
+    );
+    await updateStoreSettings(empty);
+    expect(await findStoreSettings()).toMatchObject(themeProductDisplay);
   });
 
   it("keep the terms and the customer service details", async () => {

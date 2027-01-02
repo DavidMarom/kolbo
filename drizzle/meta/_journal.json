@@ -159,8 +159,15 @@
     {
       "idx": 22,
       "version": "7",
-      "when": 1798908462277,
-      "tag": "0022_store_fonts",
+      "when": 1798908443080,
+      "tag": "0022_product_display",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798908604883,
+      "tag": "0023_store_fonts",
       "breakpoints": true
     }
   ]

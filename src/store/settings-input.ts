@@ -1,5 +1,6 @@
 import { isUuid } from "@/db/uuid";
 import { parseFont, type Font } from "./fonts";
+import { parseProductDisplay, type ProductDisplay } from "./product-display";
 import {
   colorRoles,
   defaultColors,
@@ -24,6 +25,9 @@ const fields = [
   ...themes.flatMap((theme) => colorRoles.map((role) => colorField(theme, role))),
   "titleFont",
   "bodyFont",
+  "productColumns",
+  "productImageShape",
+  "productCorners",
   "featuredProductId",
   "bannerEnabled",
   "bannerTitle",
@@ -77,7 +81,7 @@ export type SettingsInput = {
   announcementText: string | null;
   announcementLink: string | null;
   announcementColor: string;
-};
+} & ProductDisplay;
 
 const MAX_TERMS_LENGTH = 50_000;
 const MAX_BANNER_TITLE_LENGTH = 80;
@@ -206,6 +210,8 @@ export function parseSettings(
       "צריך להדביק כתובת מלאה שמתחילה ב-https://, או כתובת בתוך החנות כמו /products, או להשאיר ריק.";
   }
   if (!isColor(announcementColor)) errors.announcementColor = "יש לבחור צבע לפס.";
+  const productDisplay = parseProductDisplay(values);
+  for (const field of productDisplay.invalid) errors[field] = "יש לבחור אחת מהאפשרויות.";
   const themeColors = parseColors(values);
   if (!themeColors) errors.colors = "יש לבחור צבע ראשי וצבע משני לכל ערכת עיצוב.";
   if (!isTheme(theme)) return { errors: { ...errors, theme: "יש לבחור ערכת עיצוב." } };
@@ -217,6 +223,7 @@ export function parseSettings(
       themeColors,
       titleFont: parseFont("title", values.titleFont),
       bodyFont: parseFont("body", values.bodyFont),
+      ...productDisplay.input,
       featuredProductId: isUuid(featuredProductId) ? featuredProductId : null,
       bannerEnabled: !!bannerEnabled,
       bannerTitle: bannerTitle || null,
