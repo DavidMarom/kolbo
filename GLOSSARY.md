@@ -127,7 +127,7 @@ A colored bar with one short message, and optionally a link, above the header of
 _Avoid_: banner, top bar, notice, ticker
 
 **Section**:
-One configurable block of the homepage (for example, a hero, featured products, categories or text). The Merchant reorders Sections and sets each one up in the Admin Panel.
+One block of the homepage (אזור): the big image, the Products on sale, the Products, the Categories, or a text that the Merchant wrote. The Merchant changes the order of the Sections and hides any of them in the Admin Panel.
 _Avoid_: block, widget, component
 
 ## Ordering

@@ -133,6 +133,7 @@
 .products,
 .categories,
 .categoryNav,
+.text,
 .empty {
   inline-size: 100%;
   max-inline-size: var(--max-width);
@@ -166,10 +167,39 @@
   display: flex;
   flex-wrap: wrap;
   gap: 1rem 3.5rem;
-  padding-block-end: 4.5rem;
+  padding-block: 4.5rem;
   font-size: 3.5rem;
   font-family: var(--title-font);
   line-height: 1.15;
+}
+
+/* Sections that follow each other on the same background share the space between them. */
+:is(.products, .categories, .text) + :is(.products, .categories, .text) {
+  padding-block-start: 0;
+}
+
+.text {
+  padding-block: 4.5rem;
+}
+
+.text :is(h2, p) {
+  max-inline-size: 45rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.text h2 {
+  font-size: clamp(1.875rem, 4vw, 2.5rem);
+}
+
+.text h2 + p {
+  margin-block-start: 1rem;
+}
+
+/* Keeps the line breaks that the Merchant typed. */
+.text p {
+  line-height: 1.7;
+  white-space: pre-line;
 }
 
 .categories a {
@@ -206,7 +236,8 @@
     font-size: 1.125rem;
   }
 
-  .products {
+  .products,
+  .text {
     padding-block: 2rem 3rem;
   }
 
@@ -309,7 +340,11 @@
   padding-block: 4rem;
 }
 
-[data-theme="colorful"] .titleRow h2 {
+[data-theme="colorful"] .text + .products {
+  padding-block-start: 0;
+}
+
+[data-theme="colorful"] :is(.titleRow, .text) h2 {
   font-size: clamp(2.25rem, 4.5vw, 3.25rem);
 }
 
@@ -321,6 +356,10 @@
   max-inline-size: var(--max-width);
   margin-inline: auto;
   padding: 2rem var(--gutter) 0;
+}
+
+.tiles:not(:has(+ .products, + .text, + .empty)) {
+  padding-block-end: 4rem;
 }
 
 .tiles a {
@@ -409,6 +448,10 @@
 .catalog h2 {
   margin: 0 0 0.875rem;
   font-size: 1.625rem;
+}
+
+.catalog .text {
+  padding: 0;
 }
 
 .deals {

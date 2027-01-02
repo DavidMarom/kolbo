@@ -5,6 +5,7 @@ import type { ImageChange } from "@/catalog/image-input";
 import { addImage, deleteUnusedImages } from "@/catalog/images";
 import { getDb } from "@/db";
 import { categories, products, storeSettings } from "@/db/schema";
+import type { HomeSection } from "./home-sections";
 import { themeProductDisplay } from "./product-display";
 import type { SettingsInput } from "./settings-input";
 import { DEFAULT_ANNOUNCEMENT_COLOR, DEFAULT_THEME } from "./themes";
@@ -26,6 +27,7 @@ export async function findStoreSettings() {
       productImageShape: storeSettings.productImageShape,
       productCorners: storeSettings.productCorners,
       featuredProductId: storeSettings.featuredProductId,
+      homeSections: storeSettings.homeSections,
       bannerEnabled: storeSettings.bannerEnabled,
       bannerImageId: storeSettings.bannerImageId,
       bannerTitle: storeSettings.bannerTitle,
@@ -55,6 +57,7 @@ export async function findStoreSettings() {
       bodyFont: null,
       ...themeProductDisplay,
       featuredProductId: null,
+      homeSections: null,
       bannerEnabled: false,
       bannerImageId: null,
       bannerTitle: null,
@@ -124,4 +127,12 @@ export async function updateStoreSettings(
       .where(eq(storeSettings.id, 1));
     await deleteUnusedImages(tx, [previous!.logoImageId, previous!.bannerImageId]);
   });
+}
+
+/** Arranges the homepage, and leaves the other settings as they are. */
+export async function updateHomeSections(homeSections: HomeSection[]) {
+  await getDb()
+    .insert(storeSettings)
+    .values({ id: 1, homeSections })
+    .onConflictDoUpdate({ target: storeSettings.id, set: { homeSections } });
 }

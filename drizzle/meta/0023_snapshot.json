@@ -1,5 +1,5 @@
 {
-  "id": "c3f8d652-eeed-4a15-8ee4-8440ee1f6110",
+  "id": "0a1f9245-039a-4b64-b1f2-9b7df4e2a487",
   "prevId": "4ee8edb8-69dc-4975-9ddc-15ba805e86e9",
   "version": "7",
   "dialect": "postgresql",
@@ -2086,18 +2086,6 @@
           "notNull": true,
           "default": "'{}'::jsonb"
         },
-        "title_font": {
-          "name": "title_font",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "body_font": {
-          "name": "body_font",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "product_columns": {
           "name": "product_columns",
           "type": "integer",
@@ -2119,6 +2107,12 @@
         "featured_product_id": {
           "name": "featured_product_id",
           "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "home_sections": {
+          "name": "home_sections",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
@@ -2312,6 +2306,10 @@
         "store_settings_theme_valid": {
           "name": "store_settings_theme_valid",
           "value": "\"store_settings\".\"theme\" in ('quiet', 'colorful', 'catalog')"
+        },
+        "store_settings_home_sections_list": {
+          "name": "store_settings_home_sections_list",
+          "value": "jsonb_typeof(\"store_settings\".\"home_sections\") = 'array'"
         },
         "store_settings_product_columns_valid": {
           "name": "store_settings_product_columns_valid",

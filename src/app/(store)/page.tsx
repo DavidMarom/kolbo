@@ -1,9 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
+import { Fragment } from "react";
 import { imageUrl } from "@/catalog/images";
 import { listProducts } from "@/catalog/products";
 import { summarizeVariants } from "@/catalog/summary";
+import {
+  homeSections,
+  isInTheme,
+  type HomeSection,
+  type TextSection,
+} from "@/store/home-sections";
 import { getStore } from "@/store/settings";
 import styles from "./home.module.css";
 import { CategoryNav, getCategories } from "./products/category-nav";
@@ -14,16 +21,20 @@ import store from "./store.module.css";
 const PRODUCTS_SHOWN = 8;
 const DEALS_SHOWN = 2;
 
-/** Built from the catalog alone, until the Merchant can arrange Sections. */
+/** The Sections of the homepage, in the Merchant's order. */
 export default async function HomePage() {
   await connection();
   const [products, settings] = await Promise.all([listProducts(), getStore()]);
   const { name, theme, featuredProductId } = settings;
+  const sections = homeSections(settings.homeSections, theme).filter(
+    (section) => section.visible && isInTheme(section, theme),
+  );
+  const shows = (kind: HomeSection["kind"]) => sections.some((section) => section.kind === kind);
   const title = <h1 className={store.visuallyHidden}>{name}</h1>;
   const banner = settings.bannerEnabled && settings.bannerImageId && (
-    <Banner settings={settings} products={products} />
+    <Banner key="hero" settings={settings} products={products} />
   );
-  const empty = products.length === 0 && (
+  const empty = products.length === 0 && shows("products") && (
     <p className={styles.empty}>עדיין אין מוצרים בחנות.</p>
   );
 
@@ -31,17 +42,30 @@ export default async function HomePage() {
     return (
       <main>
         {title}
-        <CategoryNav />
+        {/* At the side, wherever it is in the order. */}
+        {shows("categories") && <CategoryNav />}
         <div className={styles.catalog}>
-          {banner}
-          {empty}
-          <Deals products={products} />
-          {products.length > 0 && (
-            <section aria-labelledby="products">
-              <h2 id="products">כל המוצרים</h2>
-              <ProductGrid products={products} heading="h3" />
-            </section>
-          )}
+          {sections.map((section) => {
+            switch (section.kind) {
+              case "hero":
+                return banner;
+              case "deals":
+                return <Deals key="deals" products={products} />;
+              case "products":
+                return (
+                  <Fragment key="products">
+                    {empty || (
+                      <section aria-labelledby="products">
+                        <h2 id="products">כל המוצרים</h2>
+                        <ProductGrid products={products} heading="h3" />
+                      </section>
+                    )}
+                  </Fragment>
+                );
+              case "text":
+                return <TextBlock key={section.id} section={section} />;
+            }
+          })}
         </div>
       </main>
     );
@@ -52,32 +76,68 @@ export default async function HomePage() {
     ({ imageId, variant }) => imageId && variant && !variant.outOfStock,
   );
   const chosen = candidates.find(({ id }) => id === featuredProductId);
-  const featured = banner ? undefined : (chosen ?? candidates[0]);
+  const featured = shows("hero") && !banner ? (chosen ?? candidates[0]) : undefined;
   const others = products.filter(({ id }) => id !== featured?.id).slice(0, PRODUCTS_SHOWN);
+  const heroFirst = sections[0]?.kind === "hero";
+  // On a phone these are the way to the Categories, so they stay near the top in any order.
+  const categoryLinks = theme === "quiet" && shows("categories") && (
+    <div className={styles.categoryNav}>
+      <CategoryNav />
+    </div>
+  );
   return (
     <main className={store.home}>
       {title}
-      {banner}
-      {featured && <Hero product={featured} label={chosen ? "מומלץ בחנות" : "חדש בחנות"} />}
-      {theme === "colorful" ? (
-        <CategoryTiles products={products} />
-      ) : (
-        <div className={styles.categoryNav}>
-          <CategoryNav />
-        </div>
-      )}
-      {empty}
-      {others.length > 0 && (
-        <section className={styles.products} aria-labelledby="products">
-          <div className={styles.titleRow}>
-            <h2 id="products">{theme === "colorful" ? "הכי חדשים" : "המוצרים שלנו"}</h2>
-            <Link href="/products">לכל המוצרים</Link>
-          </div>
-          <ProductGrid products={others} heading="h3" />
-        </section>
-      )}
-      {theme === "quiet" && <CategoryTitles />}
+      {!heroFirst && categoryLinks}
+      {sections.map((section) => {
+        switch (section.kind) {
+          case "hero":
+            return (
+              <Fragment key="hero">
+                {banner}
+                {featured && (
+                  <Hero product={featured} label={chosen ? "מומלץ בחנות" : "חדש בחנות"} />
+                )}
+                {heroFirst && categoryLinks}
+              </Fragment>
+            );
+          case "categories":
+            return theme === "colorful" ? (
+              <CategoryTiles key="categories" products={products} />
+            ) : (
+              <CategoryTitles key="categories" />
+            );
+          case "products":
+            return (
+              <Fragment key="products">
+                {empty}
+                {others.length > 0 && (
+                  <section className={styles.products} aria-labelledby="products">
+                    <div className={styles.titleRow}>
+                      <h2 id="products">{theme === "colorful" ? "הכי חדשים" : "המוצרים שלנו"}</h2>
+                      <Link href="/products">לכל המוצרים</Link>
+                    </div>
+                    <ProductGrid products={others} heading="h3" />
+                  </section>
+                )}
+              </Fragment>
+            );
+          case "text":
+            return <TextBlock key={section.id} section={section} />;
+        }
+      })}
     </main>
+  );
+}
+
+/** What the Merchant wrote, with a title, a text or both. */
+function TextBlock({ section: { id, title, text } }: { section: TextSection }) {
+  const titleId = `text-${id}`;
+  return (
+    <section className={styles.text} aria-labelledby={title ? titleId : undefined}>
+      {title && <h2 id={titleId}>{title}</h2>}
+      {text && <p>{text}</p>}
+    </section>
   );
 }
 
@@ -148,7 +208,7 @@ async function Banner({ settings, products }: BannerProps) {
   );
 }
 
-/** The Categories as big words, at the end of the quiet homepage. */
+/** The Categories as big words, on the quiet homepage. */
 async function CategoryTitles() {
   const categories = await getCategories();
   if (categories.length === 0) return null;
