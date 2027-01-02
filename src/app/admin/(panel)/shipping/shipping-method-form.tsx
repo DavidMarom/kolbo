@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
 import type { ShippingMethodFormValues } from "@/checkout/shipping-input";
 import styles from "../../admin.module.css";
 import { Field } from "../field";
+import { SaveButton, useSave } from "../save-button";
 import type { ShippingMethodFormState } from "./actions";
 
 type Props = {
@@ -16,7 +16,7 @@ type Props = {
 };
 
 export function ShippingMethodForm({ action, initialValues }: Props) {
-  const [state, submit, pending] = useActionState(action, null);
+  const { state, submit, save } = useSave(action);
   const values = state?.values ?? initialValues;
   const errors = state?.errors;
 
@@ -67,9 +67,7 @@ export function ShippingMethodForm({ action, initialValues }: Props) {
         <input type="checkbox" name="isSelfPickup" defaultChecked={values?.isSelfPickup} />
         איסוף עצמי, בלי כתובת למשלוח
       </label>
-      <button className={styles.primary} disabled={pending}>
-        {pending ? "שומר…" : "שמירת שיטת המשלוח"}
-      </button>
+      <SaveButton save={save}>שמירת שיטת המשלוח</SaveButton>
     </form>
   );
 }

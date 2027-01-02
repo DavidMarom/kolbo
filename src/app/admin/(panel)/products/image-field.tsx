@@ -8,6 +8,12 @@ import { shrinkImage } from "./shrink-image";
 /** The image the Merchant picked: undefined keeps the saved one, null removes it. */
 export type PickedImage = File | null | undefined;
 
+/** For the SaveButton: what was done to the saved image, if anything. */
+export function describeImage(picked: PickedImage, savedUrl: string | undefined) {
+  if (picked) return [picked.name, picked.size, picked.lastModified];
+  return picked === null && savedUrl ? "removed" : undefined;
+}
+
 type Texts = { label: string; title: string; add: string; edit: string; hint?: string };
 
 const PRODUCT_IMAGE: Texts = {
@@ -46,7 +52,11 @@ export function ImageField({
   const pickedUrl = useObjectUrl(picked);
   const url = picked === undefined ? savedUrl : pickedUrl;
   const changed = picked === null ? !!savedUrl : !!picked;
-  const describedBy = [texts.hint && `${id}-hint`, changed && `${id}-changed`, error && `${id}-error`]
+  const describedBy = [
+    texts.hint && `${id}-hint`,
+    changed && `${id}-changed`,
+    error && `${id}-error`,
+  ]
     .filter(Boolean)
     .join(" ");
   const close = () => dialog.current?.close();

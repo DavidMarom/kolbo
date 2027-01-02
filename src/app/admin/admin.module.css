@@ -231,7 +231,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
-  padding-block: 1rem;
+  /* A little wider than the form, to cover the outlines of what scrolls under it. */
+  margin-inline: -0.25rem;
+  padding: 1rem 0.25rem;
   background: var(--surface);
   border-block-start: 1px solid var(--line);
 }

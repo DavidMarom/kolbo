@@ -1,9 +1,10 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useState } from "react";
 import styles from "../../../../../admin.module.css";
+import { SaveButton, useSave } from "../../../../save-button";
 import type { VariantImageFormState } from "../../../actions";
-import { ImageField, type PickedImage } from "../../../image-field";
+import { describeImage, ImageField, type PickedImage } from "../../../image-field";
 
 type Props = {
   action: (
@@ -18,7 +19,7 @@ type Props = {
 export function VariantImageForm({ action, savedImageUrl, shareOptions }: Props) {
   const [image, setImage] = useState<PickedImage>();
   const [imageBusy, setImageBusy] = useState(false);
-  const [state, submit, pending] = useActionState(action, null);
+  const { state, submit, save } = useSave(action);
 
   return (
     <form
@@ -52,9 +53,9 @@ export function VariantImageForm({ action, savedImageUrl, shareOptions }: Props)
           </label>
         ))}
       </fieldset>
-      <button className={styles.primary} disabled={pending || imageBusy}>
-        {pending ? "שומר…" : "שמירת התמונה"}
-      </button>
+      <SaveButton save={save} extra={describeImage(image, savedImageUrl)} busy={imageBusy}>
+        שמירת התמונה
+      </SaveButton>
     </form>
   );
 }

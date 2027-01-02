@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
 import type { CategoryFormValues } from "@/catalog/category-input";
 import styles from "../../admin.module.css";
 import { CheckboxList } from "../checkbox-list";
 import { Field } from "../field";
+import { SaveButton, useSave } from "../save-button";
 import type { CategoryFormState } from "./actions";
 
 type Props = {
@@ -15,7 +15,7 @@ type Props = {
 };
 
 export function CategoryForm({ action, initialValues, products }: Props) {
-  const [state, submit, pending] = useActionState(action, null);
+  const { state, submit, save } = useSave(action);
   const values = state?.values ?? initialValues;
   const errors = state?.errors;
 
@@ -48,9 +48,7 @@ export function CategoryForm({ action, initialValues, products }: Props) {
         selected={values?.productIds ?? []}
         empty="עדיין אין מוצרים בחנות."
       />
-      <button className={styles.primary} disabled={pending}>
-        {pending ? "שומר…" : "שמירת הקטגוריה"}
-      </button>
+      <SaveButton save={save}>שמירת הקטגוריה</SaveButton>
     </form>
   );
 }

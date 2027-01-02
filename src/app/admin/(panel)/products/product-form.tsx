@@ -1,15 +1,16 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { AddOnRow } from "@/catalog/add-on-input";
 import type { ProductFormValues } from "@/catalog/product-input";
 import styles from "../../admin.module.css";
 import { CheckboxList } from "../checkbox-list";
 import { Field } from "../field";
 import { FormSection, SaveBar } from "../long-form";
+import { SaveButton, useSave } from "../save-button";
 import type { ProductFormState } from "./actions";
 import { AddOnFields, useAddOns } from "./add-on-fields";
-import { ImageField, type PickedImage } from "./image-field";
+import { describeImage, ImageField, type PickedImage } from "./image-field";
 import { MainImageField, type ProductImage } from "./main-image-field";
 import { StockFields, useStock, type SavedStock } from "./stock-fields";
 
@@ -36,7 +37,7 @@ export function ProductForm(props: Props) {
   const [imageBusy, setImageBusy] = useState(false);
   const stock = useStock(savedStock);
   const addOns = useAddOns(props.savedAddOns);
-  const [state, submit, pending] = useActionState(
+  const { state, submit, save } = useSave(
     (previous: ProductFormState | null, formData: FormData) => {
       if (image) formData.set("image", image);
       else if (image === null) formData.set("removeImage", "on");
@@ -44,7 +45,6 @@ export function ProductForm(props: Props) {
       addOns.writeTo(formData);
       return action(previous, formData);
     },
-    null,
   );
   const values = state?.values ?? initialValues;
   const errors = state?.errors;
@@ -150,9 +150,13 @@ export function ProductForm(props: Props) {
         </Field>
       </FormSection>
       <SaveBar errors={errors} message="המוצר לא נשמר. יש לתקן את השדות המסומנים.">
-        <button className={styles.primary} disabled={pending || imageBusy}>
-          {pending ? "שומר…" : "שמירת המוצר"}
-        </button>
+        <SaveButton
+          save={save}
+          extra={[describeImage(image, savedImageUrl), stock.options]}
+          busy={imageBusy}
+        >
+          שמירת המוצר
+        </SaveButton>
       </SaveBar>
     </form>
   );

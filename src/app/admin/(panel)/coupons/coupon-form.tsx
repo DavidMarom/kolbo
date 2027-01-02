@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
 import type { CouponFormValues } from "@/coupons/coupon-input";
 import styles from "../../admin.module.css";
 import { Field } from "../field";
+import { SaveButton, useSave } from "../save-button";
 import type { CouponFormState } from "./actions";
 
 type Props = {
@@ -13,7 +13,7 @@ type Props = {
 };
 
 export function CouponForm({ action, initialValues }: Props) {
-  const [state, submit, pending] = useActionState(action, null);
+  const { state, submit, save } = useSave(action);
   const values = state?.values ?? initialValues;
   const errors = state?.errors;
 
@@ -64,9 +64,7 @@ export function CouponForm({ action, initialValues }: Props) {
         hint="עד סוף היום הזה. אם השדה ריק, הקופון לא מסתיים."
         error={errors?.lastDay}
       >
-        {(props) => (
-          <input {...props} type="date" name="lastDay" defaultValue={values?.lastDay} />
-        )}
+        {(props) => <input {...props} type="date" name="lastDay" defaultValue={values?.lastDay} />}
       </Field>
       <Field
         label="מספר שימושים (לא חובה)"
@@ -83,9 +81,7 @@ export function CouponForm({ action, initialValues }: Props) {
           />
         )}
       </Field>
-      <button className={styles.primary} disabled={pending}>
-        {pending ? "שומר…" : "שמירת הקופון"}
-      </button>
+      <SaveButton save={save}>שמירת הקופון</SaveButton>
     </form>
   );
 }

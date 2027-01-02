@@ -28,6 +28,7 @@ Assistant everywhere, with digits of equal width. h1 is 1.75rem, h2 is 1.25rem, 
 ## Components
 
 - Buttons: `.primary` for the main action of the screen, `.secondary`, and `.danger`. A link that deletes, inside a table, is `.dangerLink`.
+- Saving: every form that saves uses `useSave` and `SaveButton` (save-button.tsx). The button is disabled until something changes, and leaving with unsaved changes asks first. Pass what the form keeps outside its fields as `extra`, and put `data-helper` on a field that isn't saved.
 - Messages: `.notice`, `.warning` and `.error`, with a full border and a tint.
 - States of Orders, Coupons and stock: `.status`.
 - Fields: the `Field` component, which ties the label, hint and error to the control.

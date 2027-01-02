@@ -1,8 +1,9 @@
 "use client";
 
-import { startTransition, useActionState, useId, useRef, useState } from "react";
+import { startTransition, useId, useRef, useState } from "react";
 import { countVariants, MAX_VARIANTS, type OptionInput } from "@/catalog/option-input";
 import styles from "../../../../admin.module.css";
+import { SaveButton, useSave } from "../../../save-button";
 import type { OptionsFormState } from "../../actions";
 
 type Draft = {
@@ -32,7 +33,7 @@ export function OptionsForm({ action, savedOptions }: Props) {
         }))
       : [{ key: "first", name: "", values: [], adding: "" }],
   );
-  const [state, submit, pending] = useActionState(action, null);
+  const { state, submit, save } = useSave(action);
   const addButton = useRef<HTMLButtonElement>(null);
 
   const change = (key: string, update: (draft: Draft) => Draft) =>
@@ -87,9 +88,7 @@ export function OptionsForm({ action, savedOptions }: Props) {
           הוסרו: {removed.join(", ")}. השמירה תמחק וריאנטים, עם המחירים והתמונות שלהם.
         </p>
       )}
-      <button className={styles.primary} disabled={pending}>
-        {pending ? "שומר…" : "שמירת האפשרויות"}
-      </button>
+      <SaveButton save={save}>שמירת האפשרויות</SaveButton>
     </form>
   );
 }

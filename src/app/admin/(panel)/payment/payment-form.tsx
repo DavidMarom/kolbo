@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
 import type { PaymentFormValues } from "@/payments/settings-input";
 import styles from "../../admin.module.css";
 import { Field } from "../field";
+import { SaveButton, useSave } from "../save-button";
 import { type PaymentFormState, savePaymentSettings } from "./actions";
 
 type Props = {
@@ -13,10 +13,7 @@ type Props = {
 };
 
 export function PaymentForm({ initialValues, hasSecret }: Props) {
-  const [state, submit, pending] = useActionState<PaymentFormState | null, FormData>(
-    savePaymentSettings,
-    null,
-  );
+  const { state, submit, save } = useSave<PaymentFormState, FormData>(savePaymentSettings);
   const values = state?.values ?? initialValues;
   const errors = state?.errors;
   // Kept as typed: codes, which a phone or a browser shouldn't correct or remember.
@@ -63,9 +60,7 @@ export function PaymentForm({ initialValues, hasSecret }: Props) {
           <input {...props} {...code} name="secret" type="password" autoComplete="new-password" />
         )}
       </Field>
-      <button className={styles.primary} disabled={pending}>
-        {pending ? "שומר…" : "שמירת הפרטים"}
-      </button>
+      <SaveButton save={save}>שמירת הפרטים</SaveButton>
     </form>
   );
 }

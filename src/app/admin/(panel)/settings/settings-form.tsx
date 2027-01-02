@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import type { SettingsFormValues } from "@/store/settings-input";
 import styles from "../../admin.module.css";
 import { Field } from "../field";
 import { FormSection, SaveBar } from "../long-form";
-import { ImageField, type PickedImage } from "../products/image-field";
+import { SaveButton, useSave } from "../save-button";
+import { describeImage, ImageField, type PickedImage } from "../products/image-field";
 import type { SettingsFormState } from "./actions";
 import { ThemeField } from "./theme-field";
 
@@ -19,17 +20,22 @@ type Props = {
   products: { id: string; label: string }[];
 };
 
-export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName, products }: Props) {
+export function SettingsForm({
+  action,
+  initialValues,
+  savedLogoUrl,
+  defaultName,
+  products,
+}: Props) {
   // Kept outside the form's own fields, which React clears after each attempt to save.
   const [logo, setLogo] = useState<PickedImage>();
   const [logoBusy, setLogoBusy] = useState(false);
-  const [state, submit, pending] = useActionState(
+  const { state, submit, save } = useSave(
     (previous: SettingsFormState | null, formData: FormData) => {
       if (logo) formData.set("image", logo);
       else if (logo === null) formData.set("removeImage", "on");
       return action(previous, formData);
     },
-    null,
   );
   const values = state?.values ?? initialValues;
   const errors = state?.errors;
@@ -154,9 +160,9 @@ export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName,
         </Field>
       </FormSection>
       <SaveBar errors={errors} message="ההגדרות לא נשמרו. יש לתקן את השדות המסומנים.">
-        <button className={styles.primary} disabled={pending || logoBusy}>
-          {pending ? "שומר…" : "שמירת ההגדרות"}
-        </button>
+        <SaveButton save={save} extra={describeImage(logo, savedLogoUrl)} busy={logoBusy}>
+          שמירת ההגדרות
+        </SaveButton>
       </SaveBar>
     </form>
   );
