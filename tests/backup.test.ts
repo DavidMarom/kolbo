@@ -87,6 +87,10 @@ async function fillStore() {
       popupEnabled: false,
       popupTitle: "מבצע",
       popupText: null,
+      announcementEnabled: true,
+      announcementText: "משלוח חינם",
+      announcementLink: "/products",
+      announcementColor: "#aa0000",
     },
     { contentType: "image/png", data: Buffer.from("logo") },
   );

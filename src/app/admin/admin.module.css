@@ -779,6 +779,7 @@
   cursor: pointer;
 }
 
+.field input[type="color"],
 .themeColors input {
   flex: none;
   inline-size: 2.75rem;

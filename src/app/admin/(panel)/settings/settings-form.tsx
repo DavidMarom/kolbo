@@ -103,6 +103,63 @@ export function SettingsForm({
           )}
         </Field>
       </FormSection>
+      <FormSection title="פס הודעה בראש החנות">
+        <fieldset aria-label="פס הודעה בראש החנות" className={styles.choices}>
+          <label className={styles.checkbox}>
+            <input
+              type="checkbox"
+              name="announcementEnabled"
+              // Applies the choice again after React clears the form.
+              key={values.announcementEnabled}
+              defaultChecked={!!values.announcementEnabled}
+              aria-describedby="announcement-hint"
+            />
+            להציג את הפס בחנות
+          </label>
+          <p id="announcement-hint" className={styles.hint}>
+            פס צבעוני מעל ראש החנות, בכל העמודים. כשהתיבה לא מסומנת הפס לא מופיע, והתוכן נשמר כאן
+            לפעם הבאה.
+          </p>
+          <Field
+            label="ההודעה בפס"
+            hint="משפט קצר, למשל: משלוח חינם בהזמנה מעל 200 ₪."
+            error={errors?.announcementText}
+          >
+            {(props) => (
+              <input {...props} name="announcementText" defaultValue={values.announcementText} />
+            )}
+          </Field>
+          <Field
+            label="קישור (לא חובה)"
+            hint="לאן עוברים בלחיצה על ההודעה. אפשר להעתיק את הכתובת של העמוד משורת הכתובת בדפדפן."
+            error={errors?.announcementLink}
+          >
+            {(props) => (
+              <input
+                {...props}
+                name="announcementLink"
+                type="url"
+                dir="ltr"
+                defaultValue={values.announcementLink}
+              />
+            )}
+          </Field>
+          <Field
+            label="צבע הפס"
+            hint="צבע הכיתוב מתאים את עצמו, כדי שיהיה קריא."
+            error={errors?.announcementColor}
+          >
+            {(props) => (
+              <input
+                {...props}
+                name="announcementColor"
+                type="color"
+                defaultValue={values.announcementColor}
+              />
+            )}
+          </Field>
+        </fieldset>
+      </FormSection>
       <FormSection title="פופ-אפ בכניסה לחנות">
         <fieldset aria-label="פופ-אפ בכניסה לחנות" className={styles.choices}>
           <label className={styles.checkbox}>
