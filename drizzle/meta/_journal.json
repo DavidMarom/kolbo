@@ -152,8 +152,15 @@
     {
       "idx": 21,
       "version": "7",
-      "when": 1798908311411,
-      "tag": "0021_store_fonts",
+      "when": 1798908280396,
+      "tag": "0021_home_banner",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798908462277,
+      "tag": "0022_store_fonts",
       "breakpoints": true
     }
   ]

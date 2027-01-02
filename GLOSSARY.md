@@ -114,6 +114,10 @@ _Avoid_: template, skin, design
 The one Product in the big image at the top of the homepage: the newest, or one that the Merchant chooses.
 _Avoid_: hero product, promoted product
 
+**Homepage Banner**:
+The Merchant's own image, title, text and button at the top of the homepage (באנר בראש עמוד הבית), in place of the Featured Product. The Merchant turns it on and off, and its content is kept while it's off.
+_Avoid_: hero, slider, promo
+
 **Entry Pop-up**:
 A message with a title and a text that opens over the storefront when a Customer enters it (פופ-אפ בכניסה לחנות). The Merchant turns it on and off, and its content is kept while it's off.
 _Avoid_: modal, banner, popover, announcement
