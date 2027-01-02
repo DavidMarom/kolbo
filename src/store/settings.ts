@@ -7,7 +7,7 @@ import { getDb } from "@/db";
 import { products, storeSettings } from "@/db/schema";
 import type { HomeSection } from "./home-sections";
 import type { SettingsInput } from "./settings-input";
-import { DEFAULT_THEME } from "./themes";
+import { DEFAULT_ANNOUNCEMENT_COLOR, DEFAULT_THEME } from "./themes";
 
 /** What the storefront shows until the Merchant sets a name. */
 export const DEFAULT_STORE_NAME = "כלבו";
@@ -28,6 +28,10 @@ export async function findStoreSettings() {
       popupEnabled: storeSettings.popupEnabled,
       popupTitle: storeSettings.popupTitle,
       popupText: storeSettings.popupText,
+      announcementEnabled: storeSettings.announcementEnabled,
+      announcementText: storeSettings.announcementText,
+      announcementLink: storeSettings.announcementLink,
+      announcementColor: storeSettings.announcementColor,
     })
     .from(storeSettings);
   return (
@@ -44,6 +48,10 @@ export async function findStoreSettings() {
       popupEnabled: false,
       popupTitle: null,
       popupText: null,
+      announcementEnabled: false,
+      announcementText: null,
+      announcementLink: null,
+      announcementColor: DEFAULT_ANNOUNCEMENT_COLOR,
     }
   );
 }

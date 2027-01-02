@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { images, storeSettings } from "@/db/schema";
 import { findStoreSettings, updateHomeSections, updateStoreSettings } from "@/store/settings";
 import { colorValues, parseSettings, readSettingsForm } from "@/store/settings-input";
-import { colorVariables, defaultColors, textOn } from "@/store/themes";
+import { colorVariables, DEFAULT_ANNOUNCEMENT_COLOR, defaultColors, textOn } from "@/store/themes";
 import { expectViolation, resetDb } from "./db";
 
 const empty = {
@@ -18,6 +18,10 @@ const empty = {
   popupEnabled: false,
   popupTitle: null,
   popupText: null,
+  announcementEnabled: false,
+  announcementText: null,
+  announcementLink: null,
+  announcementColor: DEFAULT_ANNOUNCEMENT_COLOR,
 } as const;
 /** What findStoreSettings() gives for it. The homepage is arranged on a screen of its own. */
 const saved = { ...empty, homeSections: null };
@@ -32,6 +36,10 @@ const emptyForm = {
   popupEnabled: "",
   popupTitle: "",
   popupText: "",
+  announcementEnabled: "",
+  announcementText: "",
+  announcementLink: "",
+  announcementColor: DEFAULT_ANNOUNCEMENT_COLOR,
 };
 const logo = { contentType: "image/png", data: Buffer.from("logo") };
 
@@ -104,6 +112,52 @@ describe("parseSettings", () => {
       popupTitle: expect.stringContaining("100"),
       popupText: expect.stringContaining("2,000"),
     });
+  });
+
+  it("turns the Announcement Bar on only when it says something", () => {
+    const values = { ...emptyForm, announcementText: "משלוח חינם", announcementColor: "#AA0000" };
+    const content = { announcementText: "משלוח חינם", announcementColor: "#aa0000" };
+    expect(parseSettings(values).input).toEqual({ ...empty, ...content });
+    expect(parseSettings({ ...values, announcementEnabled: "on" }).input).toEqual({
+      ...empty,
+      ...content,
+      announcementEnabled: true,
+    });
+    for (const wrong of [
+      { announcementEnabled: "on", announcementText: "" },
+      { announcementText: "א".repeat(151) },
+    ]) {
+      expect(parseSettings({ ...values, ...wrong }).errors).toHaveProperty("announcementText");
+    }
+    expect(parseSettings({ ...values, announcementColor: "red" }).errors).toHaveProperty(
+      "announcementColor",
+    );
+  });
+
+  it("links the Announcement Bar only to a page", () => {
+    for (const announcementLink of [
+      "/",
+      "/products/צעיף",
+      "https://example.com/a?b=c",
+      "HTTP://example.com",
+    ]) {
+      expect(parseSettings({ ...emptyForm, announcementLink }).input).toEqual({
+        ...empty,
+        announcementLink,
+      });
+    }
+    for (const announcementLink of [
+      "products",
+      "www.example.com",
+      "//example.com",
+      "https://",
+      "/a b",
+      "javascript:alert(1)",
+    ]) {
+      expect(parseSettings({ ...emptyForm, announcementLink }).errors).toHaveProperty(
+        "announcementLink",
+      );
+    }
   });
 
   it("reads the line breaks of the terms as the browser sends them", () => {
@@ -229,6 +283,32 @@ describe("the settings of the Store", () => {
     await expectViolation(
       getDb().update(storeSettings).set({ popupEnabled: true, popupTitle: null, popupText: null }),
       "store_settings_popup_enabled_has_content",
+    );
+  });
+
+  it("keep the content of the Announcement Bar while it's off", async () => {
+    const input = {
+      ...empty,
+      announcementEnabled: true,
+      announcementText: "משלוח חינם",
+      announcementLink: "/products",
+      announcementColor: "#aa0000",
+    };
+    await updateStoreSettings(input);
+    expect(await findStoreSettings()).toEqual({ ...input, homeSections: null, logoImageId: null });
+    await updateStoreSettings({ ...input, announcementEnabled: false });
+    expect(await findStoreSettings()).toEqual({
+      ...input,
+      announcementEnabled: false,
+      homeSections: null, logoImageId: null,
+    });
+    await expectViolation(
+      getDb().update(storeSettings).set({ announcementEnabled: true, announcementText: null }),
+      "store_settings_announcement_enabled_has_text",
+    );
+    await expectViolation(
+      getDb().update(storeSettings).set({ announcementLink: "javascript:alert(1)" }),
+      "store_settings_announcement_link_valid",
     );
   });
 

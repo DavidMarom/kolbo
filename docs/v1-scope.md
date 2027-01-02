@@ -64,6 +64,7 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - Two places don't follow the order: the catalog Theme keeps the Categories at the side, and on a phone the quiet Theme keeps the links to them near the top. Hiding the Categories hides these too.
 - The big image shows the Featured Product, and the Products are the next 8. The Merchant picks the **Featured Product** in the settings screen: the newest Product (the default) or a specific one. If the chosen Product has no image or is Out of Stock, the newest one that has an image and can be bought takes its place. The catalog Theme has no Featured Product. It shows up to 2 Products on sale and then every Product.
 - The Merchant can set an **Entry Pop-up** in the settings screen: a title, a text and a checkbox that turns it on (decided 2027-01-01). Turning it off keeps its content. A Customer sees it once in each visit (a browser tab), on whichever page they enter, and again if its content changes. It doesn't open during the checkout.
+- The Merchant can set an **Announcement Bar** in the settings screen: a message of up to 150 characters, an optional link, a color and a checkbox that turns it on (decided 2027-01-02). Turning it off keeps its content. It shows above the header of every storefront page, including the checkout, and Customers can't close it. Its text turns black or white, whichever can be read on the color.
 - The storefront must meet WCAG 2.0 AA (IS 5568) before release. The Admin Panel gets reasonable effort.
 
 ## Cart

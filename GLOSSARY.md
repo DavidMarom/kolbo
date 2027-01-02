@@ -118,6 +118,10 @@ _Avoid_: hero product, promoted product
 A message with a title and a text that opens over the storefront when a Customer enters it (פופ-אפ בכניסה לחנות). The Merchant turns it on and off, and its content is kept while it's off.
 _Avoid_: modal, banner, popover, announcement
 
+**Announcement Bar**:
+A colored bar with one short message, and optionally a link, above the header of every storefront page (פס הודעה). The Merchant turns it on and off, and its content is kept while it's off.
+_Avoid_: banner, top bar, notice, ticker
+
 **Section**:
 One block of the homepage (אזור): the big image, the Products on sale, the Products, the Categories, or a text that the Merchant wrote. The Merchant changes the order of the Sections and hides any of them in the Admin Panel.
 _Avoid_: block, widget, component

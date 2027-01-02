@@ -1,5 +1,5 @@
 {
-  "id": "13578661-49fe-4e8a-8085-730f2379ab09",
+  "id": "8cdf7542-6b77-4944-9010-1782cf9a58a6",
   "prevId": "9cc7879e-8aca-4af7-aeae-d0145c530be6",
   "version": "7",
   "dialect": "postgresql",
@@ -2092,12 +2092,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "home_sections": {
-          "name": "home_sections",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
-        },
         "support_phone": {
           "name": "support_phone",
           "type": "text",
@@ -2134,6 +2128,32 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
+        },
+        "announcement_enabled": {
+          "name": "announcement_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "announcement_text": {
+          "name": "announcement_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "announcement_link": {
+          "name": "announcement_link",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "announcement_color": {
+          "name": "announcement_color",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'#ffe066'"
         }
       },
       "indexes": {},
@@ -2181,10 +2201,6 @@
           "name": "store_settings_theme_valid",
           "value": "\"store_settings\".\"theme\" in ('quiet', 'colorful', 'catalog')"
         },
-        "store_settings_home_sections_list": {
-          "name": "store_settings_home_sections_list",
-          "value": "jsonb_typeof(\"store_settings\".\"home_sections\") = 'array'"
-        },
         "store_settings_support_phone_not_empty": {
           "name": "store_settings_support_phone_not_empty",
           "value": "\"store_settings\".\"support_phone\" <> ''"
@@ -2208,6 +2224,22 @@
         "store_settings_popup_enabled_has_content": {
           "name": "store_settings_popup_enabled_has_content",
           "value": "not \"store_settings\".\"popup_enabled\" or \"store_settings\".\"popup_title\" is not null or \"store_settings\".\"popup_text\" is not null"
+        },
+        "store_settings_announcement_text_not_empty": {
+          "name": "store_settings_announcement_text_not_empty",
+          "value": "\"store_settings\".\"announcement_text\" <> ''"
+        },
+        "store_settings_announcement_link_valid": {
+          "name": "store_settings_announcement_link_valid",
+          "value": "\"store_settings\".\"announcement_link\" ~* '^(/|https?://)'"
+        },
+        "store_settings_announcement_color_valid": {
+          "name": "store_settings_announcement_color_valid",
+          "value": "\"store_settings\".\"announcement_color\" ~ '^#[0-9a-f]{6}$'"
+        },
+        "store_settings_announcement_enabled_has_text": {
+          "name": "store_settings_announcement_enabled_has_text",
+          "value": "not \"store_settings\".\"announcement_enabled\" or \"store_settings\".\"announcement_text\" is not null"
         }
       },
       "isRLSEnabled": false

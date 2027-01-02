@@ -1,7 +1,12 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
 import type { HomeSection } from "../../store/home-sections";
-import { DEFAULT_THEME, themes, type ThemeColors } from "../../store/themes";
+import {
+  DEFAULT_ANNOUNCEMENT_COLOR,
+  DEFAULT_THEME,
+  themes,
+  type ThemeColors,
+} from "../../store/themes";
 import { products } from "./catalog";
 import { images } from "./images";
 
@@ -29,6 +34,13 @@ export const storeSettings = pgTable(
     popupEnabled: boolean().notNull().default(false),
     popupTitle: text(),
     popupText: text(),
+    /** The Announcement Bar. Its content is kept while it's off. */
+    announcementEnabled: boolean().notNull().default(false),
+    announcementText: text(),
+    /** A path in the Store, such as /products, or a full address. */
+    announcementLink: text(),
+    /** The background, as #rrggbb. */
+    announcementColor: text().notNull().default(DEFAULT_ANNOUNCEMENT_COLOR),
   },
   (t) => [
     check("store_settings_one_row", sql`${t.id} = 1`),
@@ -43,6 +55,13 @@ export const storeSettings = pgTable(
     check(
       "store_settings_popup_enabled_has_content",
       sql`not ${t.popupEnabled} or ${t.popupTitle} is not null or ${t.popupText} is not null`,
+    ),
+    check("store_settings_announcement_text_not_empty", sql`${t.announcementText} <> ''`),
+    check("store_settings_announcement_link_valid", sql`${t.announcementLink} ~* '^(/|https?://)'`),
+    check("store_settings_announcement_color_valid", sql`${t.announcementColor} ~ '^#[0-9a-f]{6}$'`),
+    check(
+      "store_settings_announcement_enabled_has_text",
+      sql`not ${t.announcementEnabled} or ${t.announcementText} is not null`,
     ),
   ],
 );
