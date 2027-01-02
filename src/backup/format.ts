@@ -25,6 +25,7 @@ export const LEFT_OUT = [
   "sessions",
   "merchant_passwords",
   "tranzila_settings",
+  "github_connection",
   "restore_chunks",
 ];
 

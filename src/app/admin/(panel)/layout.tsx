@@ -31,6 +31,7 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
             <NavLink href="/admin/settings">הגדרות</NavLink>
             <NavLink href="/admin/merchants">מנהלים</NavLink>
             <NavLink href="/admin/backup">גיבוי</NavLink>
+            <NavLink href="/admin/update">עדכון גרסה</NavLink>
           </div>
           <div className={styles.navGroup}>
             <Link href="/products" prefetch={false} className={styles.navLink}>

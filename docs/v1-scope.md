@@ -31,6 +31,12 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - A Backup from an older version of Kolbo can be restored, and one from a newer version is refused (ADR-0006).
 - The file isn't encrypted, and it holds Customers' personal details. The env variables, the Merchants' passwords and the connection to Tranzila aren't in it.
 
+## Updates
+
+- A screen in the Admin Panel shows the installed version and what is new in each later **Release** (decided 2027-01-02). The Today Screen says when there is one.
+- A Store that Vercel deploys from its own GitHub repository is updated from that screen, with a GitHub token that the Merchant enters once (ADR-0007). If the Store's code was changed in the same files as the Release, nothing is updated.
+- Any other Store sees how to update it on the server. A Store that is deployed from Kolbo's own repository gets every Release by itself.
+
 ## Catalog
 
 - A **Product** is a physical item. Its option values (for example Size × Color) produce one **Variant** per combination. A Product with no options has one default Variant.

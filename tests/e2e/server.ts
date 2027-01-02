@@ -12,6 +12,8 @@ import {
   SETUP_STORE_URL,
   STORE_PORT,
   STORE_URL,
+  VERCEL_STORE_PORT,
+  VERCEL_STORE_URL,
 } from "./config.ts";
 
 process.env.TEST_DATABASE_URL = E2E_DATABASE_URL;
@@ -19,8 +21,10 @@ await setupDatabase(); // Also points DATABASE_URL at the new database.
 
 // The same server that the Docker image runs. The build leaves static files out of it.
 cpSync(".next/static", ".next/standalone/.next/static", { recursive: true });
+// In every Store, because each asks for the new Releases, and they share the cache of the answer.
+const fakeGitHub = new URL("./fake-github.ts", import.meta.url).href;
 const start = (port: number, env: Record<string, string>, nodeArgs: string[] = []) =>
-  spawn("node", [...nodeArgs, ".next/standalone/server.js"], {
+  spawn("node", ["--import", fakeGitHub, ...nodeArgs, ".next/standalone/server.js"], {
     stdio: "inherit",
     env: {
       ...process.env,
@@ -45,6 +49,14 @@ const stores = [
     },
     ["--import", fakeTranzila],
   ),
+  start(VERCEL_STORE_PORT, {
+    APP_URL: VERCEL_STORE_URL,
+    VERCEL_ENV: "production",
+    VERCEL_GIT_PROVIDER: "github",
+    VERCEL_GIT_REPO_OWNER: "dana",
+    VERCEL_GIT_REPO_SLUG: "my-store",
+    VERCEL_GIT_COMMIT_REF: "main",
+  }),
   start(SETUP_STORE_PORT, { APP_URL: SETUP_STORE_URL, ADMIN_EMAIL: "", ADMIN_PASSWORD: "" }),
   start(STORE_PORT, { APP_URL: STORE_URL }),
 ];

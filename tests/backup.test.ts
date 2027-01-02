@@ -12,6 +12,7 @@ import { saveOptions } from "@/catalog/variants";
 import { createCoupon } from "@/coupons/coupons";
 import { getDb } from "@/db";
 import {
+  githubConnection,
   images,
   orderLines,
   orders,
@@ -24,6 +25,7 @@ import {
 } from "@/db/schema";
 import { findTranzilaConnection, saveTranzilaSettings } from "@/payments/settings";
 import { updateStoreSettings } from "@/store/settings";
+import { findGitHubToken } from "@/updates/connection";
 import { resetDb } from "./db";
 
 const db = getDb();
@@ -238,6 +240,17 @@ describe("a Backup", () => {
     await saveTranzilaSettings({ terminal: "new", appKey: "new-key", secret: "new-secret" });
     await restore(file);
     expect(await findTranzilaConnection()).toMatchObject({ terminal: "new", secret: "new-secret" });
+  });
+
+  it("has no GitHub token in it, and keeps the one that the new Store has", async () => {
+    await db.insert(githubConnection).values({ token: "old-token" });
+    const file = await makeBackup();
+    expect(gunzipSync(file).toString()).not.toContain("old-token");
+
+    await resetDb();
+    await db.insert(githubConnection).values({ token: "new-token" });
+    await restore(file);
+    expect(await findGitHubToken()).toBe("new-token");
   });
 
   it("is refused by a Store that has something, which stays as it is", async () => {

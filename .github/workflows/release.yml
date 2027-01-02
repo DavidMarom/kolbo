@@ -1,0 +1,30 @@
+name: Release
+
+# Every merge to main is a Release, which Stores then offer in their Admin Panel.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    # Not in a fork, or in the copy that Vercel makes for a Store.
+    if: github.repository == 'DavidMarom/kolbo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Publish the version in package.json
+        run: |
+          tag="v$(node --print 'require("./package.json").version')"
+          node scripts/release-notes.ts > "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
