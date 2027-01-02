@@ -5,6 +5,7 @@ import type { ImageChange } from "@/catalog/image-input";
 import { addImage, deleteUnusedImages } from "@/catalog/images";
 import { getDb } from "@/db";
 import { products, storeSettings } from "@/db/schema";
+import type { HomeSection } from "./home-sections";
 import type { SettingsInput } from "./settings-input";
 import { DEFAULT_THEME } from "./themes";
 
@@ -20,6 +21,7 @@ export async function findStoreSettings() {
       theme: storeSettings.theme,
       themeColors: storeSettings.themeColors,
       featuredProductId: storeSettings.featuredProductId,
+      homeSections: storeSettings.homeSections,
       supportPhone: storeSettings.supportPhone,
       supportEmail: storeSettings.supportEmail,
       terms: storeSettings.terms,
@@ -35,6 +37,7 @@ export async function findStoreSettings() {
       theme: DEFAULT_THEME,
       themeColors: {},
       featuredProductId: null,
+      homeSections: null,
       supportPhone: null,
       supportEmail: null,
       terms: null,
@@ -76,4 +79,12 @@ export async function updateStoreSettings(input: SettingsInput, logo?: ImageChan
       .where(eq(storeSettings.id, 1));
     await deleteUnusedImages(tx, [previous!.logoImageId]);
   });
+}
+
+/** Arranges the homepage, and leaves the other settings as they are. */
+export async function updateHomeSections(homeSections: HomeSection[]) {
+  await getDb()
+    .insert(storeSettings)
+    .values({ id: 1, homeSections })
+    .onConflictDoUpdate({ target: storeSettings.id, set: { homeSections } });
 }

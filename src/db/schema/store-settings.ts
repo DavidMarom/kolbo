@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import type { HomeSection } from "../../store/home-sections";
 import { DEFAULT_THEME, themes, type ThemeColors } from "../../store/themes";
 import { products } from "./catalog";
 import { images } from "./images";
@@ -17,6 +18,8 @@ export const storeSettings = pgTable(
     themeColors: jsonb().$type<ThemeColors>().notNull().default({}),
     /** The Featured Product. Null means the newest one. */
     featuredProductId: uuid().references(() => products.id, { onDelete: "set null" }),
+    /** The Sections of the homepage in order. Null until the Merchant arranges them. */
+    homeSections: jsonb().$type<HomeSection[]>(),
     /** Customer service, as the Merchant typed them. The footer shows each one that is set. */
     supportPhone: text(),
     supportEmail: text(),
@@ -31,6 +34,7 @@ export const storeSettings = pgTable(
     check("store_settings_one_row", sql`${t.id} = 1`),
     check("store_settings_name_not_empty", sql`${t.name} <> ''`),
     check("store_settings_theme_valid", sql`${t.theme} in ('quiet', 'colorful', 'catalog')`),
+    check("store_settings_home_sections_list", sql`jsonb_typeof(${t.homeSections}) = 'array'`),
     check("store_settings_support_phone_not_empty", sql`${t.supportPhone} <> ''`),
     check("store_settings_support_email_not_empty", sql`${t.supportEmail} <> ''`),
     check("store_settings_terms_not_empty", sql`${t.terms} <> ''`),
