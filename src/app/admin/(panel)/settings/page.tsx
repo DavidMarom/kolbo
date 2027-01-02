@@ -1,8 +1,10 @@
+import "@/app/(store)/fonts";
 import type { Metadata } from "next";
 import { requireMerchant } from "@/auth/session";
 import { imageUrl } from "@/catalog/images";
 import { listProducts } from "@/catalog/products";
 import { summarizeVariants } from "@/catalog/summary";
+import { parseFont } from "@/store/fonts";
 import { DEFAULT_STORE_NAME, findStoreSettings } from "@/store/settings";
 import { colorValues } from "@/store/settings-input";
 import styles from "../../admin.module.css";
@@ -23,6 +25,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
     logoImageId,
     theme,
     themeColors,
+    titleFont,
+    bodyFont,
     featuredProductId,
     supportPhone,
     supportEmail,
@@ -50,6 +54,8 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
           name: name ?? "",
           theme,
           ...colorValues(themeColors),
+          titleFont: parseFont("title", titleFont) ?? "",
+          bodyFont: parseFont("body", bodyFont) ?? "",
           featuredProductId: featuredProductId ?? "",
           supportPhone: supportPhone ?? "",
           supportEmail: supportEmail ?? "",

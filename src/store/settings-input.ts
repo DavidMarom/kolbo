@@ -1,4 +1,5 @@
 import { isUuid } from "@/db/uuid";
+import { parseFont, type Font } from "./fonts";
 import {
   colorRoles,
   defaultColors,
@@ -21,6 +22,8 @@ const fields = [
   "name",
   "theme",
   ...themes.flatMap((theme) => colorRoles.map((role) => colorField(theme, role))),
+  "titleFont",
+  "bodyFont",
   "featuredProductId",
   "supportPhone",
   "supportEmail",
@@ -40,6 +43,9 @@ export type SettingsInput = {
   name: string | null;
   theme: Theme;
   themeColors: ThemeColors;
+  /** Null for the Theme's own. */
+  titleFont: Font | null;
+  bodyFont: Font | null;
   /** Null for the newest Product. */
   featuredProductId: string | null;
   supportPhone: string | null;
@@ -135,6 +141,8 @@ export function parseSettings(
       name: name || null,
       theme,
       themeColors,
+      titleFont: parseFont("title", values.titleFont),
+      bodyFont: parseFont("body", values.bodyFont),
       featuredProductId: isUuid(featuredProductId) ? featuredProductId : null,
       supportPhone: supportPhone || null,
       supportEmail: supportEmail || null,

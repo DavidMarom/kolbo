@@ -2,15 +2,18 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createProduct, deleteProduct } from "@/catalog/products";
 import { getDb } from "@/db";
 import { images, storeSettings } from "@/db/schema";
+import { defaultFonts, fontChoices, fontRoles, fontVariables } from "@/store/fonts";
 import { findStoreSettings, updateStoreSettings } from "@/store/settings";
 import { colorValues, parseSettings, readSettingsForm } from "@/store/settings-input";
-import { colorVariables, defaultColors, textOn } from "@/store/themes";
+import { colorVariables, defaultColors, textOn, themes } from "@/store/themes";
 import { expectViolation, resetDb } from "./db";
 
 const empty = {
   name: null,
   theme: "quiet",
   themeColors: {},
+  titleFont: null,
+  bodyFont: null,
   featuredProductId: null,
   supportPhone: null,
   supportEmail: null,
@@ -23,6 +26,8 @@ const emptyForm = {
   name: "",
   theme: "quiet",
   ...colorValues({}),
+  titleFont: "",
+  bodyFont: "",
   featuredProductId: "",
   supportPhone: "",
   supportEmail: "",
@@ -63,6 +68,13 @@ describe("parseSettings", () => {
     for (const color of ["", "red", "#fff", "#ffffff;"]) {
       expect(parseSettings({ ...emptyForm, "quiet-primary": color }).errors).toHaveProperty("colors");
     }
+  });
+
+  it("takes only a font that can be chosen for its role", () => {
+    const fonts = { titleFont: "suez", bodyFont: "heebo" };
+    expect(parseSettings({ ...emptyForm, ...fonts }).input).toEqual({ ...empty, ...fonts });
+    const wrong = { titleFont: "comic", bodyFont: "suez" }; // Suez One has no bold, for text.
+    expect(parseSettings({ ...emptyForm, ...wrong }).input).toEqual(empty);
   });
 
   it("takes the phone numbers a business can have, and refuses what isn't one", () => {
@@ -129,6 +141,32 @@ describe("the colors of a Theme", () => {
       "--secondary": defaultColors.quiet.secondary,
     });
     expect(colorVariables("catalog", themeColors)).toEqual(colorVariables("catalog", {}));
+  });
+});
+
+describe("the fonts", () => {
+  it("are the Theme's own until the Merchant chooses, each on its own", () => {
+    expect(fontVariables("quiet", { title: null, body: null })).toEqual({
+      "--title-font": expect.stringContaining("Frank Ruhl Libre"),
+      "--body-font": expect.stringContaining("Assistant"),
+    });
+    expect(fontVariables("colorful", { title: null, body: "heebo" })).toEqual({
+      "--title-font": expect.stringContaining("Rubik"),
+      "--body-font": expect.stringContaining("Heebo"),
+    });
+  });
+
+  it("go back to the Theme's own when Kolbo no longer has the chosen one", () => {
+    const own = fontVariables("catalog", { title: null, body: null });
+    expect(fontVariables("catalog", { title: "gone", body: "gone" })).toEqual(own);
+  });
+
+  it("of each Theme can also be chosen", () => {
+    for (const theme of themes) {
+      for (const role of fontRoles) {
+        expect(fontChoices[role]).toContain(defaultFonts[theme][role]);
+      }
+    }
   });
 });
 
@@ -203,6 +241,12 @@ describe("the settings of the Store", () => {
     expect(await findStoreSettings()).toEqual({ ...input, logoImageId: null });
     await updateStoreSettings(empty);
     expect((await findStoreSettings()).themeColors).toEqual({});
+  });
+
+  it("keep the fonts", async () => {
+    const input = { ...empty, titleFont: "secular", bodyFont: "rubik" } as const;
+    await updateStoreSettings(input);
+    expect(await findStoreSettings()).toEqual({ ...input, logoImageId: null });
   });
 
   it("keep the terms and the customer service details", async () => {

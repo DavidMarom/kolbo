@@ -78,6 +78,8 @@ async function fillStore() {
       name: "הבית של דנה",
       theme: "catalog",
       themeColors: { quiet: { primary: "#ffe066" } },
+      titleFont: "suez",
+      bodyFont: null,
       featuredProductId: id,
       supportPhone: null,
       supportEmail: null,

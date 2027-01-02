@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, integer, jsonb, pgTable, text, uuid } from "drizzle-orm/pg-core";
+import type { Font } from "../../store/fonts";
 import { DEFAULT_THEME, themes, type ThemeColors } from "../../store/themes";
 import { products } from "./catalog";
 import { images } from "./images";
@@ -15,6 +16,12 @@ export const storeSettings = pgTable(
     theme: text({ enum: themes }).notNull().default(DEFAULT_THEME),
     /** The colors that the Merchant changed, of every Theme and not only the chosen one. */
     themeColors: jsonb().$type<ThemeColors>().notNull().default({}),
+    /**
+     * The fonts that the Merchant chose, in every Theme. Null means the Theme's own, and so does a
+     * font that Kolbo no longer has, so the list can change without a migration.
+     */
+    titleFont: text().$type<Font>(),
+    bodyFont: text().$type<Font>(),
     /** The Featured Product. Null means the newest one. */
     featuredProductId: uuid().references(() => products.id, { onDelete: "set null" }),
     /** Customer service, as the Merchant typed them. The footer shows each one that is set. */

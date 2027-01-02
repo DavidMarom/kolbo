@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import type { SettingsFormValues } from "@/store/settings-input";
+import type { Theme } from "@/store/themes";
 import styles from "../../admin.module.css";
 import { Field } from "../field";
 import { FormSection, SaveBar } from "../long-form";
 import { SaveButton, useSave } from "../save-button";
 import { describeImage, ImageField, type PickedImage } from "../products/image-field";
 import type { SettingsFormState } from "./actions";
+import { FontsField } from "./fonts-field";
 import { ThemeField } from "./theme-field";
 
 type Props = {
@@ -30,6 +32,8 @@ export function SettingsForm({
   // Kept outside the form's own fields, which React clears after each attempt to save.
   const [logo, setLogo] = useState<PickedImage>();
   const [logoBusy, setLogoBusy] = useState(false);
+  // The Theme that is marked, whose own fonts the FontsField shows.
+  const [theme, setTheme] = useState(initialValues.theme as Theme);
   const { state, submit, save } = useSave(
     (previous: SettingsFormState | null, formData: FormData) => {
       if (logo) formData.set("image", logo);
@@ -69,7 +73,13 @@ export function SettingsForm({
       </FormSection>
       <FormSection title="עיצוב">
         {/* The key applies the choice again after React clears the form. */}
-        <ThemeField key={values.theme} values={values} error={errors?.theme ?? errors?.colors} />
+        <ThemeField
+          key={values.theme}
+          values={values}
+          onPick={setTheme}
+          error={errors?.theme ?? errors?.colors}
+        />
+        <FontsField values={values} theme={theme} />
         <Field
           label="המוצר בתמונה הגדולה בעמוד הבית"
           hint="אם למוצר שנבחר אין תמונה או שהוא אזל מהמלאי, יופיע במקומו המוצר האחרון שעלה ואפשר לקנות. בערכת העיצוב ״קטלוג״ אין תמונה גדולה."

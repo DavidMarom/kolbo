@@ -16,8 +16,12 @@
   "dependencies": {
     "@fontsource-variable/assistant": "^6.0.0",
     "@fontsource-variable/frank-ruhl-libre": "^6.0.0",
+    "@fontsource-variable/heebo": "^6.0.1",
     "@fontsource-variable/rubik": "^6.0.0",
     "@fontsource/ibm-plex-sans-hebrew": "^6.0.0",
+    "@fontsource/secular-one": "^6.0.1",
+    "@fontsource/suez-one": "^6.0.1",
+    "@fontsource/varela-round": "^6.0.2",
     "@neon/config": "^1.20.0",
     "@neon/env": "^2.2.0",
     "drizzle-orm": "^0.45.4",

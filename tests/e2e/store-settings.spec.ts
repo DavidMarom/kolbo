@@ -381,3 +381,64 @@ test("a Merchant changes the two colors of a Theme, and takes them back", async 
     await expect(footer).toHaveCSS("background-color", "rgb(43, 26, 46)");
   });
 });
+
+test("a Merchant chooses the fonts of the titles and the text, and takes them back", async ({
+  page,
+}) => {
+  const title = page.getByLabel("פונט לכותרות");
+  const body = page.getByLabel("פונט לטקסט");
+  const save = page.getByRole("button", { name: "שמירת ההגדרות" });
+  const storeTitle = page.getByRole("main").getByRole("heading").first();
+  const storeText = page.getByRole("contentinfo");
+
+  await page.goto("/admin/sign-in");
+  await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "כניסה" }).click();
+  await page.getByRole("link", { name: "הגדרות" }).click();
+
+  await test.step("the Theme's own fonts are named, also of a Theme that isn't saved yet", async () => {
+    await expect(title.locator("option:checked")).toContainText("פרנק רוהל");
+    await page.getByRole("radio", { name: "צבעוני" }).check();
+    await expect(title.locator("option:checked")).toContainText("רוביק");
+    await page.getByRole("radio", { name: "שקט" }).check();
+  });
+
+  await test.step("a mistake in another field keeps the fonts", async () => {
+    await title.selectOption("secular");
+    await body.selectOption("heebo");
+    await page.getByLabel("שם החנות").fill("א".repeat(61));
+    await save.click();
+    await expect(page.getByText("עד 60 תווים")).toBeVisible();
+    await expect(title).toHaveValue("secular");
+    await expect(body).toHaveValue("heebo");
+    await page.getByLabel("שם החנות").fill("");
+  });
+
+  await test.step("the storefront shows them, and the Admin Panel keeps its own", async () => {
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("נשמרו");
+    await expect(title).toHaveValue("secular");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /^"?Assistant/);
+    await page.goto("/products");
+    await expect(storeTitle).toHaveCSS("font-family", /^"?Secular One/);
+    await expect(storeText).toHaveCSS("font-family", /^"?Heebo/);
+    const loaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family);
+    });
+    expect(loaded.join()).toContain("Secular One");
+    expect(loaded.join()).not.toContain("Frank Ruhl");
+  });
+
+  await test.step("the Theme's own can come back", async () => {
+    await page.goto("/admin/settings");
+    await title.selectOption("");
+    await body.selectOption("");
+    await save.click();
+    await expect(page.getByRole("status")).toContainText("נשמרו");
+    await page.goto("/products");
+    await expect(storeTitle).toHaveCSS("font-family", /^"?Frank Ruhl/);
+    await expect(storeText).toHaveCSS("font-family", /^"?Assistant/);
+  });
+});

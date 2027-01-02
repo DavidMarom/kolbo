@@ -107,7 +107,7 @@ The Store-wide look the Merchant controls: logo, Theme, colors, fonts.
 _Avoid_: appearance, branding
 
 **Theme**:
-One of the ready-made looks of the storefront that come with Kolbo (ערכת עיצוב): quiet (שקט), colorful (צבעוני) or catalog (קטלוג). It sets the colors, the fonts and the layout, and never what the Store sells. The Merchant can change its **Primary Color** (צבע ראשי: buttons, header, footer) and **Secondary Color** (צבע משני: the background of the big image or the deals), and each Theme keeps its own two. A new Store has the quiet one.
+One of the ready-made looks of the storefront that come with Kolbo (ערכת עיצוב): quiet (שקט), colorful (צבעוני) or catalog (קטלוג). It sets the colors, the fonts and the layout, and never what the Store sells. The Merchant can change its **Primary Color** (צבע ראשי: buttons, header, footer) and **Secondary Color** (צבע משני: the background of the big image or the deals), and each Theme keeps its own two. The Merchant can also replace its fonts, one for titles (פונט לכותרות) and one for text (פונט לטקסט), and that choice stays when the Theme changes. A new Store has the quiet one.
 _Avoid_: template, skin, design
 
 **Featured Product**:
