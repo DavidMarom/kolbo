@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The Impeccable design skill, which is copied as it is.
+    ".claude/**",
   ]),
 ]);
 

@@ -41,59 +41,61 @@ export default async function AdminCategoriesPage({
       ) : (
         <>
           <p>הקטגוריות מופיעות בחנות בסדר הזה.</p>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th scope="col">שם</th>
-                <th scope="col">מוצרים</th>
-                <th scope="col">סדר</th>
-                <th scope="col">פעולות</th>
-              </tr>
-            </thead>
-            <tbody>
-              {categories.map(({ id, name, slug, productCategories }, index) => (
-                <tr key={id}>
-                  <td>
-                    <Link href={`/admin/categories/${id}`}>{name}</Link>
-                  </td>
-                  <td>{productCategories.length}</td>
-                  <td>
-                    <form className={styles.actions}>
-                      <button
-                        formAction={reorderCategory.bind(null, id, "up")}
-                        className={styles.secondary}
-                        aria-label={`הזזה למעלה: ${name}`}
-                        disabled={index === 0}
-                      >
-                        ↑
-                      </button>
-                      <button
-                        formAction={reorderCategory.bind(null, id, "down")}
-                        className={styles.secondary}
-                        aria-label={`הזזה למטה: ${name}`}
-                        disabled={index === categories.length - 1}
-                      >
-                        ↓
-                      </button>
-                    </form>
-                  </td>
-                  <td>
-                    <div className={styles.actions}>
-                      <Link href={`/admin/categories/${id}`} aria-label={`עריכה: ${name}`}>
-                        עריכה
-                      </Link>
-                      <Link href={`/admin/categories/${id}/delete`} aria-label={`מחיקה: ${name}`}>
-                        מחיקה
-                      </Link>
-                      <Link href={`/categories/${slug}`} aria-label={`צפייה בחנות: ${name}`}>
-                        צפייה בחנות
-                      </Link>
-                    </div>
-                  </td>
+          <div className={styles.scroll}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th scope="col">שם</th>
+                  <th scope="col">מוצרים</th>
+                  <th scope="col">סדר</th>
+                  <th scope="col">פעולות</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {categories.map(({ id, name, slug, productCategories }, index) => (
+                  <tr key={id}>
+                    <td>
+                      <Link href={`/admin/categories/${id}`}>{name}</Link>
+                    </td>
+                    <td>{productCategories.length}</td>
+                    <td>
+                      <form className={styles.actions}>
+                        <button
+                          formAction={reorderCategory.bind(null, id, "up")}
+                          className={styles.secondary}
+                          aria-label={`הזזה למעלה: ${name}`}
+                          disabled={index === 0}
+                        >
+                          ↑
+                        </button>
+                        <button
+                          formAction={reorderCategory.bind(null, id, "down")}
+                          className={styles.secondary}
+                          aria-label={`הזזה למטה: ${name}`}
+                          disabled={index === categories.length - 1}
+                        >
+                          ↓
+                        </button>
+                      </form>
+                    </td>
+                    <td>
+                      <div className={styles.actions}>
+                        <Link href={`/admin/categories/${id}`} aria-label={`עריכה: ${name}`}>
+                          עריכה
+                        </Link>
+                        <Link className={styles.dangerLink} href={`/admin/categories/${id}/delete`} aria-label={`מחיקה: ${name}`}>
+                          מחיקה
+                        </Link>
+                        <Link href={`/categories/${slug}`} aria-label={`צפייה בחנות: ${name}`}>
+                          צפייה בחנות
+                        </Link>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       )}
     </>

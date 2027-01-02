@@ -85,7 +85,7 @@ export default async function AdminShippingPage({ searchParams }: PageProps<"/ad
                         <Link href={`/admin/shipping/${id}`} aria-label={`עריכה: ${name}`}>
                           עריכה
                         </Link>
-                        <Link href={`/admin/shipping/${id}/delete`} aria-label={`מחיקה: ${name}`}>
+                        <Link className={styles.dangerLink} href={`/admin/shipping/${id}/delete`} aria-label={`מחיקה: ${name}`}>
                           מחיקה
                         </Link>
                       </div>

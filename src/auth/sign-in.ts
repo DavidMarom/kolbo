@@ -9,7 +9,8 @@ const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
 
 export const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
-function readCredentials() {
+/** ADMIN_EMAIL and ADMIN_PASSWORD, or undefined if they can't be used. */
+export function readCredentials() {
   const email = normalizeEmail(process.env.ADMIN_EMAIL ?? "");
   const password = process.env.ADMIN_PASSWORD ?? "";
   return email && password.length >= MIN_PASSWORD_LENGTH ? { email, password } : undefined;
@@ -17,11 +18,11 @@ function readCredentials() {
 
 /**
  * How Merchants sign in:
- * - `env`: with ADMIN_EMAIL and ADMIN_PASSWORD. A password in the database is ignored, so that setting
- *   these is a way back in for a Merchant who forgot theirs.
+ * - `env`: ADMIN_EMAIL signs in with ADMIN_PASSWORD, until that Merchant changes the password in the
+ *   Admin Panel. The others sign in with the password they have in the database.
  * - `misconfigured`: only one of the two is set, or the password is too short. Nobody can sign in.
- * - `database`: neither is set, and a Merchant chose a password on the setup screen.
- * - `setup`: neither is set, and nobody has done that yet.
+ * - `database`: neither is set, and there is a password in the database.
+ * - `setup`: neither is set, and nobody chose a password yet.
  */
 export async function getSignInMode(): Promise<"env" | "misconfigured" | "database" | "setup"> {
   if (readCredentials()) return "env";
@@ -35,37 +36,42 @@ const isSamePassword = (a: string, b: string) =>
 
 /** Opens a session for a Merchant, or returns undefined if the address or the password is wrong. */
 export async function signIn(typedEmail: string, typedPassword: string) {
-  const mode = await getSignInMode();
-  if (mode === "env") return signInFromEnv(typedEmail, typedPassword);
-  if (mode === "database") return signInFromDatabase(typedEmail, typedPassword);
-  return undefined;
-}
-
-async function signInFromDatabase(typedEmail: string, typedPassword: string) {
-  const [found] = await getDb()
-    .select({ merchantId: merchants.id, passwordHash: merchantPasswords.passwordHash })
-    .from(merchants)
-    .innerJoin(merchantPasswords, eq(merchantPasswords.merchantId, merchants.id))
-    .where(eq(merchants.email, normalizeEmail(typedEmail)));
-  if (!found) {
-    // Takes as long as a wrong password does, so that the time doesn't tell which addresses exist.
-    await hashPassword(typedPassword);
-    return undefined;
-  }
-  if (!(await verifyPassword(typedPassword, found.passwordHash))) return undefined;
-  return getDb().transaction((tx) => openSession(tx, found.merchantId));
-}
-
-async function signInFromEnv(typedEmail: string, typedPassword: string) {
-  const credentials = readCredentials();
-  if (!credentials || !isSamePassword(typedPassword, credentials.password)) return undefined;
-  const { email } = credentials;
-  if (normalizeEmail(typedEmail) !== email) return undefined;
-
+  const email = normalizeEmail(typedEmail);
+  if (!(await isRightPassword(email, typedPassword))) return undefined;
   return getDb().transaction(async (tx) => {
     const merchant = await findOrAddMerchant(tx, email);
     return openSession(tx, merchant.id);
   });
+}
+
+/** The address must be normalized. */
+export async function isRightPassword(email: string, typedPassword: string): Promise<boolean> {
+  if ((await getSignInMode()) === "misconfigured") return false;
+  const credentials = readCredentials();
+  const env = credentials?.email === email ? credentials : undefined;
+  const [saved] = await getDb()
+    .select({
+      passwordHash: merchantPasswords.passwordHash,
+      replacedEnvPasswordHash: merchantPasswords.replacedEnvPasswordHash,
+    })
+    .from(merchants)
+    .innerJoin(merchantPasswords, eq(merchantPasswords.merchantId, merchants.id))
+    .where(eq(merchants.email, email));
+  const isReplaced = async (envPassword: string) =>
+    !!saved?.replacedEnvPasswordHash &&
+    (await verifyPassword(envPassword, saved.replacedEnvPasswordHash));
+
+  if (env && isSamePassword(typedPassword, env.password) && !(await isReplaced(env.password))) {
+    return true;
+  }
+  if (!saved) {
+    // Takes as long as a wrong password does, so that the time doesn't tell which addresses exist.
+    await hashPassword(typedPassword);
+    return false;
+  }
+  if (!(await verifyPassword(typedPassword, saved.passwordHash))) return false;
+  // A new ADMIN_PASSWORD turns off the one in the database, which may have been forgotten or stolen.
+  return !env || isReplaced(env.password);
 }
 
 /** The address must be normalized. */

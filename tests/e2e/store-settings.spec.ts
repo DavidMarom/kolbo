@@ -319,7 +319,7 @@ test("a Merchant switches between the Themes", async ({ page }) => {
 
   await test.step("no Theme is wider than a phone", async () => {
     await page.setViewportSize({ width: 360, height: 740 });
-    for (const name of ["צבעוני", "קטלוג", "שקט"]) {
+    for (const name of ["קטלוג", "צבעוני", "שקט"]) {
       await page.goto("/admin/settings");
       await theme(name).check();
       await save.click();

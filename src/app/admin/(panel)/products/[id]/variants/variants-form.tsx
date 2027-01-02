@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { startTransition, useActionState, useId, useState } from "react";
+import { startTransition, useId, useState } from "react";
 import { writeVariantsForm, type VariantFormValues } from "@/catalog/variant-input";
 import styles from "../../../../admin.module.css";
+import { SaveButton, useSave } from "../../../save-button";
 import type { VariantsFormState } from "../../actions";
 import { StockInput } from "../../stock-fields";
 
@@ -24,7 +25,7 @@ export function VariantsForm({ action, variants }: Props) {
   const id = useId();
   const [rows, setRows] = useState(variants);
   const [priceForAll, setPriceForAll] = useState("");
-  const [state, submit, pending] = useActionState(action, null);
+  const { state, submit, save } = useSave(action);
   const change = (id: string, values: Partial<VariantFormValues>) =>
     setRows((rows) => rows.map((row) => (row.id === id ? { ...row, ...values } : row)));
   const withoutSavedStock = ({ stock, ...row }: Row) =>
@@ -51,6 +52,7 @@ export function VariantsForm({ action, variants }: Props) {
         <div className={styles.addRow}>
           <input
             id={`${id}-all`}
+            data-helper
             inputMode="decimal"
             dir="ltr"
             value={priceForAll}
@@ -127,9 +129,7 @@ export function VariantsForm({ action, variants }: Props) {
       </div>
       <p className={styles.hint}>כמות 0: אזל מהמלאי. שדה ריק: נמכר בלי הגבלת כמות.</p>
       <p className={styles.hint}>עמוד התמונה נפתח בנפרד, ולכן כדאי לשמור קודם מחירים שהשתנו כאן.</p>
-      <button className={styles.primary} disabled={pending}>
-        {pending ? "שומר…" : "שמירת הווריאנטים"}
-      </button>
+      <SaveButton save={save}>שמירת הווריאנטים</SaveButton>
     </form>
   );
 }

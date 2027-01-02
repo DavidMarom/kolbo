@@ -14,8 +14,9 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 
 - The first visit to the Admin Panel of a new Store shows a setup screen, where the first Merchant chooses an email address and a password of at least 12 characters. They are kept in the database, the password only as a hash (decided 2026-12-29).
 - The setup screen works once, and asks for nothing else. Until it's done, whoever opens it first becomes the Merchant. A one-time code from the server's log was tried and dropped, because it was too technical for the people who install Kolbo (decided 2026-12-29).
-- If the Store Operator sets `ADMIN_EMAIL` and `ADMIN_PASSWORD` in env, there is no setup screen and only these two sign in (decided 2026-12-26). It's also the way to replace a forgotten password.
-- Any Merchant can invite more Merchants. All have equal rights, with no roles.
+- If the Store Operator sets `ADMIN_EMAIL` and `ADMIN_PASSWORD` in env, there is no setup screen and these two sign in (decided 2026-12-26). When that Merchant changes the password in the Admin Panel, the new one is kept in the database and replaces that `ADMIN_PASSWORD`. Setting a different `ADMIN_PASSWORD` comes first again, which is the way back in after a forgotten password.
+- Any Merchant can add more Merchants, with an address and a first password, and delete them (decided 2027-01-02). All have equal rights, with no roles. Nobody can delete themselves or `ADMIN_EMAIL`, so there is always someone who can sign in.
+- Each Merchant can change their own password, which needs the current one and signs them out of every other browser.
 
 ## Today Screen
 
@@ -73,6 +74,7 @@ What v1 includes, settled in the design session of 2026-12-25. Terms in **bold**
 - The Customer types the code in the Cart, one Coupon at a time. The field shows only when the Store has a Coupon that hasn't ended. The browser remembers the code in a cookie, and every page checks it again.
 - The discount is off the total of the Variants, after Add-on discounts and never more than that total. It isn't off the shipping. Free shipping is decided by the total after it.
 - A Coupon is used when an Order is Paid, like the Stock, so an unpaid Order holds nothing back. It's checked again right before payment. If several Customers pay at the same moment, a limited Coupon can be used a few more times than its limit.
+- Each phone number can use a Coupon once (decided 2027-01-02). It's checked when the Customer goes on from the details, and again right before payment. The number isn't verified, so someone who gives another one can use the Coupon again. This is known and accepted, because verifying would need a paid SMS provider and another step. A number that was Anonymized no longer counts.
 - An Order keeps the code and the discount, so changing or deleting a Coupon doesn't affect it. An unpaid Order whose Coupon can't be used any more goes back to the Cart.
 - If a Coupon covers the whole Order, with the shipping, the Customer completes it without paying.
 

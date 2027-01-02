@@ -1,15 +1,79 @@
 /* The same font as the storefront's default Theme. */
 .admin {
+  --ink: #18181b;
+  --muted: #52525b;
+  --surface: #fff;
+  --subtle: #f4f4f5;
+  --line: #d4d4d8;
+  --control: #71717a;
+  --accent: #1d4ed8;
+  --accent-strong: #1e3a8a;
+  --accent-tint: #eff6ff;
+  --danger: #b91c1c;
+  --danger-tint: #fef2f2;
+  --danger-fill: #fee2e2;
+  --danger-ink: #991b1b;
+  --warning-tint: #fffbeb;
+  --warning-fill: #fef3c7;
+  --warning-line: #b45309;
+  --warning-ink: #78350f;
+  --success-tint: #f0fdf4;
+  --success-fill: #dcfce7;
+  --success-line: #15803d;
+  --success-ink: #14532d;
+  --info-fill: #dbeafe;
+  --info-ink: #1e3a8a;
+
+  color: var(--ink);
   font-family: "Assistant Variable", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--accent);
+}
+
+.admin h1 {
+  margin-block: 0 1.5rem;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+
+.admin h2 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.admin main > h2,
+.admin section > h2 {
+  margin-block: 2.5rem 0.75rem;
+}
+
+.admin p {
+  text-wrap: pretty;
+}
+
+.admin :not(.filters) > a:not([class]) {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.admin :not(.filters) > a:not([class]):hover {
+  color: var(--accent-strong);
+  text-decoration-thickness: 2px;
+}
+
+.admin :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem 1.5rem;
   padding: 0.75rem 1rem;
-  border-block-end: 1px solid #d4d4d8;
-  gap: 0.75rem 1.5rem;
+  background: var(--subtle);
+  border-block-end: 1px solid var(--line);
 }
 
 .logoLink {
@@ -31,22 +95,83 @@
   margin-block-end: 2rem;
 }
 
-.header nav {
-  flex: 1;
+/* On a phone or a tablet the links go under the logo and the sign-out button. */
+.nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
+  order: 1;
+  flex-basis: 100%;
+  gap: 0.125rem 0;
+  margin-inline: -0.5rem;
 }
 
-/* On a phone the links go under the logo and the sign-out button. */
-@media (max-width: 40rem) {
-  .header {
-    flex-wrap: wrap;
+.navGroup {
+  display: contents;
+}
+
+.navLink {
+  padding: 0.375rem 0.5rem;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 0.375rem;
+}
+
+.navLink:hover {
+  background: var(--line);
+}
+
+.navLink[aria-current] {
+  color: var(--accent-strong);
+  font-weight: 700;
+  background: var(--info-fill);
+}
+
+/* On a computer they are a column at the side, which stays in place while the page scrolls. */
+@media (min-width: 64rem) {
+  .shell {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
   }
 
-  .header nav {
-    order: 1;
-    flex-basis: 100%;
+  .shell > main {
+    inline-size: 100%;
+  }
+
+  .header {
+    position: sticky;
+    inset-block-start: 0;
+    flex-flow: column;
+    justify-content: start;
+    align-items: stretch;
+    gap: 1.5rem;
+    block-size: 100vh;
+    padding: 1.25rem 1rem;
+    overflow-y: auto;
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--line);
+  }
+
+  .logoLink {
+    align-self: start;
+    margin-inline-start: 0.5rem;
+  }
+
+  .nav {
+    flex: none;
+    flex-flow: column;
+    order: 0;
+    gap: 1.25rem;
+    margin: 0;
+  }
+
+  .navGroup {
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  .header form {
+    margin-block-start: auto;
+    margin-inline-start: 0.5rem;
   }
 }
 
@@ -60,6 +185,11 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+.admin .titleRow h1 {
+  margin: 0;
 }
 
 .form {
@@ -68,9 +198,44 @@
   max-inline-size: 36rem;
 }
 
-/* For a long form whose fields are separate subjects. */
-.spacious {
-  gap: 6rem;
+/* A form of several subjects, each in its own .formSection, with the save button in .saveBar. */
+.longForm {
+  gap: 3rem;
+}
+
+/* A field that gets the focus isn't left behind the save button. */
+.longForm :is(input, select, textarea, button) {
+  scroll-margin-block: 2rem 6rem;
+}
+
+.formSection {
+  display: grid;
+  gap: 2rem;
+  min-inline-size: 0;
+}
+
+.formSection + .formSection {
+  padding-block-start: 3rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.admin .formSection h2 {
+  margin: 0;
+}
+
+.saveBar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  /* A little wider than the form, to cover the outlines of what scrolls under it. */
+  margin-inline: -0.25rem;
+  padding: 1rem 0.25rem;
+  background: var(--surface);
+  border-block-start: 1px solid var(--line);
 }
 
 .field {
@@ -89,13 +254,13 @@
   inline-size: 100%;
   padding: 0.5rem 0.75rem;
   font: inherit;
-  border: 1px solid #71717a;
+  border: 1px solid var(--control);
   border-radius: 0.375rem;
 }
 
 /* Browsers paint it gray, like a button. */
 .field select {
-  background: #fff;
+  background: var(--surface);
 }
 
 /* Prices and email addresses are typed left to right, but still line up with the Hebrew labels. */
@@ -104,7 +269,7 @@
 }
 
 .field [aria-invalid="true"] {
-  border-color: #b91c1c;
+  border-color: var(--danger);
 }
 
 .hint,
@@ -114,11 +279,11 @@
 }
 
 .hint {
-  color: #52525b;
+  color: var(--muted);
 }
 
 .fieldError {
-  color: #b91c1c;
+  color: var(--danger);
 }
 
 .checkbox {
@@ -134,25 +299,38 @@
   padding: 0.5rem 1.25rem;
   font: inherit;
   text-decoration: none;
-  border: 1px solid #1d4ed8;
+  border: 1px solid var(--accent);
   border-radius: 0.375rem;
   cursor: pointer;
 }
 
 .primary {
-  color: #fff;
-  background: #1d4ed8;
+  color: var(--surface);
+  background: var(--accent);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--accent-tint);
+}
+
+.danger:hover:not(:disabled) {
+  background: var(--danger-tint);
 }
 
 .secondary {
-  color: #1d4ed8;
-  background: #fff;
+  color: var(--accent);
+  background: var(--surface);
 }
 
 .danger {
-  color: #b91c1c;
-  background: #fff;
-  border-color: #b91c1c;
+  color: var(--danger);
+  background: var(--surface);
+  border-color: var(--danger);
 }
 
 .actions {
@@ -168,7 +346,7 @@
   position: relative;
   aspect-ratio: 1;
   overflow: hidden;
-  background: #f4f4f5;
+  background: var(--subtle);
   border-radius: 0.375rem;
 }
 
@@ -180,14 +358,9 @@
 .imageButton {
   padding: 0;
   font: inherit;
-  color: #52525b;
-  border: 1px solid #d4d4d8;
+  color: var(--muted);
+  border: 1px solid var(--line);
   cursor: pointer;
-}
-
-.imageButton:focus-visible {
-  outline: 2px solid #1d4ed8;
-  outline-offset: 2px;
 }
 
 .pencil {
@@ -205,8 +378,8 @@
   inline-size: 1.25rem;
   block-size: 1.25rem;
   padding: 0.625rem;
-  color: #18181b;
-  background: #fff;
+  color: var(--ink);
+  background: var(--surface);
   border-radius: 999px;
 }
 
@@ -225,7 +398,7 @@
   }
 
   .pencil svg {
-    border: 1px solid #a1a1aa;
+    border: 1px solid var(--control);
   }
 }
 
@@ -276,17 +449,18 @@
 .error {
   margin: 0;
   padding: 0.75rem 1rem;
-  border-inline-start: 4px solid;
+  border: 1px solid;
+  border-radius: 0.375rem;
 }
 
 .notice {
-  background: #f0fdf4;
-  border-color: #15803d;
+  background: var(--success-tint);
+  border-color: var(--success-line);
 }
 
 .error {
-  background: #fef2f2;
-  border-color: #b91c1c;
+  background: var(--danger-tint);
+  border-color: var(--danger);
 }
 
 .narrow .notice,
@@ -304,7 +478,43 @@
 .table td {
   padding: 0.75rem 0.5rem;
   text-align: start;
-  border-block-end: 1px solid #d4d4d8;
+  border-block-end: 1px solid var(--line);
+}
+
+.table thead th {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table tbody tr:hover {
+  background: var(--subtle);
+}
+
+/* What a phone has room for only under another detail, or not at all. */
+.phoneOnly {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .phoneOnly {
+    display: block;
+  }
+
+  .wideOnly {
+    display: none;
+  }
+
+  .table th,
+  .table td {
+    padding-inline: 0.375rem;
+  }
+}
+
+.admin a.dangerLink {
+  color: var(--danger);
+  text-underline-offset: 0.2em;
 }
 
 .wideForm {
@@ -331,17 +541,20 @@
   max-inline-size: 36rem;
   margin: 0;
   padding: 1rem;
-  border: 1px solid #d4d4d8;
+  border: 1px solid var(--line);
   border-radius: 0.5rem;
 }
 
 .panel > h2,
+.panel > h3,
 .panel > p,
 .panel > ul {
   margin: 0;
 }
 
-.panel > h2 {
+.admin .panel > h2,
+.admin .panel > h3 {
+  margin: 0;
   font-size: 1.125rem;
 }
 
@@ -385,7 +598,7 @@
   min-inline-size: 0;
   padding: 0.5rem 0.75rem;
   font: inherit;
-  border: 1px solid #71717a;
+  border: 1px solid var(--control);
   border-radius: 0.375rem;
 }
 
@@ -397,6 +610,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  color: var(--accent);
 }
 
 .primary:disabled,
@@ -409,8 +623,9 @@
 .warning {
   margin: 0 0 1.5rem;
   padding: 0.75rem 1rem;
-  background: #fffbeb;
-  border-inline-start: 4px solid #b45309;
+  background: var(--warning-tint);
+  border: 1px solid var(--warning-line);
+  border-radius: 0.375rem;
 }
 
 .filters {
@@ -422,16 +637,21 @@
 
 .filters a {
   padding: 0.25rem 0.75rem;
-  color: #1d4ed8;
+  color: var(--accent);
   text-decoration: none;
-  border: 1px solid #a1a1aa;
+  border: 1px solid var(--control);
   border-radius: 999px;
 }
 
-.filters [aria-current] {
-  color: #fff;
-  background: #1d4ed8;
-  border-color: #1d4ed8;
+.filters a:hover:not([aria-current]),
+.chips button:hover:not([aria-pressed="true"]) {
+  background: var(--accent-tint);
+}
+
+.filters a[aria-current] {
+  color: var(--surface);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .pages {
@@ -445,24 +665,24 @@
   display: inline-block;
   padding: 0.125rem 0.625rem;
   font-size: 0.875rem;
-  background: #f4f4f5;
-  border-radius: 999px;
+  background: var(--subtle);
+  border-radius: 1rem;
 }
 
 .status[data-status="pending_payment"] {
-  color: #78350f;
-  background: #fef3c7;
+  color: var(--warning-ink);
+  background: var(--warning-fill);
 }
 
 .status[data-status="paid"] {
-  color: #1e3a8a;
-  background: #dbeafe;
+  color: var(--info-ink);
+  background: var(--info-fill);
 }
 
 .status[data-status="active"],
 .status[data-status="fulfilled"] {
-  color: #14532d;
-  background: #dcfce7;
+  color: var(--success-ink);
+  background: var(--success-fill);
 }
 
 .orderDetails {
@@ -480,7 +700,7 @@
 }
 
 .details dt {
-  color: #52525b;
+  color: var(--muted);
 }
 
 .details dd {
@@ -534,7 +754,7 @@
   align-content: start;
   gap: 0.5rem;
   padding: 0.75rem;
-  border: 1px solid #71717a;
+  border: 1px solid var(--control);
   border-radius: 0.5rem;
 }
 
@@ -549,7 +769,7 @@
   gap: 0.5rem;
   align-self: end;
   padding-block-start: 0.75rem;
-  border-block-start: 1px solid #d4d4d8;
+  border-block-start: 1px solid var(--line);
 }
 
 .themeColors label {
@@ -564,8 +784,8 @@
   inline-size: 2.75rem;
   block-size: 2rem;
   padding: 0.125rem;
-  background: #fff;
-  border: 1px solid #71717a;
+  background: var(--surface);
+  border: 1px solid var(--control);
   border-radius: 0.25rem;
   cursor: pointer;
 }
@@ -574,7 +794,7 @@
 .themeColors button {
   justify-self: start;
   padding: 0.25rem 0;
-  color: #1d4ed8;
+  color: var(--accent);
   font: inherit;
   font-size: 0.875rem;
   text-decoration: underline;
@@ -585,20 +805,20 @@
 }
 
 .themeColors [aria-disabled="true"] {
-  color: #71717a;
+  color: var(--control);
   text-decoration: none;
   cursor: default;
 }
 
 .theme:has(:checked) {
-  border-color: #1d4ed8;
-  box-shadow: 0 0 0 1px #1d4ed8;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .theme svg {
   display: block;
   inline-size: 100%;
-  border: 1px solid #d4d4d8;
+  border: 1px solid var(--line);
 }
 
 .themeName {
@@ -641,7 +861,7 @@
 .panel > .addRow > input {
   padding: 0.5rem 0.75rem;
   font: inherit;
-  border: 1px solid #71717a;
+  border: 1px solid var(--control);
   border-radius: 0.375rem;
 }
 
@@ -654,17 +874,17 @@
 .chips button {
   padding: 0.25rem 0.875rem;
   font: inherit;
-  color: #18181b;
-  background: #fff;
-  border: 1px solid #71717a;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--control);
   border-radius: 999px;
   cursor: pointer;
 }
 
 .chips [aria-pressed="true"] {
-  color: #fff;
-  background: #1d4ed8;
-  border-color: #1d4ed8;
+  color: var(--surface);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .addOn {
@@ -699,12 +919,12 @@
 
 .tile {
   padding: 1rem;
-  border: 1px solid #d4d4d8;
+  border: 1px solid var(--line);
   border-radius: 0.5rem;
 }
 
 .tile dt {
-  color: #52525b;
+  color: var(--muted);
 }
 
 .tile dd {
@@ -717,11 +937,11 @@
 }
 
 .status[data-stock="low"] {
-  color: #78350f;
-  background: #fef3c7;
+  color: var(--warning-ink);
+  background: var(--warning-fill);
 }
 
 .status[data-stock="out"] {
-  color: #991b1b;
-  background: #fee2e2;
+  color: var(--danger-ink);
+  background: var(--danger-fill);
 }

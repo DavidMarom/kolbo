@@ -52,9 +52,9 @@ export default async function TodayPage() {
               <thead>
                 <tr>
                   <th scope="col">מספר</th>
-                  <th scope="col">שולמה</th>
+                  <th scope="col" className={styles.wideOnly}>שולמה</th>
                   <th scope="col">לקוח</th>
-                  <th scope="col">משלוח</th>
+                  <th scope="col" className={styles.wideOnly}>משלוח</th>
                   <th scope="col">סה״כ</th>
                 </tr>
               </thead>
@@ -69,9 +69,14 @@ export default async function TodayPage() {
                         <bdi dir="ltr">#{order.orderNumber}</bdi>
                       </Link>
                     </td>
-                    <td>{formatDateTime(order.paidAt!)}</td>
-                    <td>{order.customerName ?? "הפרטים נמחקו"}</td>
-                    <td>{order.shippingMethodName}</td>
+                    <td className={styles.wideOnly}>{formatDateTime(order.paidAt!)}</td>
+                    <td>
+                      {order.customerName ?? "הפרטים נמחקו"}
+                      <div className={`${styles.hint} ${styles.phoneOnly}`}>
+                        {formatDateTime(order.paidAt!)}
+                      </div>
+                    </td>
+                    <td className={styles.wideOnly}>{order.shippingMethodName}</td>
                     <td>{formatPrice(order.total)}</td>
                   </tr>
                 ))}

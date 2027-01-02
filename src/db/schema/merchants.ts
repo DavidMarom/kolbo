@@ -18,13 +18,18 @@ const merchantId = () =>
     .references(() => merchants.id, { onDelete: "cascade" });
 
 /**
- * The password of a Merchant who chose it on the setup screen. It isn't a column of `merchants`,
- * because a Backup holds that table and must not hold passwords.
+ * The password of a Merchant, chosen on the setup screen or in the Merchants screen. It isn't a column
+ * of `merchants`, because a Backup holds that table and must not hold passwords.
  */
 export const merchantPasswords = pgTable("merchant_passwords", {
   merchantId: merchantId().primaryKey(),
   /** Written by hashPassword() in src/auth/passwords.ts. */
   passwordHash: text().notNull(),
+  /**
+   * The hash of the ADMIN_PASSWORD that this password took the place of. That one no longer signs in,
+   * but a new ADMIN_PASSWORD does.
+   */
+  replacedEnvPasswordHash: text(),
   createdAt: createdAt(),
 });
 

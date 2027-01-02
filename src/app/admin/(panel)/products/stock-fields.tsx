@@ -163,6 +163,7 @@ export function StockFields({
           {rows.length > 1 && (
             <div className={styles.addRow}>
               <input
+                data-helper
                 aria-label="כמות לכל השילובים"
                 placeholder="כמות לכל השילובים"
                 inputMode="numeric"

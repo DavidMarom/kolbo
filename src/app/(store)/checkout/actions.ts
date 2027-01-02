@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { getCart } from "@/cart/cookie";
+import { getCart, writeCouponCookie } from "@/cart/cookie";
 import {
   parseCheckout,
   readCheckoutForm,
@@ -12,12 +12,15 @@ import {
 import { getPendingOrder, rememberPendingOrder } from "@/checkout/cookie";
 import { savePendingOrder } from "@/checkout/orders";
 import { listShippingMethods } from "@/checkout/shipping-methods";
+import { hasUsedCoupon } from "@/coupons/coupons";
 
 export type CheckoutFormState = {
   values: CheckoutFormValues;
   errors: CheckoutFormErrors;
   /** The Cart isn't what the Customer saw next to the form. */
   cartChanged?: boolean;
+  /** The code of a Coupon that was removed, because this phone number already used it. */
+  usedCoupon?: string;
 };
 
 export async function checkoutAction(
@@ -37,6 +40,12 @@ export async function checkoutAction(
   if (errors || cartChanged) {
     refresh(); // Shows the current Cart and Shipping Methods.
     return { values, errors: errors ?? {}, cartChanged };
+  }
+
+  const { coupon } = cart;
+  if (coupon?.id && (await hasUsedCoupon(coupon.id, details.customerPhone))) {
+    await writeCouponCookie(null);
+    return { values, errors: {}, usedCoupon: coupon.code };
   }
 
   const id = await savePendingOrder(previous?.id, cart, details, shippingMethod);

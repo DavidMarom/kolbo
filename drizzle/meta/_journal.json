@@ -127,6 +127,13 @@
       "when": 1798840241466,
       "tag": "0017_coupons",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798893690909,
+      "tag": "0018_merchant_passwords_in_admin",
+      "breakpoints": true
     }
   ]
 }

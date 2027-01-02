@@ -7,6 +7,7 @@ Open-source (GPL-3.0), Hebrew-only, self-hosted e-commerce platform: one deploym
 - **Vocabulary**: [GLOSSARY.md](GLOSSARY.md). Use its terms in code, UI copy and commits (`Variant`, not `sku`). When a new domain term is settled, add it there in the same change.
 - **Scope**: [docs/v1-scope.md](docs/v1-scope.md). Read it before building or changing a feature. It lists what v1 includes, what is deferred, and what to verify against provider docs before building on it.
 - **Architecture**: [docs/adr/](docs/adr/). Read it before changing the stack, deployment, licensing, i18n or how upgrades work. Record a new ADR when a decision is hard to reverse, would surprise a later reader, and came from a real trade-off.
+- **Admin design**: [DESIGN.md](DESIGN.md). Read it before changing how the Admin Panel looks. The Impeccable skill (`/impeccable`, in `.claude/skills/impeccable`) reads it too, with [PRODUCT.md](PRODUCT.md).
 
 ## Conventions
 
