@@ -6,14 +6,16 @@ export type ImageInput = { contentType: string; data: Buffer };
 /** What to do with a Variant's image: undefined keeps it, null removes it, an image replaces it. */
 export type ImageChange = ImageInput | null | undefined;
 
-/** Reads the image fields of the Product form. */
+/** Reads an image from a form: a file, or a second field that asks to remove the saved one. */
 export async function parseImage(
   formData: FormData,
+  field = "image",
+  removeField = "removeImage",
 ): Promise<{ image: ImageChange; error?: undefined } | { image?: undefined; error: string }> {
-  const file = formData.get("image");
+  const file = formData.get(field);
   // A browser sends an empty file when none was chosen.
   if (!(file instanceof File) || file.size === 0) {
-    return { image: formData.get("removeImage") === "on" ? null : undefined };
+    return { image: formData.get(removeField) === "on" ? null : undefined };
   }
   if (file.size > MAX_IMAGE_BYTES) return { error: "התמונה גדולה מדי. אפשר להעלות עד 4MB." };
 

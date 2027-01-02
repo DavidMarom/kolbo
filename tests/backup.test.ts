@@ -79,6 +79,12 @@ async function fillStore() {
       theme: "catalog",
       themeColors: { quiet: { primary: "#ffe066" } },
       featuredProductId: id,
+      bannerEnabled: true,
+      bannerTitle: "קיץ",
+      bannerText: null,
+      bannerButton: "לחולצה",
+      bannerProductId: id,
+      bannerCategoryId: null,
       supportPhone: null,
       supportEmail: null,
       terms: null,
@@ -91,6 +97,7 @@ async function fillStore() {
       announcementColor: "#aa0000",
     },
     { contentType: "image/png", data: Buffer.from("logo") },
+    { contentType: "image/png", data: Buffer.from("banner") },
   );
 
   const coupon = await createCoupon({

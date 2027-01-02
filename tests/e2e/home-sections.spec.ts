@@ -69,7 +69,13 @@ test("a Merchant arranges the homepage", async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 720 });
     }
     // The Categories are at the side, so they can only be hidden.
-    await expect(rows).toHaveText(["קטגוריות", "טקסט", "במבצע עכשיו", "מוצרים"]);
+    await expect(rows).toHaveText([
+      "קטגוריות",
+      "טקסט",
+      "התמונה הגדולה",
+      "במבצע עכשיו",
+      "מוצרים",
+    ]);
     await expect(page.getByRole("button", { name: "הזזה למטה: קטגוריות" })).toHaveCount(0);
   });
 

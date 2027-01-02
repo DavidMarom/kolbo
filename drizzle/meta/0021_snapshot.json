@@ -1,5 +1,5 @@
 {
-  "id": "32772e0b-99d7-48f7-9a7d-d90c1554c248",
+  "id": "8f650a75-dfe0-4fa2-9d13-6a4181e26339",
   "prevId": "8cdf7542-6b77-4944-9010-1782cf9a58a6",
   "version": "7",
   "dialect": "postgresql",
@@ -2092,9 +2092,46 @@
           "primaryKey": false,
           "notNull": false
         },
-        "home_sections": {
-          "name": "home_sections",
-          "type": "jsonb",
+        "banner_enabled": {
+          "name": "banner_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "banner_image_id": {
+          "name": "banner_image_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "banner_title": {
+          "name": "banner_title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "banner_text": {
+          "name": "banner_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "banner_button": {
+          "name": "banner_button",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "banner_product_id": {
+          "name": "banner_product_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "banner_category_id": {
+          "name": "banner_category_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },
@@ -2189,6 +2226,45 @@
           ],
           "onDelete": "set null",
           "onUpdate": "no action"
+        },
+        "store_settings_banner_image_id_images_id_fk": {
+          "name": "store_settings_banner_image_id_images_id_fk",
+          "tableFrom": "store_settings",
+          "tableTo": "images",
+          "columnsFrom": [
+            "banner_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "store_settings_banner_product_id_products_id_fk": {
+          "name": "store_settings_banner_product_id_products_id_fk",
+          "tableFrom": "store_settings",
+          "tableTo": "products",
+          "columnsFrom": [
+            "banner_product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "store_settings_banner_category_id_categories_id_fk": {
+          "name": "store_settings_banner_category_id_categories_id_fk",
+          "tableFrom": "store_settings",
+          "tableTo": "categories",
+          "columnsFrom": [
+            "banner_category_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2207,9 +2283,25 @@
           "name": "store_settings_theme_valid",
           "value": "\"store_settings\".\"theme\" in ('quiet', 'colorful', 'catalog')"
         },
-        "store_settings_home_sections_list": {
-          "name": "store_settings_home_sections_list",
-          "value": "jsonb_typeof(\"store_settings\".\"home_sections\") = 'array'"
+        "store_settings_banner_title_not_empty": {
+          "name": "store_settings_banner_title_not_empty",
+          "value": "\"store_settings\".\"banner_title\" <> ''"
+        },
+        "store_settings_banner_text_not_empty": {
+          "name": "store_settings_banner_text_not_empty",
+          "value": "\"store_settings\".\"banner_text\" <> ''"
+        },
+        "store_settings_banner_button_not_empty": {
+          "name": "store_settings_banner_button_not_empty",
+          "value": "\"store_settings\".\"banner_button\" <> ''"
+        },
+        "store_settings_banner_enabled_has_title": {
+          "name": "store_settings_banner_enabled_has_title",
+          "value": "not \"store_settings\".\"banner_enabled\" or \"store_settings\".\"banner_title\" is not null"
+        },
+        "store_settings_banner_one_link": {
+          "name": "store_settings_banner_one_link",
+          "value": "num_nonnulls(\"store_settings\".\"banner_product_id\", \"store_settings\".\"banner_category_id\") <= 1"
         },
         "store_settings_support_phone_not_empty": {
           "name": "store_settings_support_phone_not_empty",

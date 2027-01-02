@@ -28,11 +28,9 @@ export function homeSections(saved: HomeSection[] | null, theme: Theme): HomeSec
   return [...sections, ...missing.map((kind) => ({ kind, visible: true }))];
 }
 
-/** Only the catalog Theme has the deals, and it has them in place of the big image. */
+/** Only the catalog Theme has the deals. */
 export function isInTheme({ kind }: HomeSection, theme: Theme): boolean {
-  if (kind === "hero") return theme !== "catalog";
-  if (kind === "deals") return theme === "catalog";
-  return true;
+  return kind !== "deals" || theme === "catalog";
 }
 
 /** The catalog Theme keeps the Categories at the side, so they have no place in its order. */
@@ -73,7 +71,7 @@ export type HomeErrors = {
 /** Checks what the form sent, as JSON. Returns either the Sections or what is wrong with them. */
 export function parseHomeSections(
   value: unknown,
-  theme: Theme,
+  { theme, hasBanner }: { theme: Theme; hasBanner: boolean },
 ): { sections: HomeSection[]; errors?: undefined } | { sections?: undefined; errors: HomeErrors } {
   const sections = readSections(value);
   if (!sections) {
@@ -92,9 +90,14 @@ export function parseHomeSections(
     }
     if (problem.title || problem.text) errors.sections[id] = problem;
   }
+  // The catalog Theme has no Featured Product, so without a Homepage Banner its big image is empty.
+  const shows = (section: HomeSection) =>
+    section.visible &&
+    isInTheme(section, theme) &&
+    (section.kind !== "hero" || theme !== "catalog" || hasBanner);
   if (texts.length > MAX_TEXT_SECTIONS) {
     errors.general = `אפשר להוסיף עד ${MAX_TEXT_SECTIONS} אזורי טקסט.`;
-  } else if (!sections.some((section) => section.visible && isInTheme(section, theme))) {
+  } else if (!sections.some(shows)) {
     errors.general = "צריך להשאיר לפחות אזור אחד מוצג, כדי שעמוד הבית לא יהיה ריק.";
   }
   if (errors.general || Object.keys(errors.sections).length > 0) return { errors };

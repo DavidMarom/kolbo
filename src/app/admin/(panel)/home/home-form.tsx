@@ -29,9 +29,13 @@ const names: Record<HomeSection["kind"], string> = {
 function describe(kind: CatalogSection, theme: Theme): ReactNode {
   switch (kind) {
     case "hero":
-      return (
+      return theme === "catalog" ? (
         <>
-          את המוצר שמופיע בה בוחרים ב<Link href="/admin/settings">הגדרות החנות</Link>.
+          מופיעה רק כשיש באנר משלכם, שמוסיפים ב<Link href="/admin/settings">הגדרות החנות</Link>.
+        </>
+      ) : (
+        <>
+          מוצר או באנר משלכם. בוחרים ב<Link href="/admin/settings">הגדרות החנות</Link>.
         </>
       );
     case "deals":

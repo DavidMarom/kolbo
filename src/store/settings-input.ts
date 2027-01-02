@@ -22,6 +22,11 @@ const fields = [
   "theme",
   ...themes.flatMap((theme) => colorRoles.map((role) => colorField(theme, role))),
   "featuredProductId",
+  "bannerEnabled",
+  "bannerTitle",
+  "bannerText",
+  "bannerButton",
+  "bannerLink",
   "supportPhone",
   "supportEmail",
   "terms",
@@ -35,9 +40,12 @@ const fields = [
 ] as const;
 
 type SettingsField = (typeof fields)[number];
-/** As the form sends them. The `Enabled` fields are checkboxes: "on", or empty when off. */
+/**
+ * As the form sends them. The `Enabled` fields are checkboxes: "on", or empty when off. `bannerLink`
+ * is what bannerLinkValue returns.
+ */
 export type SettingsFormValues = Record<SettingsField, string>;
-export type SettingsFormErrors = Partial<Record<SettingsField | "logo" | "colors", string>>;
+export type SettingsFormErrors = Partial<Record<SettingsField | "logo" | "bannerImage" | "colors", string>>;
 
 /** What the Merchant left empty is null. */
 export type SettingsInput = {
@@ -46,6 +54,13 @@ export type SettingsInput = {
   themeColors: ThemeColors;
   /** Null for the newest Product. */
   featuredProductId: string | null;
+  bannerEnabled: boolean;
+  bannerTitle: string | null;
+  bannerText: string | null;
+  bannerButton: string | null;
+  /** The button leads to this Product, to this Category or, when both are null, to every Product. */
+  bannerProductId: string | null;
+  bannerCategoryId: string | null;
   supportPhone: string | null;
   supportEmail: string | null;
   terms: string | null;
@@ -59,10 +74,27 @@ export type SettingsInput = {
 };
 
 const MAX_TERMS_LENGTH = 50_000;
+const MAX_BANNER_TITLE_LENGTH = 80;
+const MAX_BANNER_TEXT_LENGTH = 300;
+const MAX_BANNER_BUTTON_LENGTH = 30;
 const MAX_POPUP_TITLE_LENGTH = 100;
 const MAX_POPUP_TEXT_LENGTH = 2_000;
 const MAX_ANNOUNCEMENT_LENGTH = 150;
 const MAX_LINK_LENGTH = 2_000;
+
+/** Where the banner's button leads, as one value of a select. Empty for every Product. */
+export function bannerLinkValue(productId: string | null, categoryId: string | null): string {
+  if (productId) return `product:${productId}`;
+  return categoryId ? `category:${categoryId}` : "";
+}
+
+function parseBannerLink(value: string) {
+  const [kind, id = ""] = value.split(":");
+  return {
+    bannerProductId: kind === "product" && isUuid(id) ? id : null,
+    bannerCategoryId: kind === "category" && isUuid(id) ? id : null,
+  };
+}
 
 export function readSettingsForm(formData: FormData): SettingsFormValues {
   const text = (field: string) => {
@@ -118,11 +150,24 @@ export function parseSettings(
 ):
   { input: SettingsInput; errors?: undefined } | { input?: undefined; errors: SettingsFormErrors } {
   const { name, theme, featuredProductId, supportPhone, supportEmail, terms } = values;
+  const { bannerEnabled, bannerTitle, bannerText, bannerButton, bannerLink } = values;
   const { popupEnabled, popupTitle, popupText } = values;
   const { announcementEnabled, announcementText, announcementLink } = values;
   const announcementColor = values.announcementColor.toLowerCase();
   const errors: SettingsFormErrors = {};
   if (name.length > 60) errors.name = "שם החנות יכול להכיל עד 60 תווים.";
+  if (bannerTitle.length > MAX_BANNER_TITLE_LENGTH) {
+    errors.bannerTitle = `הכותרת יכולה להכיל עד ${MAX_BANNER_TITLE_LENGTH} תווים.`;
+  }
+  if (bannerEnabled && !bannerTitle) {
+    errors.bannerTitle = "כדי להציג את הבאנר צריך למלא כותרת.";
+  }
+  if (bannerText.length > MAX_BANNER_TEXT_LENGTH) {
+    errors.bannerText = `הטקסט יכול להכיל עד ${MAX_BANNER_TEXT_LENGTH} תווים.`;
+  }
+  if (bannerButton.length > MAX_BANNER_BUTTON_LENGTH) {
+    errors.bannerButton = `הכיתוב יכול להכיל עד ${MAX_BANNER_BUTTON_LENGTH} תווים.`;
+  }
   if (supportPhone && !isSupportPhone(supportPhone)) {
     errors.supportPhone = "צריך למלא מספר טלפון, למשל 03-1234567 או *1234, או להשאיר ריק.";
   }
@@ -165,6 +210,11 @@ export function parseSettings(
       theme,
       themeColors,
       featuredProductId: isUuid(featuredProductId) ? featuredProductId : null,
+      bannerEnabled: !!bannerEnabled,
+      bannerTitle: bannerTitle || null,
+      bannerText: bannerText || null,
+      bannerButton: bannerButton || null,
+      ...parseBannerLink(bannerLink),
       supportPhone: supportPhone || null,
       supportEmail: supportEmail || null,
       terms: terms || null,

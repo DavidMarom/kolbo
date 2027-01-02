@@ -1,10 +1,10 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { connection } from "next/server";
 import { cache } from "react";
 import type { ImageChange } from "@/catalog/image-input";
 import { addImage, deleteUnusedImages } from "@/catalog/images";
 import { getDb } from "@/db";
-import { products, storeSettings } from "@/db/schema";
+import { categories, products, storeSettings } from "@/db/schema";
 import type { HomeSection } from "./home-sections";
 import type { SettingsInput } from "./settings-input";
 import { DEFAULT_ANNOUNCEMENT_COLOR, DEFAULT_THEME } from "./themes";
@@ -22,6 +22,13 @@ export async function findStoreSettings() {
       themeColors: storeSettings.themeColors,
       featuredProductId: storeSettings.featuredProductId,
       homeSections: storeSettings.homeSections,
+      bannerEnabled: storeSettings.bannerEnabled,
+      bannerImageId: storeSettings.bannerImageId,
+      bannerTitle: storeSettings.bannerTitle,
+      bannerText: storeSettings.bannerText,
+      bannerButton: storeSettings.bannerButton,
+      bannerProductId: storeSettings.bannerProductId,
+      bannerCategoryId: storeSettings.bannerCategoryId,
       supportPhone: storeSettings.supportPhone,
       supportEmail: storeSettings.supportEmail,
       terms: storeSettings.terms,
@@ -42,6 +49,13 @@ export async function findStoreSettings() {
       themeColors: {},
       featuredProductId: null,
       homeSections: null,
+      bannerEnabled: false,
+      bannerImageId: null,
+      bannerTitle: null,
+      bannerText: null,
+      bannerButton: null,
+      bannerProductId: null,
+      bannerCategoryId: null,
       supportPhone: null,
       supportEmail: null,
       terms: null,
@@ -63,15 +77,29 @@ export const getStore = cache(async () => {
   return { name: name ?? DEFAULT_STORE_NAME, ...settings };
 });
 
-export async function updateStoreSettings(input: SettingsInput, logo?: ImageChange) {
+export async function updateStoreSettings(
+  input: SettingsInput,
+  logo?: ImageChange,
+  bannerImage?: ImageChange,
+) {
   await getDb().transaction(async (tx) => {
-    // Goes back to the newest Product if the chosen one was deleted while the form was open. Locked
-    // before the settings, in the same order as deleting a Product does.
-    const [featured] = input.featuredProductId
+    // What was deleted while the form was open goes back to the default: the newest Product, and a
+    // banner that leads to every Product. Locked before the settings, in the same order as deleting a
+    // Product or a Category does.
+    const productIds = [input.featuredProductId, input.bannerProductId].filter((id) => id !== null);
+    const existing = productIds.length
       ? await tx
           .select({ id: products.id })
           .from(products)
-          .where(eq(products.id, input.featuredProductId))
+          .where(inArray(products.id, productIds))
+          .for("key share")
+      : [];
+    const ifExists = (id: string | null) => (existing.some((row) => row.id === id) ? id : null);
+    const [bannerCategory] = input.bannerCategoryId
+      ? await tx
+          .select({ id: categories.id })
+          .from(categories)
+          .where(eq(categories.id, input.bannerCategoryId))
           .for("key share")
       : [];
     await tx.insert(storeSettings).values({ id: 1 }).onConflictDoNothing();
@@ -81,11 +109,14 @@ export async function updateStoreSettings(input: SettingsInput, logo?: ImageChan
       .update(storeSettings)
       .set({
         ...input,
-        featuredProductId: featured?.id ?? null,
+        featuredProductId: ifExists(input.featuredProductId),
+        bannerProductId: ifExists(input.bannerProductId),
+        bannerCategoryId: bannerCategory?.id ?? null,
         logoImageId: logo ? await addImage(tx, logo) : logo, // Drizzle skips undefined.
+        bannerImageId: bannerImage ? await addImage(tx, bannerImage) : bannerImage,
       })
       .where(eq(storeSettings.id, 1));
-    await deleteUnusedImages(tx, [previous!.logoImageId]);
+    await deleteUnusedImages(tx, [previous!.logoImageId, previous!.bannerImageId]);
   });
 }
 

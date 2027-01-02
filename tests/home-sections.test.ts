@@ -16,8 +16,8 @@ const text = (change = {}) => ({
   ...change,
 });
 const order = (sections: HomeSection[]) => sections.map(sectionId).join(" ");
-const parse = (sections: unknown, theme: "quiet" | "catalog" = "quiet") =>
-  parseHomeSections(JSON.stringify(sections), theme);
+const parse = (sections: unknown, theme: "quiet" | "catalog" = "quiet", hasBanner = false) =>
+  parseHomeSections(JSON.stringify(sections), { theme, hasBanner });
 
 describe("homeSections", () => {
   it("follows the Theme until the Merchant saves an order", () => {
@@ -50,7 +50,7 @@ describe("moveSection", () => {
   it("changes nothing at either end", () => {
     expect(moveSection(sections, "hero", -1, "quiet")).toBe(sections);
     expect(moveSection(sections, "categories", 1, "quiet")).toBe(sections);
-    expect(moveSection(sections, "deals", -1, "catalog")).toBe(sections);
+    expect(moveSection(sections, "products", 1, "catalog")).toBe(sections);
   });
 });
 
@@ -72,6 +72,7 @@ describe("parseHomeSections", () => {
     ];
     expect(parse(onlyHero).errors).toBeUndefined();
     expect(parse(onlyHero, "catalog").errors).toHaveProperty("general");
+    expect(parse(onlyHero, "catalog", true).errors).toBeUndefined();
     expect(parse([text({ visible: false })]).errors).toHaveProperty("general");
   });
 
@@ -79,9 +80,17 @@ describe("parseHomeSections", () => {
     const texts = Array.from({ length: 21 }, (_, i) => text({ id: `t${i}` }));
     expect(parse(texts.slice(1)).errors).toBeUndefined();
     expect(parse(texts).errors?.general).toContain("20");
-    for (const wrong of [null, {}, [null], [text(), text()], [{ kind: "video", visible: true }], [text({ id: "<b>" })], [{ kind: "hero" }]]) {
+    for (const wrong of [
+      null,
+      {},
+      [null],
+      [text(), text()],
+      [{ kind: "video", visible: true }],
+      [text({ id: "<b>" })],
+      [{ kind: "hero" }],
+    ]) {
       expect(parse(wrong).errors).toHaveProperty("general");
     }
-    expect(parseHomeSections("[", "quiet").errors).toHaveProperty("general");
+    expect(parseHomeSections("[", { theme: "quiet", hasBanner: false }).errors).toHaveProperty("general");
   });
 });

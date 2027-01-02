@@ -13,8 +13,11 @@ export async function saveHome(
   formData: FormData,
 ): Promise<HomeFormState> {
   await requireMerchant();
-  const { theme } = await findStoreSettings();
-  const { sections, errors } = parseHomeSections(formData.get("sections"), theme);
+  const { theme, bannerEnabled, bannerImageId } = await findStoreSettings();
+  const { sections, errors } = parseHomeSections(formData.get("sections"), {
+    theme,
+    hasBanner: bannerEnabled && bannerImageId !== null,
+  });
   if (errors) return { errors };
   await updateHomeSections(sections);
   revalidatePath("/");

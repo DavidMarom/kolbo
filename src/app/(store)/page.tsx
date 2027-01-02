@@ -24,15 +24,16 @@ const DEALS_SHOWN = 2;
 /** The Sections of the homepage, in the Merchant's order. */
 export default async function HomePage() {
   await connection();
-  const [products, { name, theme, featuredProductId, homeSections: saved }] = await Promise.all([
-    listProducts(),
-    getStore(),
-  ]);
-  const sections = homeSections(saved, theme).filter(
+  const [products, settings] = await Promise.all([listProducts(), getStore()]);
+  const { name, theme, featuredProductId } = settings;
+  const sections = homeSections(settings.homeSections, theme).filter(
     (section) => section.visible && isInTheme(section, theme),
   );
   const shows = (kind: HomeSection["kind"]) => sections.some((section) => section.kind === kind);
   const title = <h1 className={store.visuallyHidden}>{name}</h1>;
+  const banner = settings.bannerEnabled && settings.bannerImageId && (
+    <Banner key="hero" settings={settings} products={products} />
+  );
   const empty = products.length === 0 && shows("products") && (
     <p className={styles.empty}>עדיין אין מוצרים בחנות.</p>
   );
@@ -46,6 +47,8 @@ export default async function HomePage() {
         <div className={styles.catalog}>
           {sections.map((section) => {
             switch (section.kind) {
+              case "hero":
+                return banner;
               case "deals":
                 return <Deals key="deals" products={products} />;
               case "products":
@@ -73,7 +76,7 @@ export default async function HomePage() {
     ({ imageId, variant }) => imageId && variant && !variant.outOfStock,
   );
   const chosen = candidates.find(({ id }) => id === featuredProductId);
-  const featured = shows("hero") ? (chosen ?? candidates[0]) : undefined;
+  const featured = shows("hero") && !banner ? (chosen ?? candidates[0]) : undefined;
   const others = products.filter(({ id }) => id !== featured?.id).slice(0, PRODUCTS_SHOWN);
   const heroFirst = sections[0]?.kind === "hero";
   // On a phone these are the way to the Categories, so they stay near the top in any order.
@@ -91,6 +94,7 @@ export default async function HomePage() {
           case "hero":
             return (
               <Fragment key="hero">
+                {banner}
                 {featured && (
                   <Hero product={featured} label={chosen ? "מומלץ בחנות" : "חדש בחנות"} />
                 )}
@@ -166,6 +170,39 @@ function Hero({ product, label }: HeroProps) {
         >
           לפרטים
         </Link>
+      </div>
+    </section>
+  );
+}
+
+type BannerProps = { settings: Awaited<ReturnType<typeof getStore>>; products: Products };
+
+/** The Homepage Banner, in place of the Featured Product. */
+async function Banner({ settings, products }: BannerProps) {
+  const { bannerImageId, bannerTitle, bannerText, bannerButton } = settings;
+  const { bannerProductId, bannerCategoryId } = settings;
+  const categories = await getCategories();
+  const product = products.find(({ id }) => id === bannerProductId);
+  const category = categories.find(({ id }) => id === bannerCategoryId);
+  const href = product
+    ? `/products/${product.slug}`
+    : category
+      ? `/categories/${category.slug}`
+      : "/products";
+  return (
+    <section className={styles.banner} aria-labelledby="banner">
+      <div className={styles.bannerImage}>
+        {/* No alt text, because the title next to it says what the banner is about. */}
+        <Image src={imageUrl(bannerImageId!)} alt="" fill unoptimized loading="eager" />
+      </div>
+      <div className={styles.bannerText}>
+        <h2 id="banner">{bannerTitle}</h2>
+        {bannerText && <p>{bannerText}</p>}
+        {bannerButton && (
+          <Link href={href} className={styles.bannerLink}>
+            {bannerButton}
+          </Link>
+        )}
       </div>
     </section>
   );

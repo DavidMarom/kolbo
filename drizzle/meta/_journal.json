@@ -152,8 +152,15 @@
     {
       "idx": 21,
       "version": "7",
-      "when": 1798908378123,
-      "tag": "0021_home_sections",
+      "when": 1798908280396,
+      "tag": "0021_home_banner",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798908541475,
+      "tag": "0022_home_sections",
       "breakpoints": true
     }
   ]

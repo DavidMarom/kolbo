@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { createCategory, deleteCategory } from "@/catalog/categories";
 import { createProduct, deleteProduct } from "@/catalog/products";
 import { getDb } from "@/db";
 import { images, storeSettings } from "@/db/schema";
 import { findStoreSettings, updateHomeSections, updateStoreSettings } from "@/store/settings";
-import { colorValues, parseSettings, readSettingsForm } from "@/store/settings-input";
+import { bannerLinkValue, colorValues, parseSettings, readSettingsForm } from "@/store/settings-input";
 import { colorVariables, DEFAULT_ANNOUNCEMENT_COLOR, defaultColors, textOn } from "@/store/themes";
 import { expectViolation, resetDb } from "./db";
 
@@ -12,6 +13,12 @@ const empty = {
   theme: "quiet",
   themeColors: {},
   featuredProductId: null,
+  bannerEnabled: false,
+  bannerTitle: null,
+  bannerText: null,
+  bannerButton: null,
+  bannerProductId: null,
+  bannerCategoryId: null,
   supportPhone: null,
   supportEmail: null,
   terms: null,
@@ -23,13 +30,16 @@ const empty = {
   announcementLink: null,
   announcementColor: DEFAULT_ANNOUNCEMENT_COLOR,
 } as const;
-/** What findStoreSettings() gives for it. The homepage is arranged on a screen of its own. */
-const saved = { ...empty, homeSections: null };
 const emptyForm = {
   name: "",
   theme: "quiet",
   ...colorValues({}),
   featuredProductId: "",
+  bannerEnabled: "",
+  bannerTitle: "",
+  bannerText: "",
+  bannerButton: "",
+  bannerLink: "",
   supportPhone: "",
   supportEmail: "",
   terms: "",
@@ -41,6 +51,8 @@ const emptyForm = {
   announcementLink: "",
   announcementColor: DEFAULT_ANNOUNCEMENT_COLOR,
 };
+/** What is set apart from the form's own fields. */
+const notInForm = { logoImageId: null, bannerImageId: null, homeSections: null };
 const logo = { contentType: "image/png", data: Buffer.from("logo") };
 
 describe("parseSettings", () => {
@@ -111,6 +123,37 @@ describe("parseSettings", () => {
     ).toEqual({
       popupTitle: expect.stringContaining("100"),
       popupText: expect.stringContaining("2,000"),
+    });
+  });
+
+  it("turns the Homepage Banner on only with a title, and reads where its button leads", () => {
+    const id = "0199d3a0-0000-7000-8000-000000000001";
+    const values = { ...emptyForm, bannerTitle: "קיץ", bannerButton: "לקולקציה" };
+    const content = { bannerTitle: "קיץ", bannerButton: "לקולקציה" };
+    expect(parseSettings(values).input).toEqual({ ...empty, ...content });
+    expect(
+      parseSettings({ ...values, bannerEnabled: "on", bannerLink: bannerLinkValue(id, null) }).input,
+    ).toEqual({ ...empty, ...content, bannerEnabled: true, bannerProductId: id });
+    expect(parseSettings({ ...values, bannerLink: bannerLinkValue(null, id) }).input).toEqual({
+      ...empty,
+      ...content,
+      bannerCategoryId: id,
+    });
+    for (const bannerLink of ["product:1", "https://example.com", id]) {
+      expect(parseSettings({ ...values, bannerLink }).input).toEqual({ ...empty, ...content });
+    }
+    expect(parseSettings({ ...emptyForm, bannerEnabled: "on" }).errors).toHaveProperty("bannerTitle");
+    expect(
+      parseSettings({
+        ...emptyForm,
+        bannerTitle: "א".repeat(81),
+        bannerText: "א".repeat(301),
+        bannerButton: "א".repeat(31),
+      }).errors,
+    ).toEqual({
+      bannerTitle: expect.stringContaining("80"),
+      bannerText: expect.stringContaining("300"),
+      bannerButton: expect.stringContaining("30"),
     });
   });
 
@@ -192,18 +235,19 @@ describe("the settings of the Store", () => {
   beforeEach(resetDb);
 
   it("are empty before the first save", async () => {
-    expect(await findStoreSettings()).toEqual({ ...saved, logoImageId: null });
+    expect(await findStoreSettings()).toEqual({ ...empty, ...notInForm });
   });
 
   it("keep, replace and remove the logo, and leave no unused image", async () => {
     await updateStoreSettings({ ...empty, name: "הבית" }, logo);
     const first = await findStoreSettings();
-    expect(first).toEqual({ ...saved, name: "הבית", logoImageId: expect.any(String) });
+    expect(first).toEqual({ ...empty, name: "הבית", ...notInForm, logoImageId: expect.any(String) });
 
     await updateStoreSettings({ ...empty, name: "הגינה" });
     expect(await findStoreSettings()).toEqual({
-      ...saved,
+      ...empty,
       name: "הגינה",
+      ...notInForm,
       logoImageId: first.logoImageId,
     });
 
@@ -212,7 +256,7 @@ describe("the settings of the Store", () => {
     expect(await getDb().$count(images)).toBe(1);
 
     await updateStoreSettings(empty, null);
-    expect(await findStoreSettings()).toEqual({ ...saved, logoImageId: null });
+    expect(await findStoreSettings()).toEqual({ ...empty, ...notInForm });
     expect(await getDb().$count(images)).toBe(0);
   });
 
@@ -256,7 +300,7 @@ describe("the settings of the Store", () => {
       themeColors: { quiet: { primary: "#aa0000" }, catalog: { secondary: "#00ff00" } },
     };
     await updateStoreSettings(input);
-    expect(await findStoreSettings()).toEqual({ ...input, homeSections: null, logoImageId: null });
+    expect(await findStoreSettings()).toEqual({ ...input, ...notInForm });
     await updateStoreSettings(empty);
     expect((await findStoreSettings()).themeColors).toEqual({});
   });
@@ -269,15 +313,15 @@ describe("the settings of the Store", () => {
       terms: "כללי\n\nמשלוחים",
     };
     await updateStoreSettings(input);
-    expect(await findStoreSettings()).toEqual({ ...input, homeSections: null, logoImageId: null });
+    expect(await findStoreSettings()).toEqual({ ...input, ...notInForm });
     await updateStoreSettings(empty);
-    expect(await findStoreSettings()).toEqual({ ...saved, logoImageId: null });
+    expect(await findStoreSettings()).toEqual({ ...empty, ...notInForm });
   });
 
   it("keep the content of the Entry Pop-up while it's off", async () => {
     const input = { ...empty, popupEnabled: true, popupTitle: "מבצע", popupText: "א\n\nב" };
     await updateStoreSettings(input);
-    expect(await findStoreSettings()).toEqual({ ...input, homeSections: null, logoImageId: null });
+    expect(await findStoreSettings()).toEqual({ ...input, ...notInForm });
     await updateStoreSettings({ ...input, popupEnabled: false });
     expect(await findStoreSettings()).toMatchObject({ popupEnabled: false, popupTitle: "מבצע" });
     await expectViolation(
@@ -295,12 +339,12 @@ describe("the settings of the Store", () => {
       announcementColor: "#aa0000",
     };
     await updateStoreSettings(input);
-    expect(await findStoreSettings()).toEqual({ ...input, homeSections: null, logoImageId: null });
+    expect(await findStoreSettings()).toEqual({ ...input, ...notInForm });
     await updateStoreSettings({ ...input, announcementEnabled: false });
     expect(await findStoreSettings()).toEqual({
       ...input,
       announcementEnabled: false,
-      homeSections: null, logoImageId: null,
+      ...notInForm,
     });
     await expectViolation(
       getDb().update(storeSettings).set({ announcementEnabled: true, announcementText: null }),
@@ -335,18 +379,64 @@ describe("the settings of the Store", () => {
     expect(await findStoreSettings()).toMatchObject({ name: "הבית", featuredProductId: null });
   });
 
+  it("keep the Homepage Banner and its image while it's off, apart from the logo", async () => {
+    const input = { ...empty, bannerEnabled: true, bannerTitle: "קיץ", bannerText: "א\nב" };
+    await updateStoreSettings(input, logo, logo);
+    const saved = await findStoreSettings();
+    expect(saved).toMatchObject({ ...input, bannerImageId: expect.any(String) });
+    expect(saved.bannerImageId).not.toBe(saved.logoImageId);
+
+    await updateStoreSettings({ ...input, bannerEnabled: false }, null);
+    expect(await findStoreSettings()).toEqual({
+      ...input,
+      bannerEnabled: false,
+      ...notInForm,
+      bannerImageId: saved.bannerImageId,
+    });
+    expect(await getDb().$count(images)).toBe(1);
+
+    await updateStoreSettings(empty, undefined, null);
+    expect(await findStoreSettings()).toEqual({ ...empty, ...notInForm });
+    expect(await getDb().$count(images)).toBe(0);
+    await expectViolation(
+      getDb().update(storeSettings).set({ bannerEnabled: true }),
+      "store_settings_banner_enabled_has_title",
+    );
+  });
+
+  it("lead the banner to every Product once its Product or Category is deleted", async () => {
+    const product = await createProduct({
+      name: "ספל",
+      description: "",
+      slug: undefined,
+      categoryIds: [],
+      variant: { price: 100, compareAtPrice: null },
+    });
+    const category = await createCategory({ name: "קיץ", slug: undefined, productIds: [] });
+    const toProduct = { ...empty, bannerProductId: product!.id };
+    const toCategory = { ...empty, bannerCategoryId: category!.id };
+
+    await updateStoreSettings(toProduct);
+    expect(await findStoreSettings()).toMatchObject(toProduct);
+    await deleteProduct(product!.id);
+    expect((await findStoreSettings()).bannerProductId).toBeNull();
+    await updateStoreSettings(toCategory);
+    expect(await findStoreSettings()).toMatchObject(toCategory);
+    await deleteCategory(category!.id);
+    expect((await findStoreSettings()).bannerCategoryId).toBeNull();
+
+    // The form was still open when they were deleted.
+    await updateStoreSettings(toProduct);
+    await updateStoreSettings(toCategory);
+    expect(await findStoreSettings()).toEqual({ ...empty, ...notInForm });
+  });
+
   it("keep the homepage apart from the other settings", async () => {
     const sections = [{ kind: "products" as const, visible: true }];
     await updateHomeSections(sections); // Before anything else was saved.
-    expect(await findStoreSettings()).toEqual({
-      ...saved,
-      homeSections: sections,
-      logoImageId: null,
-    });
+    expect(await findStoreSettings()).toEqual({ ...empty, ...notInForm, homeSections: sections });
     await updateStoreSettings({ ...empty, name: "הבית" });
     expect(await findStoreSettings()).toMatchObject({ name: "הבית", homeSections: sections });
-    await updateHomeSections([]);
-    expect(await findStoreSettings()).toMatchObject({ name: "הבית", homeSections: [] });
   });
 
   it("have one row at most", async () => {

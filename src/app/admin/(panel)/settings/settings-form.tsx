@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { SettingsFormValues } from "@/store/settings-input";
+import { bannerLinkValue, type SettingsFormValues } from "@/store/settings-input";
 import styles from "../../admin.module.css";
 import { Field } from "../field";
 import { FormSection, SaveBar } from "../long-form";
@@ -14,26 +14,34 @@ type Props = {
   action: (previous: SettingsFormState | null, formData: FormData) => Promise<SettingsFormState>;
   initialValues: SettingsFormValues;
   savedLogoUrl: string | undefined;
+  savedBannerUrl: string | undefined;
   /** The name that the storefront shows when the field is empty. */
   defaultName: string;
-  /** What can be the Featured Product. Newest first. */
-  products: { id: string; label: string }[];
+  /** Newest first. The label also says why a Product can't be the Featured Product. */
+  products: { id: string; name: string; label: string }[];
+  categories: { id: string; name: string }[];
 };
 
 export function SettingsForm({
   action,
   initialValues,
   savedLogoUrl,
+  savedBannerUrl,
   defaultName,
   products,
+  categories,
 }: Props) {
   // Kept outside the form's own fields, which React clears after each attempt to save.
   const [logo, setLogo] = useState<PickedImage>();
   const [logoBusy, setLogoBusy] = useState(false);
+  const [banner, setBanner] = useState<PickedImage>();
+  const [bannerBusy, setBannerBusy] = useState(false);
   const { state, submit, save } = useSave(
     (previous: SettingsFormState | null, formData: FormData) => {
       if (logo) formData.set("image", logo);
       else if (logo === null) formData.set("removeImage", "on");
+      if (banner) formData.set("bannerImage", banner);
+      else if (banner === null) formData.set("removeBannerImage", "on");
       return action(previous, formData);
     },
   );
@@ -72,7 +80,7 @@ export function SettingsForm({
         <ThemeField key={values.theme} values={values} error={errors?.theme ?? errors?.colors} />
         <Field
           label="המוצר בתמונה הגדולה בעמוד הבית"
-          hint="אם למוצר שנבחר אין תמונה או שהוא אזל מהמלאי, יופיע במקומו המוצר האחרון שעלה ואפשר לקנות. בערכת העיצוב ״קטלוג״ אין תמונה גדולה."
+          hint="אם למוצר שנבחר אין תמונה או שהוא אזל מהמלאי, יופיע במקומו המוצר האחרון שעלה ואפשר לקנות. כשמוצג באנר משלכם, הוא מופיע במקום המוצר. בערכת העיצוב ״קטלוג״ אין תמונה גדולה של מוצר."
           error={errors?.featuredProductId}
         >
           {(props) => (
@@ -92,6 +100,94 @@ export function SettingsForm({
             </select>
           )}
         </Field>
+      </FormSection>
+      <FormSection title="באנר בראש עמוד הבית">
+        <fieldset aria-label="באנר בראש עמוד הבית" className={styles.choices}>
+          <label className={styles.checkbox}>
+            <input
+              type="checkbox"
+              name="bannerEnabled"
+              // Applies the choice again after React clears the form.
+              key={values.bannerEnabled}
+              defaultChecked={!!values.bannerEnabled}
+              aria-describedby="banner-hint"
+            />
+            להציג באנר משלי בראש עמוד הבית
+          </label>
+          <p id="banner-hint" className={styles.hint}>
+            הבאנר מופיע במקום המוצר הגדול, ובערכת העיצוב ״קטלוג״ מעל המבצעים. כשהתיבה לא מסומנת הבאנר
+            לא מופיע, והתוכן נשמר כאן לפעם הבאה.
+          </p>
+          <ImageField
+            texts={{
+              label: "תמונת הבאנר",
+              title: "תמונת הבאנר",
+              add: "הוספת תמונה לבאנר",
+              edit: "עריכת תמונת הבאנר",
+              hint: "כדאי תמונה לרוחב, ברוחב 1600 פיקסלים לפחות, בלי כיתוב ועם העיקר במרכז. הקצוות נחתכים לפי גודל המסך.",
+            }}
+            savedUrl={savedBannerUrl}
+            picked={banner}
+            onPick={setBanner}
+            busy={bannerBusy}
+            onBusy={setBannerBusy}
+            error={errors?.bannerImage}
+          />
+          <Field label="כותרת הבאנר" error={errors?.bannerTitle}>
+            {(props) => <input {...props} name="bannerTitle" defaultValue={values.bannerTitle} />}
+          </Field>
+          <Field
+            label="טקסט הבאנר (לא חובה)"
+            hint="משפט או שניים. ירידות שורה נשמרות."
+            error={errors?.bannerText}
+          >
+            {(props) => (
+              <textarea {...props} name="bannerText" rows={3} defaultValue={values.bannerText} />
+            )}
+          </Field>
+          <Field
+            label="הכיתוב על הכפתור (לא חובה)"
+            hint="למשל ״לקולקציה החדשה״. אם השדה ריק, אין כפתור."
+            error={errors?.bannerButton}
+          >
+            {(props) => <input {...props} name="bannerButton" defaultValue={values.bannerButton} />}
+          </Field>
+          <Field
+            label="לאן הכפתור מוביל"
+            hint="אם המוצר או הקטגוריה יימחקו, הכפתור יוביל לכל המוצרים."
+            error={errors?.bannerLink}
+          >
+            {(props) => (
+              <select
+                {...props}
+                // Applies the choice again after React clears the form.
+                key={values.bannerLink}
+                name="bannerLink"
+                defaultValue={values.bannerLink}
+              >
+                <option value="">כל המוצרים</option>
+                {categories.length > 0 && (
+                  <optgroup label="קטגוריות">
+                    {categories.map(({ id, name }) => (
+                      <option key={id} value={bannerLinkValue(null, id)}>
+                        {name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {products.length > 0 && (
+                  <optgroup label="מוצרים">
+                    {products.map(({ id, name }) => (
+                      <option key={id} value={bannerLinkValue(id, null)}>
+                        {name}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+            )}
+          </Field>
+        </fieldset>
       </FormSection>
       <FormSection title="פס הודעה בראש החנות">
         <fieldset aria-label="פס הודעה בראש החנות" className={styles.choices}>
@@ -217,7 +313,11 @@ export function SettingsForm({
         </Field>
       </FormSection>
       <SaveBar errors={errors} message="ההגדרות לא נשמרו. יש לתקן את השדות המסומנים.">
-        <SaveButton save={save} extra={describeImage(logo, savedLogoUrl)} busy={logoBusy}>
+        <SaveButton
+          save={save}
+          extra={[describeImage(logo, savedLogoUrl), describeImage(banner, savedBannerUrl)]}
+          busy={logoBusy || bannerBusy}
+        >
           שמירת ההגדרות
         </SaveButton>
       </SaveBar>
