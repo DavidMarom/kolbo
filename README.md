@@ -86,6 +86,19 @@ To move to another server:
 
 On Vercel, a download or an import that takes more than 5 minutes is cut off. A cut-off import changes nothing. For a Store that large, or for scheduled backups, use `pg_dump` or your database host's own backups.
 
+## Update a Store
+
+In the Admin Panel, עדכון גרסה shows which version is installed and what is new in later ones. [CHANGELOG.md](CHANGELOG.md) has the same notes. [Download a Backup](#back-up-and-move-a-store) first.
+
+**On Vercel, from a repository of your own:** the Merchant updates from that screen. The first time, it asks for a GitHub token and explains how to make one: a [fine-grained token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) for the Store's repository alone, with write access to Contents. After that an update is one click. Kolbo commits the files that the new version changed, and Vercel builds it, migrates the database and puts it live. If that fails, the previous version stays up.
+
+- Files that you changed and the new version didn't stay as you have them. If both changed the same file, nothing is updated and the screen lists those files. Merge the new version with git instead.
+- `.github/workflows` is left as it is, because GitHub wants another permission for it.
+- The token can change the Store's code, so whoever has it can run code in the Store. It's in the database as it is, not encrypted, and isn't in a Backup. It's valid for a year, and deleting it on GitHub ends it at once.
+- A Store from before version 0.2.0 doesn't have this screen, so update it once with git.
+
+**With Docker:** a container can't replace itself, so the screen only says that there is a new version. On the server, run `git pull` and then `docker compose up --build --detach`.
+
 ## Configuration
 
 Only the database connection has to be in the environment, and `APP_URL` for a Store behind HTTPS outside Vercel. The sign-in and Tranzila's details are entered in the Admin Panel and kept in the database, and their variables are optional. [.env.example](.env.example) says what each one is for and where to get it.
@@ -134,10 +147,20 @@ The browser test uses its own database, `kolbo_e2e_test`. Before the first run, 
 2. Run `npm run db:generate`, and read the SQL it writes.
 3. Commit the schema and the migration together. CI fails if they don't match.
 
+### Release a version
+
+Every merge to `main` is a Release, and the Stores that are installed then offer it.
+
+1. Raise the version in `package.json` (`npm version minor --no-git-tag-version`). CI refuses a pull request to `main` with a version that is already out.
+2. Add it to [CHANGELOG.md](CHANGELOG.md), in Hebrew and for Merchants. They read it in the Admin Panel.
+
+After the merge, a workflow makes the tag and the GitHub Release. Don't delete or move a tag: an update compares the Store's files with the tag of the version it has.
+
 ## Project documents
 
 - [GLOSSARY.md](GLOSSARY.md): the terms used in code and UI
 - [docs/v1-scope.md](docs/v1-scope.md): what v1 includes
+- [CHANGELOG.md](CHANGELOG.md): what is new in each version, in Hebrew
 - [docs/adr/](docs/adr/): architecture decisions
 
 ## License

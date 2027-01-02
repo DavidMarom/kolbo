@@ -108,6 +108,9 @@ export async function restoreBackup(restoreId: string) {
       await tx.execute(
         sql`insert into public.tranzila_settings select * from ${ASIDE}.tranzila_settings`,
       );
+      await tx.execute(
+        sql`insert into public.github_connection select * from ${ASIDE}.github_connection`,
+      );
       await tx.execute(sql`drop schema ${ASIDE} cascade`);
     });
   } finally {

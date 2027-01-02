@@ -9,6 +9,21 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    # Each merge to main is a Release, so it needs a version of its own (release.yml).
+    if: github.repository == 'DavidMarom/kolbo' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the version in package.json isn't out yet
+        run: |
+          tag="v$(node --print 'require("./package.json").version')"
+          if git ls-remote --exit-code --tags origin "$tag"; then
+            echo "::error::$tag is already out. Raise the version in package.json and add it to CHANGELOG.md."
+            exit 1
+          fi
+
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15

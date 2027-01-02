@@ -134,6 +134,13 @@
       "when": 1798893690909,
       "tag": "0018_merchant_passwords_in_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798900986581,
+      "tag": "0019_github_connection",
+      "breakpoints": true
     }
   ]
 }

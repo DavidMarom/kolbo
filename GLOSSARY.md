@@ -46,6 +46,10 @@ _Avoid_: dump, snapshot, export (that's the action)
 Filling a new Store with everything in a Backup (ייבוא). A Store that already has Products, Categories, Shipping Methods, Coupons or Orders refuses it.
 _Avoid_: import (in code), sync, merge
 
+**Release**:
+A version of Kolbo that Stores can update to, such as 0.2.0, with its notes in Hebrew (גרסה). Every merge to `main` makes one.
+_Avoid_: update (that is what a Store does), build, upgrade
+
 ## Catalog & content
 
 **Product**:

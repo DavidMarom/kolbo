@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { requireMerchant } from "@/auth/session";
 import { listLowStock } from "@/catalog/low-stock";
 import { formatPrice } from "@/catalog/price";
 import { getSales, listOrdersToFulfill } from "@/orders/sales";
 import styles from "../admin.module.css";
 import { formatDateTime } from "./orders/labels";
+import { UpdateNotice } from "./update/update-notice";
 
 export const metadata: Metadata = { title: "מה קורה היום" };
 
@@ -29,6 +31,9 @@ export default async function TodayPage() {
           הוספת מוצר
         </Link>
       </div>
+      <Suspense>
+        <UpdateNotice />
+      </Suspense>
 
       <section aria-labelledby="sales">
         <h2 id="sales">מכירות</h2>
