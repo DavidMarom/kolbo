@@ -1,4 +1,5 @@
 import { isUuid } from "@/db/uuid";
+import { parseProductDisplay, type ProductDisplay } from "./product-display";
 import {
   colorRoles,
   defaultColors,
@@ -21,6 +22,9 @@ const fields = [
   "name",
   "theme",
   ...themes.flatMap((theme) => colorRoles.map((role) => colorField(theme, role))),
+  "productColumns",
+  "productImageShape",
+  "productCorners",
   "featuredProductId",
   "supportPhone",
   "supportEmail",
@@ -56,7 +60,7 @@ export type SettingsInput = {
   announcementText: string | null;
   announcementLink: string | null;
   announcementColor: string;
-};
+} & ProductDisplay;
 
 const MAX_TERMS_LENGTH = 50_000;
 const MAX_POPUP_TITLE_LENGTH = 100;
@@ -155,6 +159,8 @@ export function parseSettings(
       "צריך להדביק כתובת מלאה שמתחילה ב-https://, או כתובת בתוך החנות כמו /products, או להשאיר ריק.";
   }
   if (!isColor(announcementColor)) errors.announcementColor = "יש לבחור צבע לפס.";
+  const productDisplay = parseProductDisplay(values);
+  for (const field of productDisplay.invalid) errors[field] = "יש לבחור אחת מהאפשרויות.";
   const themeColors = parseColors(values);
   if (!themeColors) errors.colors = "יש לבחור צבע ראשי וצבע משני לכל ערכת עיצוב.";
   if (!isTheme(theme)) return { errors: { ...errors, theme: "יש לבחור ערכת עיצוב." } };
@@ -164,6 +170,7 @@ export function parseSettings(
       name: name || null,
       theme,
       themeColors,
+      ...productDisplay.input,
       featuredProductId: isUuid(featuredProductId) ? featuredProductId : null,
       supportPhone: supportPhone || null,
       supportEmail: supportEmail || null,
