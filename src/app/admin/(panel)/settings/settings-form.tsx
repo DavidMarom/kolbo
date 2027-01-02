@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import type { SettingsFormValues } from "@/store/settings-input";
 import styles from "../../admin.module.css";
 import { Field } from "../field";
+import { FormSection, SaveBar } from "../long-form";
 import { ImageField, type PickedImage } from "../products/image-field";
 import type { SettingsFormState } from "./actions";
 import { ThemeField } from "./theme-field";
@@ -35,124 +36,128 @@ export function SettingsForm({ action, initialValues, savedLogoUrl, defaultName,
 
   // noValidate: the server's messages are in Hebrew, and the browser's might not be.
   return (
-    <form action={submit} noValidate className={`${styles.form} ${styles.spacious}`}>
-      {errors && (
-        <p role="alert" className={styles.error}>
-          ההגדרות לא נשמרו. יש לתקן את השדות המסומנים.
-        </p>
-      )}
-      <Field
-        label="שם החנות"
-        hint={`יופיע בראש החנות, בתחתית שלה ובלשונית הדפדפן. אם השדה ריק, יופיע "${defaultName}".`}
-        error={errors?.name}
-      >
-        {(props) => <input {...props} name="name" defaultValue={values.name} />}
-      </Field>
-      <ImageField
-        texts={{
-          label: "לוגו (לא חובה)",
-          title: "הלוגו של החנות",
-          add: "הוספת לוגו",
-          edit: "עריכת הלוגו",
-          hint: "יופיע בראש החנות במקום השם. כדאי להעלות לוגו בלי שוליים, על רקע לבן או שקוף.",
-        }}
-        savedUrl={savedLogoUrl}
-        picked={logo}
-        onPick={setLogo}
-        busy={logoBusy}
-        onBusy={setLogoBusy}
-        error={errors?.logo}
-      />
-      {/* The key applies the choice again after React clears the form. */}
-      <ThemeField key={values.theme} values={values} error={errors?.theme ?? errors?.colors} />
-      <Field
-        label="המוצר בתמונה הגדולה בעמוד הבית"
-        hint="אם למוצר שנבחר אין תמונה או שהוא אזל מהמלאי, יופיע במקומו המוצר האחרון שעלה ואפשר לקנות. בערכת העיצוב ״קטלוג״ אין תמונה גדולה."
-        error={errors?.featuredProductId}
-      >
-        {(props) => (
-          <select
-            {...props}
-            // Applies the choice again after React clears the form.
-            key={values.featuredProductId}
-            name="featuredProductId"
-            defaultValue={values.featuredProductId}
-          >
-            <option value="">המוצר האחרון שעלה</option>
-            {products.map(({ id, label }) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        )}
-      </Field>
-      <fieldset className={styles.choices}>
-        <legend>פופ-אפ בכניסה לחנות</legend>
-        <label className={styles.checkbox}>
-          <input
-            type="checkbox"
-            name="popupEnabled"
-            // Applies the choice again after React clears the form.
-            key={values.popupEnabled}
-            defaultChecked={!!values.popupEnabled}
-            aria-describedby="popup-hint"
-          />
-          להציג את הפופ-אפ בחנות
-        </label>
-        <p id="popup-hint" className={styles.hint}>
-          כל מבקר יראה אותו פעם אחת בכל ביקור, ושוב אם התוכן משתנה. כשהתיבה לא מסומנת הפופ-אפ לא
-          מופיע, והתוכן נשמר כאן לפעם הבאה.
-        </p>
-        <Field label="כותרת" error={errors?.popupTitle}>
-          {(props) => <input {...props} name="popupTitle" defaultValue={values.popupTitle} />}
+    <form action={submit} noValidate className={`${styles.form} ${styles.longForm}`}>
+      <FormSection title="שם ולוגו">
+        <Field
+          label="שם החנות"
+          hint={`יופיע בראש החנות, בתחתית שלה ובלשונית הדפדפן. אם השדה ריק, יופיע "${defaultName}".`}
+          error={errors?.name}
+        >
+          {(props) => <input {...props} name="name" defaultValue={values.name} />}
         </Field>
-        <Field label="טקסט" hint="ירידות שורה נשמרות." error={errors?.popupText}>
+        <ImageField
+          texts={{
+            label: "לוגו (לא חובה)",
+            title: "הלוגו של החנות",
+            add: "הוספת לוגו",
+            edit: "עריכת הלוגו",
+            hint: "יופיע בראש החנות במקום השם. כדאי להעלות לוגו בלי שוליים, על רקע לבן או שקוף.",
+          }}
+          savedUrl={savedLogoUrl}
+          picked={logo}
+          onPick={setLogo}
+          busy={logoBusy}
+          onBusy={setLogoBusy}
+          error={errors?.logo}
+        />
+      </FormSection>
+      <FormSection title="עיצוב">
+        {/* The key applies the choice again after React clears the form. */}
+        <ThemeField key={values.theme} values={values} error={errors?.theme ?? errors?.colors} />
+        <Field
+          label="המוצר בתמונה הגדולה בעמוד הבית"
+          hint="אם למוצר שנבחר אין תמונה או שהוא אזל מהמלאי, יופיע במקומו המוצר האחרון שעלה ואפשר לקנות. בערכת העיצוב ״קטלוג״ אין תמונה גדולה."
+          error={errors?.featuredProductId}
+        >
           {(props) => (
-            <textarea {...props} name="popupText" rows={5} defaultValue={values.popupText} />
+            <select
+              {...props}
+              // Applies the choice again after React clears the form.
+              key={values.featuredProductId}
+              name="featuredProductId"
+              defaultValue={values.featuredProductId}
+            >
+              <option value="">המוצר האחרון שעלה</option>
+              {products.map(({ id, label }) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
           )}
         </Field>
-      </fieldset>
-      <Field
-        label="טלפון של שירות הלקוחות (לא חובה)"
-        hint="יופיע בתחתית החנות."
-        error={errors?.supportPhone}
-      >
-        {(props) => (
-          <input
-            {...props}
-            name="supportPhone"
-            type="tel"
-            dir="ltr"
-            defaultValue={values.supportPhone}
-          />
-        )}
-      </Field>
-      <Field
-        label="מייל של שירות הלקוחות (לא חובה)"
-        hint="יופיע בתחתית החנות."
-        error={errors?.supportEmail}
-      >
-        {(props) => (
-          <input
-            {...props}
-            name="supportEmail"
-            type="email"
-            dir="ltr"
-            defaultValue={values.supportEmail}
-          />
-        )}
-      </Field>
-      <Field
-        label="תנאי שימוש (לא חובה)"
-        hint="יופיעו בעמוד משלהם, עם קישור מתחתית החנות. ירידות שורה נשמרות. אם השדה ריק, אין עמוד ואין קישור."
-        error={errors?.terms}
-      >
-        {(props) => <textarea {...props} name="terms" rows={16} defaultValue={values.terms} />}
-      </Field>
-      <button className={styles.primary} disabled={pending || logoBusy}>
-        {pending ? "שומר…" : "שמירת ההגדרות"}
-      </button>
+      </FormSection>
+      <FormSection title="פופ-אפ בכניסה לחנות">
+        <fieldset aria-label="פופ-אפ בכניסה לחנות" className={styles.choices}>
+          <label className={styles.checkbox}>
+            <input
+              type="checkbox"
+              name="popupEnabled"
+              // Applies the choice again after React clears the form.
+              key={values.popupEnabled}
+              defaultChecked={!!values.popupEnabled}
+              aria-describedby="popup-hint"
+            />
+            להציג את הפופ-אפ בחנות
+          </label>
+          <p id="popup-hint" className={styles.hint}>
+            כל מבקר יראה אותו פעם אחת בכל ביקור, ושוב אם התוכן משתנה. כשהתיבה לא מסומנת הפופ-אפ לא
+            מופיע, והתוכן נשמר כאן לפעם הבאה.
+          </p>
+          <Field label="כותרת" error={errors?.popupTitle}>
+            {(props) => <input {...props} name="popupTitle" defaultValue={values.popupTitle} />}
+          </Field>
+          <Field label="טקסט" hint="ירידות שורה נשמרות." error={errors?.popupText}>
+            {(props) => (
+              <textarea {...props} name="popupText" rows={5} defaultValue={values.popupText} />
+            )}
+          </Field>
+        </fieldset>
+      </FormSection>
+      <FormSection title="שירות לקוחות ותנאי שימוש">
+        <Field
+          label="טלפון של שירות הלקוחות (לא חובה)"
+          hint="יופיע בתחתית החנות."
+          error={errors?.supportPhone}
+        >
+          {(props) => (
+            <input
+              {...props}
+              name="supportPhone"
+              type="tel"
+              dir="ltr"
+              defaultValue={values.supportPhone}
+            />
+          )}
+        </Field>
+        <Field
+          label="מייל של שירות הלקוחות (לא חובה)"
+          hint="יופיע בתחתית החנות."
+          error={errors?.supportEmail}
+        >
+          {(props) => (
+            <input
+              {...props}
+              name="supportEmail"
+              type="email"
+              dir="ltr"
+              defaultValue={values.supportEmail}
+            />
+          )}
+        </Field>
+        <Field
+          label="תנאי שימוש (לא חובה)"
+          hint="יופיעו בעמוד משלהם, עם קישור מתחתית החנות. ירידות שורה נשמרות. אם השדה ריק, אין עמוד ואין קישור."
+          error={errors?.terms}
+        >
+          {(props) => <textarea {...props} name="terms" rows={16} defaultValue={values.terms} />}
+        </Field>
+      </FormSection>
+      <SaveBar errors={errors} message="ההגדרות לא נשמרו. יש לתקן את השדות המסומנים.">
+        <button className={styles.primary} disabled={pending || logoBusy}>
+          {pending ? "שומר…" : "שמירת ההגדרות"}
+        </button>
+      </SaveBar>
     </form>
   );
 }

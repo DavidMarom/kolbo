@@ -198,9 +198,42 @@
   max-inline-size: 36rem;
 }
 
-/* For a long form whose fields are separate subjects. */
-.spacious {
-  gap: 6rem;
+/* A form of several subjects, each in its own .formSection, with the save button in .saveBar. */
+.longForm {
+  gap: 3rem;
+}
+
+/* A field that gets the focus isn't left behind the save button. */
+.longForm :is(input, select, textarea, button) {
+  scroll-margin-block: 2rem 6rem;
+}
+
+.formSection {
+  display: grid;
+  gap: 2rem;
+  min-inline-size: 0;
+}
+
+.formSection + .formSection {
+  padding-block-start: 3rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.admin .formSection h2 {
+  margin: 0;
+}
+
+.saveBar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-block: 1rem;
+  background: var(--surface);
+  border-block-start: 1px solid var(--line);
 }
 
 .field {
@@ -511,12 +544,14 @@
 }
 
 .panel > h2,
+.panel > h3,
 .panel > p,
 .panel > ul {
   margin: 0;
 }
 
-.admin .panel > h2 {
+.admin .panel > h2,
+.admin .panel > h3 {
   margin: 0;
   font-size: 1.125rem;
 }

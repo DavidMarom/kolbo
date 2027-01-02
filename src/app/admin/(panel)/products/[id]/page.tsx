@@ -35,39 +35,6 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
           מחיקת המוצר
         </Link>
       </div>
-      <section className={styles.panel} aria-labelledby="options-title">
-        <h2 id="options-title">שילובים ואפשרויות</h2>
-        {hasOptions ? (
-          <>
-            <ul>
-              {product.options.map(({ id, name, values }) => (
-                <li key={id}>
-                  {name}: {values.map(({ value }) => value).join(", ")}
-                </li>
-              ))}
-            </ul>
-            <p>
-              צבע, מידה וכמות אפשר לשנות גם כאן בטופס. מחיר ותמונה נקבעים לכל שילוב בנפרד, בעמוד
-              השילובים.
-            </p>
-            <div className={styles.actions}>
-              <Link href={`/admin/products/${product.id}/variants`} className={styles.secondary}>
-                מחירים, תמונות וכמויות ({product.variants.length} שילובים)
-              </Link>
-              <Link href={`/admin/products/${product.id}/options`} className={styles.secondary}>
-                עריכת האפשרויות
-              </Link>
-            </div>
-          </>
-        ) : (
-          <>
-            <p>צבע ומידה בוחרים בטופס שכאן. אפשר להוסיף גם אפשרות אחרת, למשל חומר או טעם.</p>
-            <Link href={`/admin/products/${product.id}/options`} className={styles.secondary}>
-              הוספת אפשרות אחרת
-            </Link>
-          </>
-        )}
-      </section>
       <ProductForm
         action={saveProduct.bind(null, product.id)}
         initialValues={{
@@ -108,7 +75,41 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
           discountPercent: String(discountPercent),
         }))}
         otherProducts={otherProducts}
-      />
+      >
+        <section className={styles.panel} aria-labelledby="options-title">
+          <h3 id="options-title">שילובים ואפשרויות</h3>
+          {hasOptions ? (
+            <>
+              <ul>
+                {product.options.map(({ id, name, values }) => (
+                  <li key={id}>
+                    {name}: {values.map(({ value }) => value).join(", ")}
+                  </li>
+                ))}
+              </ul>
+              <p>
+                צבע, מידה וכמות אפשר לשנות גם כאן בטופס. מחיר ותמונה נקבעים לכל שילוב בנפרד, בעמוד
+                השילובים.
+              </p>
+              <div className={styles.actions}>
+                <Link href={`/admin/products/${product.id}/variants`} className={styles.secondary}>
+                  מחירים, תמונות וכמויות ({product.variants.length} שילובים)
+                </Link>
+                <Link href={`/admin/products/${product.id}/options`} className={styles.secondary}>
+                  עריכת האפשרויות
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>צבע ומידה בוחרים בטופס שכאן. אפשר להוסיף גם אפשרות אחרת, למשל חומר או טעם.</p>
+              <Link href={`/admin/products/${product.id}/options`} className={styles.secondary}>
+                הוספת אפשרות אחרת
+              </Link>
+            </>
+          )}
+        </section>
+      </ProductForm>
     </>
   );
 }

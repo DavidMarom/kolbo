@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import type { AddOnRow } from "@/catalog/add-on-input";
 import type { ProductFormValues } from "@/catalog/product-input";
 import styles from "../../admin.module.css";
 import { CheckboxList } from "../checkbox-list";
 import { Field } from "../field";
+import { FormSection, SaveBar } from "../long-form";
 import type { ProductFormState } from "./actions";
 import { AddOnFields, useAddOns } from "./add-on-fields";
 import { ImageField, type PickedImage } from "./image-field";
@@ -24,6 +25,8 @@ type Props = {
   savedAddOns?: AddOnRow[];
   /** The other Products of the Store. */
   otherProducts: { id: string; name: string }[];
+  /** The way to the options and Variants of the saved Product. */
+  children?: ReactNode;
 };
 
 export function ProductForm(props: Props) {
@@ -51,98 +54,106 @@ export function ProductForm(props: Props) {
 
   // noValidate: the server's messages are in Hebrew, and the browser's might not be.
   return (
-    <form action={submit} noValidate className={styles.form}>
-      {errors && (
-        <p role="alert" className={styles.error}>
-          המוצר לא נשמר. יש לתקן את השדות המסומנים.
-        </p>
-      )}
-      <Field label="שם המוצר" error={errors?.name}>
-        {(props) => <input {...props} name="name" defaultValue={values?.name} required />}
-      </Field>
-      <Field label="תיאור" error={undefined}>
-        {(props) => (
-          <textarea {...props} name="description" rows={5} defaultValue={values?.description} />
-        )}
-      </Field>
-      <CheckboxList
-        legend="קטגוריות"
-        name="categoryIds"
-        items={categories}
-        selected={values?.categoryIds ?? []}
-        empty="עדיין אין קטגוריות. אפשר להוסיף אותן בעמוד הקטגוריות."
-      />
-      {images.length > 1 && (
-        // The key applies the choice again after React clears the form.
-        <MainImageField
-          key={values?.mainImageId}
-          images={images}
-          mainImageId={values?.mainImageId}
+    <form action={submit} noValidate className={`${styles.form} ${styles.longForm}`}>
+      <FormSection title="פרטי המוצר">
+        <Field label="שם המוצר" error={errors?.name}>
+          {(props) => <input {...props} name="name" defaultValue={values?.name} required />}
+        </Field>
+        <Field label="תיאור" error={undefined}>
+          {(props) => (
+            <textarea {...props} name="description" rows={5} defaultValue={values?.description} />
+          )}
+        </Field>
+        <CheckboxList
+          legend="קטגוריות"
+          name="categoryIds"
+          items={categories}
+          selected={values?.categoryIds ?? []}
+          empty="עדיין אין קטגוריות. אפשר להוסיף אותן בעמוד הקטגוריות."
         />
-      )}
-      {hasDefaultVariant && (
-        <>
-          <ImageField
-            savedUrl={savedImageUrl}
-            picked={image}
-            onPick={setImage}
-            busy={imageBusy}
-            onBusy={setImageBusy}
-            error={errors?.image}
-          />
-          <Field
-            label="מחיר בשקלים, כולל מע״מ"
-            hint={
-              stock.options.length > 0
-                ? "המחיר והתמונה הם לכל השילובים. אחרי השמירה אפשר לשנות אותם לכל שילוב בנפרד."
-                : undefined
-            }
-            error={errors?.price}
-          >
-            {(props) => (
-              <input
-                {...props}
-                name="price"
-                inputMode="decimal"
-                dir="ltr"
-                defaultValue={variant?.price}
-                required
+      </FormSection>
+      {(hasDefaultVariant || images.length > 1) && (
+        <FormSection title={hasDefaultVariant ? "תמונה ומחיר" : "תמונה"}>
+          {images.length > 1 && (
+            // The key applies the choice again after React clears the form.
+            <MainImageField
+              key={values?.mainImageId}
+              images={images}
+              mainImageId={values?.mainImageId}
+            />
+          )}
+          {hasDefaultVariant && (
+            <>
+              <ImageField
+                savedUrl={savedImageUrl}
+                picked={image}
+                onPick={setImage}
+                busy={imageBusy}
+                onBusy={setImageBusy}
+                error={errors?.image}
               />
-            )}
-          </Field>
-          <Field
-            label="מחיר לפני הנחה (לא חובה)"
-            hint="יופיע בחנות עם קו חוצה, ליד המחיר."
-            error={errors?.compareAtPrice}
-          >
-            {(props) => (
-              <input
-                {...props}
-                name="compareAtPrice"
-                inputMode="decimal"
-                dir="ltr"
-                defaultValue={variant?.compareAtPrice}
-              />
-            )}
-          </Field>
-        </>
+              <Field
+                label="מחיר בשקלים, כולל מע״מ"
+                hint={
+                  stock.options.length > 0
+                    ? "המחיר והתמונה הם לכל השילובים. אחרי השמירה אפשר לשנות אותם לכל שילוב בנפרד."
+                    : undefined
+                }
+                error={errors?.price}
+              >
+                {(props) => (
+                  <input
+                    {...props}
+                    name="price"
+                    inputMode="decimal"
+                    dir="ltr"
+                    defaultValue={variant?.price}
+                    required
+                  />
+                )}
+              </Field>
+              <Field
+                label="מחיר לפני הנחה (לא חובה)"
+                hint="יופיע בחנות עם קו חוצה, ליד המחיר."
+                error={errors?.compareAtPrice}
+              >
+                {(props) => (
+                  <input
+                    {...props}
+                    name="compareAtPrice"
+                    inputMode="decimal"
+                    dir="ltr"
+                    defaultValue={variant?.compareAtPrice}
+                  />
+                )}
+              </Field>
+            </>
+          )}
+        </FormSection>
       )}
-      <StockFields stock={stock} error={errors?.options} />
-      <AddOnFields addOns={addOns} products={props.otherProducts} error={errors?.addOns} />
-      <Field
-        label="כתובת המוצר בחנות (לא חובה)"
-        hint={
-          initialValues
-            ? "אחרי שינוי הכתובת, קישורים ישנים למוצר יפסיקו לעבוד."
-            : "למשל חולצה-כחולה. אם השדה ריק, הכתובת נוצרת משם המוצר."
-        }
-        error={errors?.slug}
-      >
-        {(props) => <input {...props} name="slug" defaultValue={values?.slug} />}
-      </Field>
-      <button className={styles.primary} disabled={pending || imageBusy}>
-        {pending ? "שומר…" : "שמירת המוצר"}
-      </button>
+      <FormSection title="צבע, מידה ומלאי">
+        <StockFields stock={stock} error={errors?.options} />
+        {props.children}
+      </FormSection>
+      <FormSection title="מוצרים נלווים וכתובת">
+        <AddOnFields addOns={addOns} products={props.otherProducts} error={errors?.addOns} />
+        <Field
+          label="כתובת המוצר בחנות (לא חובה)"
+          hint={
+            initialValues
+              ? "אחרי שינוי הכתובת, קישורים ישנים למוצר יפסיקו לעבוד."
+              : "למשל חולצה-כחולה. אם השדה ריק, הכתובת נוצרת משם המוצר."
+          }
+          error={errors?.slug}
+        >
+          {(props) => <input {...props} name="slug" defaultValue={values?.slug} />}
+        </Field>
+      </FormSection>
+      <SaveBar errors={errors} message="המוצר לא נשמר. יש לתקן את השדות המסומנים.">
+        <button className={styles.primary} disabled={pending || imageBusy}>
+          {pending ? "שומר…" : "שמירת המוצר"}
+        </button>
+      </SaveBar>
     </form>
   );
 }

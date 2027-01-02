@@ -22,7 +22,7 @@ Assistant everywhere, with digits of equal width. h1 is 1.75rem, h2 is 1.25rem, 
 ## Layout
 
 - From 64rem the menu is a column at the side that stays in place. Below that it wraps under the logo. Its groups are daily work, catalog, setup, and the way to the storefront.
-- A page is up to 60rem wide and a form up to 36rem. The settings form keeps 6rem between its subjects.
+- A page is up to 60rem wide and a form up to 36rem. A form of several subjects is a `.longForm`: each subject is a `FormSection` with a title, 6rem apart with a line between them, and the `SaveBar` stays at the bottom of the screen.
 - On a phone a table shows what the Merchant needs in order to recognize the row. `.wideOnly` hides a column there, and `.phoneOnly` shows its detail under another one. Wrap each table in `.scroll`.
 
 ## Components
