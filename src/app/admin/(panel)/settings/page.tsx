@@ -39,6 +39,10 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
     popupEnabled,
     popupTitle,
     popupText,
+    announcementEnabled,
+    announcementText,
+    announcementLink,
+    announcementColor,
   } = settings;
 
   return (
@@ -71,6 +75,10 @@ export default async function SettingsPage({ searchParams }: PageProps<"/admin/s
           popupEnabled: popupEnabled ? "on" : "",
           popupTitle: popupTitle ?? "",
           popupText: popupText ?? "",
+          announcementEnabled: announcementEnabled ? "on" : "",
+          announcementText: announcementText ?? "",
+          announcementLink: announcementLink ?? "",
+          announcementColor,
         }}
         savedLogoUrl={logoImageId ? imageUrl(logoImageId) : undefined}
         savedBannerUrl={bannerImageId ? imageUrl(bannerImageId) : undefined}

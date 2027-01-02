@@ -1,0 +1,33 @@
+.bar {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--gutter);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.bar p {
+  margin: 0;
+  padding-block: 0.5rem;
+}
+
+/* As tall as the bar, so that it's easy to tap. */
+.bar a {
+  display: grid;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-block: 0.5rem;
+}
+
+.bar a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.bar :focus-visible {
+  outline-color: currentColor;
+  outline-offset: -4px;
+}

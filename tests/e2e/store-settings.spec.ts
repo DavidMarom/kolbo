@@ -260,6 +260,79 @@ test("a Merchant turns the Entry Pop-up on and off", async ({ page, context }) =
   });
 });
 
+test("a Merchant shows an Announcement Bar, and turns it off", async ({ page, context }) => {
+  const save = page.getByRole("button", { name: "שמירת ההגדרות" });
+  const saved = page.getByRole("status");
+  const enabled = page.getByLabel("להציג את הפס בחנות");
+  const text = page.getByLabel("ההודעה בפס");
+  const link = page.getByLabel("קישור (לא חובה)");
+  const color = page.getByLabel("צבע הפס");
+
+  await page.goto("/admin/sign-in");
+  await page.getByLabel("כתובת מייל").fill(ADMIN_EMAIL);
+  await page.getByLabel("סיסמה").fill(ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "כניסה" }).click();
+  await page.getByRole("link", { name: "הגדרות" }).click();
+
+  await test.step("a mistake keeps what was filled in", async () => {
+    await enabled.check();
+    await link.fill("www.example.com");
+    await color.fill("#aa0000");
+    await save.click();
+    await expect(page.getByText("צריך למלא הודעה")).toBeVisible();
+    await expect(page.getByText("צריך להדביק כתובת מלאה")).toBeVisible();
+    await expect(enabled).toBeChecked();
+    await expect(color).toHaveValue("#aa0000");
+    await text.fill("משלוח חינם בהזמנה מעל 200 ₪, עד סוף השבוע בלבד");
+    await link.fill("/products");
+    await save.click();
+    await expect(saved).toContainText("נשמרו");
+  });
+
+  const visit = await context.newPage();
+  await visit.setViewportSize({ width: 360, height: 740 });
+  const bar = visit.getByRole("complementary", { name: "הודעה מהחנות" });
+
+  await test.step("it shows on every page, in every Theme, and leads to its link", async () => {
+    for (const name of ["צבעוני", "קטלוג", "שקט"]) {
+      await page.getByRole("radio", { name }).check();
+      await save.click();
+      await expect(page.getByRole("radio", { name })).toBeChecked();
+      await expect(saved).toContainText("נשמרו");
+      for (const path of ["/", "/cart"]) {
+        await visit.goto(path);
+        await expect(bar).toHaveCSS("background-color", "rgb(170, 0, 0)");
+        await expect(bar.getByRole("link")).toHaveCSS("color", "rgb(255, 255, 255)");
+        expect(await visit.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+      }
+      await bar.getByRole("link", { name: "משלוח חינם" }).click();
+      await expect(visit).toHaveURL("/products");
+    }
+  });
+
+  await test.step("without a link it is only text", async () => {
+    await link.fill("");
+    await save.click();
+    await expect(link).toHaveValue("");
+    await expect(saved).toContainText("נשמרו");
+    await visit.goto("/");
+    await expect(bar).toContainText("משלוח חינם");
+    await expect(bar.getByRole("link")).toHaveCount(0);
+  });
+
+  await test.step("turning it off keeps its content", async () => {
+    await enabled.uncheck();
+    await save.click();
+    await expect(enabled).not.toBeChecked();
+    await expect(saved).toContainText("נשמרו");
+    await expect(text).toHaveValue(/משלוח חינם/);
+    await expect(color).toHaveValue("#aa0000");
+    await visit.goto("/");
+    await expect(visit.getByRole("banner")).toBeVisible();
+    await expect(bar).toHaveCount(0);
+  });
+});
+
 test("a Merchant switches between the Themes", async ({ page }) => {
   const frame = page.locator("[data-theme]");
   const theme = (name: string) => page.getByRole("radio", { name });
